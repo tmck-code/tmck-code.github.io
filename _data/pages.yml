@@ -61,3 +61,10 @@
   blurb: >-
     Yubico, Nitrokey, OnlyKey and the FIDO-only field compared for unlocking a
     KeePassXC database: ecosystem, hardware, warranty and security history.
+- name: dj-controllers
+  title: 'DJ Controllers for Linux'
+  url: https://tmck-code.github.io/pages/dj-controllers/index.html
+  blurb: >-
+    Every DJ controller sold by Store DJ and Mannys in Australia, checked for
+    Linux and Mixxx support, with prices, functions, size, weight, inputs and
+    outputs side by side.

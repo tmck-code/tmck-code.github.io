@@ -1,0 +1,906 @@
+<!doctype html>
+<html lang="en-AU" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DJ controllers for Linux, sold in Australia</title>
+<meta name="description" content="DJ controllers sold by Store DJ and Mannys in Australia, compared for use on Linux and with Mixxx.">
+<script>
+/* Set theme before first paint: stored choice, else OS preference. */
+(function () {
+  var t = null;
+  try { t = localStorage.getItem('djc-theme'); } catch (e) {}
+  if (t !== 'dark' && t !== 'light') {
+    t = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  }
+  document.documentElement.setAttribute('data-theme', t);
+})();
+</script>
+<style>
+:root {
+  --sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  --radius: 8px;
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f4f5f7; --panel: #ffffff; --panel2: #eceef2;
+  --ink: #15181d; --ink2: #4a515c; --line: #d3d7de;
+  --accent: #1f4fd8; --accent-ink: #ffffff;
+  --img1: #c9ced6; --img2: #aab1bc;
+  --c-bundled: #17703a; --c-community: #0b6e7f; --c-generic: #8a5300;
+  --c-standalone: #6a35b8; --c-bad: #b3261e; --c-unknown: #5b6370;
+  --shadow: 0 1px 2px rgba(20,24,30,.08), 0 8px 20px -14px rgba(20,24,30,.35);
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #111418; --panel: #1a1e24; --panel2: #232830;
+  --ink: #eceff3; --ink2: #aab1bc; --line: #333a45;
+  --accent: #7ea2ff; --accent-ink: #0b1020;
+  --img1: #5a626e; --img2: #3f4651;
+  --c-bundled: #4cc27a; --c-community: #4cc3d6; --c-generic: #e8aa3c;
+  --c-standalone: #b894f0; --c-bad: #f08078; --c-unknown: #9aa3af;
+  --shadow: 0 1px 2px rgba(0,0,0,.4), 0 8px 20px -14px rgba(0,0,0,.8);
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 var(--sans); }
+a { color: var(--accent); }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
+button, input, select { font: inherit; color: inherit; }
+h1, h2, h3 { line-height: 1.25; margin: 0; }
+h1 { font-size: 1.6rem; letter-spacing: -.01em; }
+h2 { font-size: 1.15rem; }
+h3 { font-size: 1rem; }
+.wrap { max-width: 1320px; margin: 0 auto; padding: 0 16px; }
+.muted { color: var(--ink2); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.skip { position: absolute; left: 8px; top: -60px; background: var(--accent); color: var(--accent-ink); padding: 8px 12px; border-radius: 6px; z-index: 50; }
+.skip:focus { top: 8px; }
+
+/* header */
+header.top { border-bottom: 1px solid var(--line); background: var(--panel); }
+.top .wrap { padding-top: 18px; padding-bottom: 16px; display: flex; gap: 16px; align-items: flex-start; justify-content: space-between; }
+.top p { margin: 6px 0 0; max-width: 70ch; color: var(--ink2); }
+.top .meta { font-size: .85rem; color: var(--ink2); margin-top: 4px; }
+.top h1 a { color: inherit; text-decoration: none; }
+.btn { border: 1px solid var(--line); background: var(--panel); border-radius: 6px; padding: 6px 12px; cursor: pointer; min-height: 34px; }
+.btn:hover { background: var(--panel2); }
+.btn[disabled] { opacity: .5; cursor: not-allowed; }
+.btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; }
+.btn.primary:hover { filter: brightness(1.08); }
+.btn.primary[disabled] { filter: none; }
+a.btn { text-decoration: none; display: inline-flex; align-items: center; color: var(--ink); }
+a.btn.primary { color: var(--accent-ink); }
+
+main { padding: 20px 0 110px; }
+main:focus { outline: none; }
+.view-title:focus { outline: none; }
+
+/* verdict badges */
+.vc-works-mixxx-bundled { --vc: var(--c-bundled); }
+.vc-works-mixxx-community { --vc: var(--c-community); }
+.vc-works-generic { --vc: var(--c-generic); }
+.vc-standalone-only { --vc: var(--c-standalone); }
+.vc-not-supported { --vc: var(--c-bad); }
+.vc-unknown, .vc-other { --vc: var(--c-unknown); }
+.badge { display: inline-flex; align-items: center; gap: 6px; font-size: .8rem; font-weight: 600; line-height: 1.2;
+  padding: 3px 9px 3px 7px; border-radius: 999px; border: 1px solid var(--vc, var(--line));
+  background: color-mix(in srgb, var(--vc, var(--line)) 12%, var(--panel)); color: var(--ink); }
+.badge::before { content: ''; width: 9px; height: 9px; border-radius: 50%; background: var(--vc); flex: none; }
+.vc-not-supported .badge::before, .badge.vc-not-supported::before { border-radius: 2px; }
+.badge.vc-unknown::before, .badge.vc-other::before { border-radius: 2px; transform: rotate(45deg); }
+.badge.vc-standalone-only::before { border-radius: 1px; }
+
+/* legend */
+.legend { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px; margin-bottom: 16px; }
+.legend summary { cursor: pointer; font-weight: 600; }
+.legend ul { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 8px 20px; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+.legend li { display: flex; flex-direction: column; gap: 3px; font-size: .88rem; color: var(--ink2); }
+.legend li .cnt { font-weight: 600; color: var(--ink); font-size: .85rem; }
+.legend li.excl { opacity: .85; }
+
+/* filters */
+.filters { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px; margin-bottom: 14px; display: grid; gap: 12px; }
+.frow { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: flex-start; }
+.fgroup { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.fgroup > .lbl, .fgroup > legend { font-size: .75rem; text-transform: uppercase; letter-spacing: .05em; color: var(--ink2); font-weight: 600; padding: 0; }
+fieldset.fgroup { border: 0; margin: 0; padding: 0; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { border: 1px solid var(--line); background: var(--panel); border-radius: 999px; padding: 3px 11px; cursor: pointer; font-size: .85rem; min-height: 30px; }
+.chip:hover { background: var(--panel2); }
+.chip[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; }
+.chip[aria-pressed="true"]::before { content: '\2713\00a0'; }
+.chip .n { opacity: .75; font-size: .8em; }
+.field { border: 1px solid var(--line); background: var(--bg); border-radius: 6px; padding: 5px 8px; min-height: 34px; }
+input[type=number] { width: 7.5em; }
+input[type=search] { width: 15em; max-width: 100%; }
+.check { display: inline-flex; align-items: center; gap: 7px; cursor: pointer; min-height: 30px; }
+.check input { width: 18px; height: 18px; accent-color: var(--accent); }
+.bar2 { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+.bar2 .count { font-weight: 600; }
+.excl-switch { background: var(--panel); border: 1px dashed var(--line); border-radius: 6px; padding: 4px 10px; }
+
+/* cards */
+.grid { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(255px, 1fr)); }
+.card { position: relative; display: flex; flex-direction: column; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; }
+.card:hover { border-color: var(--accent); }
+.card:focus-within { border-color: var(--accent); }
+.card.excluded { background: var(--panel2); }
+.card.excluded .imgbox { filter: grayscale(.85) opacity(.7); }
+.card.excluded .ttl { color: var(--ink2); }
+.imgbox { aspect-ratio: 4 / 3; background: radial-gradient(120% 120% at 50% 30%, var(--img1), var(--img2)); display: flex; align-items: center; justify-content: center; padding: 10px; position: relative; overflow: hidden; }
+.imgbox img { position: absolute; top: 10px; left: 10px; width: calc(100% - 20px); height: calc(100% - 20px); object-fit: contain; display: block; }
+.imgbox .ph { color: var(--ink); font-weight: 600; text-align: center; font-size: .9rem; opacity: .8; padding: 8px; }
+.card .body { padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 7px; flex: 1; }
+.brand { font-size: .75rem; text-transform: uppercase; letter-spacing: .06em; color: var(--ink2); font-weight: 600; }
+.ttl { font-size: 1.05rem; font-weight: 700; margin: 0; }
+.ttl a { color: inherit; text-decoration: none; }
+.ttl a::after { content: ''; position: absolute; inset: 0; z-index: 1; }
+.ttl a:focus-visible { outline: none; }
+.card:has(.ttl a:focus-visible) { outline: 3px solid var(--accent); outline-offset: 2px; }
+.mixxx { font-size: .85rem; color: var(--ink2); }
+.price { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; }
+.price .now { font-size: 1.2rem; font-weight: 700; }
+.price s { color: var(--ink2); font-size: .9rem; }
+.tag { font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; border: 1px solid var(--line); border-radius: 4px; padding: 1px 6px; color: var(--ink2); background: var(--panel); }
+.tag.warn { border-color: var(--c-generic); color: var(--c-generic); }
+.facts { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; font-size: .84rem; }
+.facts dt { color: var(--ink2); }
+.facts dd { margin: 0; }
+.cmp { position: relative; z-index: 2; margin-top: auto; padding-top: 6px; }
+.empty { background: var(--panel); border: 1px dashed var(--line); border-radius: var(--radius); padding: 24px; text-align: center; color: var(--ink2); }
+
+/* tray */
+.tray { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; background: var(--panel); border-top: 2px solid var(--accent); box-shadow: 0 -6px 20px rgba(0,0,0,.18); }
+.tray[hidden] { display: none; }
+.tray .wrap { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; padding-top: 10px; padding-bottom: 10px; }
+.tray ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; flex: 1; min-width: 180px; }
+.tray li { background: var(--panel2); border: 1px solid var(--line); border-radius: 999px; padding: 2px 4px 2px 10px; font-size: .85rem; display: inline-flex; align-items: center; gap: 4px; }
+.tray li button { border: 0; background: none; cursor: pointer; font-size: 1rem; line-height: 1; padding: 2px 6px; border-radius: 50%; }
+.tray li button:hover { background: var(--line); }
+.tray .note { font-size: .82rem; color: var(--ink2); }
+
+/* detail */
+.back { display: inline-block; margin-bottom: 12px; }
+.detail-top { display: grid; gap: 20px; grid-template-columns: minmax(0, 1fr); margin-bottom: 20px; }
+@media (min-width: 820px) { .detail-top { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); } }
+.detail-top .imgbox { aspect-ratio: 4 / 3; border-radius: var(--radius); border: 1px solid var(--line); }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; }
+.detail-top .panel { display: flex; flex-direction: column; gap: 10px; }
+.detail-top .price .now { font-size: 1.8rem; }
+.links { display: flex; flex-wrap: wrap; gap: 8px; }
+.sections { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); align-items: start; }
+.sections section { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; }
+.sections section.wide { grid-column: 1 / -1; }
+.sections h2 { margin-bottom: 8px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+dl.kv { margin: 0; display: grid; grid-template-columns: minmax(7em, auto) 1fr; gap: 5px 14px; }
+dl.kv dt { color: var(--ink2); font-size: .88rem; }
+dl.kv dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+ul.plain { margin: 0; padding-left: 1.2em; }
+ul.plain li { margin: 2px 0; }
+ul.offers { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+ul.offers li { display: flex; flex-wrap: wrap; gap: 2px 10px; align-items: baseline; border-top: 1px solid var(--line); padding-top: 6px; }
+ul.offers li:first-child { border-top: 0; padding-top: 0; }
+ul.offers .p { font-weight: 700; margin-left: auto; }
+.sub { font-size: .85rem; font-weight: 600; margin: 12px 0 4px; color: var(--ink2); text-transform: uppercase; letter-spacing: .04em; }
+.sub:first-child { margin-top: 0; }
+
+/* compare */
+.cmp-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; }
+.tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); }
+table.cmp-t { border-collapse: separate; border-spacing: 0; width: 100%; table-layout: fixed; }
+.cmp-t th:first-child { width: 130px; }
+.cmp-t th, .cmp-t td { padding: 8px 12px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); border-right: 1px solid var(--line); min-width: 170px; }
+.cmp-t tr > :last-child { border-right: 0; }
+.cmp-t th[scope=row], .cmp-t thead th:first-child { position: sticky; left: 0; z-index: 2; background: var(--panel2); min-width: 120px; max-width: 150px; font-weight: 600; font-size: .86rem; }
+.cmp-t thead th { background: var(--panel); font-weight: 400; }
+.cmp-t thead th:first-child { background: var(--panel2); }
+.cmp-t tr.grp th { position: sticky; left: 0; background: var(--panel2); font-size: .78rem; text-transform: uppercase; letter-spacing: .06em; color: var(--ink2); }
+.cmp-t tr.grp td { background: var(--panel2); }
+.cmp-t .imgbox { aspect-ratio: 4 / 3; border-radius: 6px; margin-bottom: 8px; }
+.cmp-t .low { font-weight: 700; }
+.cmp-t .low::after { content: ' (lowest)'; font-weight: 600; font-size: .75rem; color: var(--c-bundled); }
+.cmp-t ul { margin: 0; padding-left: 1.1em; }
+.cmp-t tbody tr:last-child > * { border-bottom: 0; }
+.cmp-t .colh a { font-weight: 700; color: inherit; }
+.cmp-t .colh .links { margin-top: 6px; }
+.cmp-t .colh .btn { font-size: .8rem; padding: 3px 8px; min-height: 28px; }
+
+footer { border-top: 1px solid var(--line); background: var(--panel); padding: 18px 0 28px; font-size: .86rem; color: var(--ink2); }
+footer p { margin: 4px 0; max-width: 90ch; }
+
+@media (max-width: 560px) {
+  h1 { font-size: 1.3rem; }
+  .top .wrap { flex-direction: column; }
+  .grid { grid-template-columns: 1fr; }
+  dl.kv { grid-template-columns: 1fr; gap: 0; }
+  dl.kv dd { margin-bottom: 6px; }
+  .imgbox { aspect-ratio: 16 / 10; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .card, .btn, .chip { transition: border-color .15s, background-color .15s; }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap">
+    <div>
+      <h1><a href="#/">DJ controllers that work on Linux</a></h1>
+      <p id="intro">Controllers sold in Australia by Store DJ and Mannys, checked for use on Linux, mainly with Mixxx (a free DJ application).</p>
+      <div class="meta" id="gen"></div>
+    </div>
+    <button class="btn" id="theme" type="button" aria-pressed="false">Dark theme</button>
+  </div>
+</header>
+<main id="main" tabindex="-1"><div class="wrap" id="view"></div></main>
+<div class="tray" id="tray" hidden role="region" aria-label="Compare tray"></div>
+<footer>
+  <div class="wrap">
+    <p id="src">Sources: Store DJ and Mannys product feeds, manufacturer specification pages, the Mixxx manual and the Mixxx source tree.</p>
+    <p id="pnote"></p>
+  </div>
+</footer>
+
+<script src="data.js"></script>
+<script>
+(function () {
+  'use strict';
+  var D = window.DJ_DATA || { verdicts: {}, items: [] };
+  var VERDICTS = D.verdicts || {};
+  var ITEMS = Array.isArray(D.items) ? D.items : [];
+  var MAX_CMP = 4;
+  var DASH = '—';
+  var $view = document.getElementById('view');
+  var $tray = document.getElementById('tray');
+  var byId = {};
+  ITEMS.forEach(function (it) { byId[it.id] = it; });
+
+  /* ---------- helpers ---------- */
+  function h(tag, attrs, kids) {
+    var e = document.createElement(tag);
+    if (attrs) Object.keys(attrs).forEach(function (k) {
+      var v = attrs[k];
+      if (v === null || v === undefined || v === false) return;
+      if (k === 'class') e.className = v;
+      else if (k === 'text') e.textContent = v;
+      else if (k.slice(0, 2) === 'on') e.addEventListener(k.slice(2), v);
+      else e.setAttribute(k, v === true ? '' : v);
+    });
+    (kids || []).forEach(function (c) {
+      if (c === null || c === undefined || c === false) return;
+      e.appendChild(typeof c === 'string' ? document.createTextNode(c) : c);
+    });
+    return e;
+  }
+  function isNum(v) { return typeof v === 'number' && isFinite(v); }
+  function arr(v) { return Array.isArray(v) ? v : []; }
+  function get(o, path) {
+    var cur = o;
+    for (var i = 0; i < path.length; i++) { if (cur === null || cur === undefined) return null; cur = cur[path[i]]; }
+    return cur === undefined ? null : cur;
+  }
+  function money(n) { return isNum(n) ? '$' + n.toLocaleString('en-AU', { maximumFractionDigits: 2 }) : DASH; }
+  function num(n) { return isNum(n) ? String(n) : DASH; }
+  function dims(it) {
+    var d = get(it, ['specs', 'dims']);
+    if (!Array.isArray(d) || !d.some(isNum)) return DASH;
+    return d.map(function (x) { return isNum(x) ? String(x) : '?'; }).join(' × ') + ' mm';
+  }
+  function weight(it) { var w = get(it, ['specs', 'weight']); return isNum(w) ? w + ' kg' : DASH; }
+  function verdictKey(it) { return get(it, ['linux', 'verdict']); }
+  function verdict(it) { var k = verdictKey(it); return (k && VERDICTS[k]) || null; }
+  function included(it) { var v = verdict(it); return !!(v && v.included); }
+  function vclass(key) { return VERDICTS[key] ? 'vc-' + key : 'vc-other'; }
+  function vlabel(it) { var v = verdict(it); return v ? v.label : 'No verdict'; }
+  function rank(it) { var v = verdict(it); return v && isNum(v.rank) ? v.rank : 99; }
+  function badge(it) {
+    var k = verdictKey(it);
+    return h('span', { class: 'badge ' + (k && VERDICTS[k] ? 'vc-' + k : 'vc-other'), text: vlabel(it) });
+  }
+  function mixxxLine(it) {
+    var m = get(it, ['linux', 'mixxx']);
+    var s = m && m.status;
+    if (s === 'bundled') return 'Mixxx bundled mapping' + (m.since ? ', ' + m.since : '');
+    if (s === 'community') return 'Mixxx community mapping';
+    if (s === 'none') return 'Mixxx: no mapping';
+    return 'Mixxx: ' + DASH;
+  }
+  function modelName(it) { return [it.brand, it.model].filter(Boolean).join(' ') || it.name || it.id; }
+  function inputsOutputs(it) {
+    var i = get(it, ['specs', 'inputs']), o = get(it, ['specs', 'outputs']);
+    if (!Array.isArray(i) && !Array.isArray(o)) return DASH;
+    return arr(i).length + ' in, ' + arr(o).length + ' out';
+  }
+  function decksCh(it) {
+    var d = get(it, ['specs', 'decks']), c = get(it, ['specs', 'channels']);
+    if (!isNum(d) && !isNum(c)) return DASH;
+    return (isNum(d) ? d : '?') + ' decks, ' + (isNum(c) ? c : '?') + ' ch';
+  }
+  function typeLabel(t) { return t === 'all-in-one' ? 'All-in-one' : t === 'modular' ? 'Modular' : t === 'controller' ? 'Controller' : DASH; }
+  function safeUrl(u) { return typeof u === 'string' && /^https?:\/\//i.test(u) ? u : null; }
+  function storeLinks(urls, cls) {
+    var out = [];
+    var s = safeUrl(urls && urls.storedj), m = safeUrl(urls && urls.mannys);
+    if (s) out.push(h('a', { class: cls || 'btn', href: s, target: '_blank', rel: 'noopener', text: 'View at Store DJ' }));
+    if (m) out.push(h('a', { class: cls || 'btn', href: m, target: '_blank', rel: 'noopener', text: 'View at Mannys' }));
+    return out;
+  }
+  function extLink(url, text) {
+    var u = safeUrl(url);
+    return u ? h('a', { href: u, target: '_blank', rel: 'noopener', text: text || u }) : null;
+  }
+  function priceBlock(it) {
+    var kids = [h('span', { class: 'now', text: money(it.price) })];
+    if (isNum(it.rrp) && isNum(it.price) && it.rrp > it.price) {
+      kids.push(h('s', { text: money(it.rrp) }));
+      kids.push(h('span', { class: 'sr', text: '(recommended retail price)' }));
+    }
+    if (it.openBoxOnly) kids.push(h('span', { class: 'tag warn', text: 'Open box only' }));
+    else if (it.inStock === false) kids.push(h('span', { class: 'tag warn', text: 'Out of stock' }));
+    return h('div', { class: 'price' }, kids);
+  }
+  function imageBox(it) {
+    var box = h('div', { class: 'imgbox' });
+    var alt = modelName(it) + (it.type ? ' (' + typeLabel(it.type).toLowerCase() + ')' : '');
+    if (!it.img) { box.appendChild(h('div', { class: 'ph', role: 'img', 'aria-label': alt, text: modelName(it) })); return box; }
+    var img = h('img', { src: it.img, alt: alt, loading: 'lazy', decoding: 'async' });
+    img.addEventListener('error', function () {
+      var ph = h('div', { class: 'ph', role: 'img', 'aria-label': alt, text: modelName(it) });
+      if (img.parentNode) img.parentNode.replaceChild(ph, img);
+    });
+    box.appendChild(img);
+    return box;
+  }
+  function listOrDash(a) {
+    a = arr(a);
+    if (!a.length) return document.createTextNode(DASH);
+    return h('ul', { class: 'plain' }, a.map(function (x) { return h('li', { text: String(x) }); }));
+  }
+  function boolText(v) { return v === true ? 'Yes' : v === false ? 'No' : DASH; }
+  function textOrDash(v) { return v === null || v === undefined || v === '' ? DASH : String(v); }
+
+  /* ---------- theme ---------- */
+  var $theme = document.getElementById('theme');
+  function syncTheme() {
+    var dark = document.documentElement.getAttribute('data-theme') === 'dark';
+    $theme.textContent = dark ? 'Light theme' : 'Dark theme';
+    $theme.setAttribute('aria-pressed', dark ? 'true' : 'false');
+  }
+  $theme.addEventListener('click', function () {
+    var t = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', t);
+    try { localStorage.setItem('djc-theme', t); } catch (e) {}
+    syncTheme();
+  });
+  syncTheme();
+
+  /* ---------- header and footer ---------- */
+  document.getElementById('gen').textContent = D.generated ? 'Data date: ' + D.generated + '. ' + ITEMS.length + ' units listed.' : '';
+  document.getElementById('pnote').textContent = D.priceNote || '';
+
+  /* ---------- compare selection ---------- */
+  var selected = [];
+  try { selected = JSON.parse(sessionStorage.getItem('djc-cmp') || '[]').filter(function (id) { return byId[id]; }).slice(0, MAX_CMP); } catch (e) { selected = []; }
+  function saveSel() { try { sessionStorage.setItem('djc-cmp', JSON.stringify(selected)); } catch (e) {} }
+  function toggleSel(id, on) {
+    var i = selected.indexOf(id);
+    if (on && i < 0) { if (selected.length >= MAX_CMP) return false; selected.push(id); }
+    if (!on && i >= 0) selected.splice(i, 1);
+    saveSel(); renderTray();
+    return true;
+  }
+  function renderTray() {
+    var onBrowse = route.name === 'browse';
+    $tray.hidden = !(onBrowse && selected.length > 0);
+    if ($tray.hidden) return;
+    var list = h('ul', { 'aria-label': 'Chosen units' }, selected.map(function (id) {
+      var it = byId[id];
+      return h('li', null, [modelName(it), h('button', { type: 'button', 'aria-label': 'Remove ' + modelName(it) + ' from comparison', text: '×',
+        onclick: function () { toggleSel(id, false); syncCardChecks(); } })]);
+    }));
+    var go = h('a', { class: 'btn primary', href: '#/compare/' + selected.join(','), text: 'Compare ' + selected.length });
+    if (selected.length < 2) { go = h('button', { class: 'btn primary', type: 'button', disabled: true, text: 'Compare' }); }
+    var note = selected.length < 2 ? 'Choose at least 2 units.' : selected.length >= MAX_CMP ? 'Maximum of ' + MAX_CMP + ' units.' : '';
+    $tray.replaceChildren(h('div', { class: 'wrap' }, [
+      list, h('span', { class: 'note', 'aria-live': 'polite', text: note }), go,
+      h('button', { class: 'btn', type: 'button', text: 'Clear', onclick: function () { selected = []; saveSel(); renderTray(); syncCardChecks(); } })
+    ]));
+  }
+  function syncCardChecks() {
+    var boxes = document.querySelectorAll('input[data-cmp]');
+    for (var i = 0; i < boxes.length; i++) {
+      var b = boxes[i], on = selected.indexOf(b.getAttribute('data-cmp')) >= 0;
+      b.checked = on;
+      b.disabled = !on && selected.length >= MAX_CMP;
+    }
+  }
+
+  /* ---------- routing ---------- */
+  var route = { name: 'browse' };
+  var lastBrowseHash = '#/';
+  var browseScroll = 0;
+
+  function parseHash() {
+    var raw = location.hash.replace(/^#/, '');
+    var qi = raw.indexOf('?');
+    var path = qi >= 0 ? raw.slice(0, qi) : raw;
+    var qs = qi >= 0 ? raw.slice(qi + 1) : '';
+    var parts = path.split('/').filter(Boolean);
+    var r = { name: 'browse', params: new URLSearchParams(qs) };
+    if (parts[0] === 'item' && parts[1]) { r.name = 'item'; r.id = decodeURIComponent(parts[1]); }
+    else if (parts[0] === 'compare') { r.name = 'compare'; r.ids = decodeURIComponent(parts[1] || '').split(',').filter(function (x) { return x && byId[x]; }).filter(function (x, i, a) { return a.indexOf(x) === i; }).slice(0, MAX_CMP); }
+    return r;
+  }
+
+  function onRoute() {
+    if (route.name === 'browse') browseScroll = window.scrollY;
+    route = parseHash();
+    if (route.name === 'browse') lastBrowseHash = location.hash || '#/';
+    $view.replaceChildren();
+    if (route.name === 'item') viewItem(route.id);
+    else if (route.name === 'compare') viewCompare(route.ids);
+    else viewBrowse(route.params);
+    renderTray();
+    var t = $view.querySelector('.view-title');
+    if (t) { t.setAttribute('tabindex', '-1'); }
+    if (route.name === 'browse' && navScrollBack) window.scrollTo(0, browseScroll);
+    else { window.scrollTo(0, 0); }
+    navScrollBack = false;
+  }
+  var navScrollBack = false;
+  window.addEventListener('popstate', function () { navScrollBack = true; });
+  window.addEventListener('hashchange', onRoute);
+
+  /* ---------- browse ---------- */
+  var SORTS = [
+    ['rank', 'Linux support, then price'], ['price', 'Price, low to high'], ['price-desc', 'Price, high to low'],
+    ['weight', 'Weight, light to heavy'], ['name', 'Name, A to Z']
+  ];
+  var TYPES = [['', 'All types'], ['controller', 'Controller'], ['all-in-one', 'All-in-one'], ['modular', 'Modular']];
+
+  function stateFromParams(p) {
+    function list(k) { var v = p.get(k); return v ? v.split(',').filter(Boolean) : []; }
+    return {
+      v: list('v'), b: list('b'), t: p.get('t') || '', ch: p.get('ch') || '',
+      min: p.get('min') || '', max: p.get('max') || '',
+      stock: p.get('stock') === '1', sa: p.get('sa') === '1', all: p.get('all') === '1',
+      q: p.get('q') || '', sort: p.get('sort') || 'rank'
+    };
+  }
+  function paramsFromState(s) {
+    var p = new URLSearchParams();
+    if (s.v.length) p.set('v', s.v.join(','));
+    if (s.b.length) p.set('b', s.b.join(','));
+    if (s.t) p.set('t', s.t);
+    if (s.ch) p.set('ch', s.ch);
+    if (s.min !== '') p.set('min', s.min);
+    if (s.max !== '') p.set('max', s.max);
+    if (s.stock) p.set('stock', '1');
+    if (s.sa) p.set('sa', '1');
+    if (s.all) p.set('all', '1');
+    if (s.q) p.set('q', s.q);
+    if (s.sort && s.sort !== 'rank') p.set('sort', s.sort);
+    return p;
+  }
+  function filterItems(s) {
+    var q = s.q.trim().toLowerCase();
+    var min = s.min !== '' ? Number(s.min) : null, max = s.max !== '' ? Number(s.max) : null;
+    var out = ITEMS.filter(function (it) {
+      if (!s.all && !included(it)) return false;
+      if (s.v.length && s.v.indexOf(verdictKey(it)) < 0) return false;
+      if (s.b.length && s.b.indexOf(it.brand) < 0) return false;
+      if (s.t && it.type !== s.t) return false;
+      if (s.ch && String(get(it, ['specs', 'channels'])) !== s.ch) return false;
+      if (min !== null && isFinite(min) && !(isNum(it.price) && it.price >= min)) return false;
+      if (max !== null && isFinite(max) && !(isNum(it.price) && it.price <= max)) return false;
+      if (s.stock && it.inStock !== true) return false;
+      if (s.sa && get(it, ['linux', 'standalone']) !== true) return false;
+      if (q && ([it.brand, it.model, it.name].join(' ').toLowerCase().indexOf(q) < 0)) return false;
+      return true;
+    });
+    function pr(it) { return isNum(it.price) ? it.price : Infinity; }
+    function wt(it) { var w = get(it, ['specs', 'weight']); return isNum(w) ? w : Infinity; }
+    function nm(a, b) { return modelName(a).localeCompare(modelName(b), 'en', { numeric: true }); }
+    var cmp = {
+      'rank': function (a, b) { return rank(a) - rank(b) || (pr(a) - pr(b) || 0) || nm(a, b); },
+      'price': function (a, b) { return (pr(a) - pr(b) || 0) || nm(a, b); },
+      'price-desc': function (a, b) { var x = isFinite(pr(a)) ? pr(a) : -1, y = isFinite(pr(b)) ? pr(b) : -1; return (y - x) || nm(a, b); },
+      'weight': function (a, b) { return (wt(a) - wt(b) || 0) || nm(a, b); },
+      'name': nm
+    }[s.sort] || nm;
+    return out.sort(cmp);
+  }
+
+  function viewBrowse(params) {
+    var S = stateFromParams(params);
+    var counts = {};
+    ITEMS.forEach(function (it) { var k = verdictKey(it); counts[k] = (counts[k] || 0) + 1; });
+    var vkeys = Object.keys(VERDICTS).sort(function (a, b) { return (VERDICTS[a].rank || 99) - (VERDICTS[b].rank || 99); });
+
+    document.title = 'DJ controllers for Linux, sold in Australia';
+    var title = h('h2', { class: 'view-title', text: 'Browse controllers' });
+
+    /* legend */
+    var legend = h('details', { class: 'legend', open: true }, [
+      h('summary', { text: 'What the Linux labels mean' }),
+      h('ul', null, vkeys.map(function (k) {
+        var v = VERDICTS[k];
+        return h('li', { class: v.included ? '' : 'excl' }, [
+          h('span', null, [h('span', { class: 'badge ' + vclass(k), text: v.label }), h('br'), h('span', { class: 'cnt', text: (counts[k] || 0) + (counts[k] === 1 ? ' unit' : ' units') + (v.included ? '' : ', hidden by default') })]),
+          h('span', { text: v.desc || '' })
+        ]);
+      }))
+    ]);
+
+    /* controls */
+    function chipGroup(label, opts, key, withCounts) {
+      var wrap = h('div', { class: 'chips' });
+      opts.forEach(function (o) {
+        var btn = h('button', { class: 'chip', type: 'button', 'aria-pressed': 'false', 'data-val': o.val }, [o.text, o.n !== undefined ? h('span', { class: 'n', text: ' ' + o.n }) : null]);
+        btn.addEventListener('click', function () {
+          var i = S[key].indexOf(o.val);
+          if (i >= 0) S[key].splice(i, 1); else S[key].push(o.val);
+          changed();
+        });
+        wrap.appendChild(btn);
+      });
+      return h('fieldset', { class: 'fgroup' }, [h('legend', { text: label }), wrap]);
+    }
+    var vopts = vkeys.map(function (k) { return { val: k, text: VERDICTS[k].label, n: counts[k] || 0, inc: VERDICTS[k].included }; });
+    var brandCounts = {};
+    ITEMS.forEach(function (it) { if (it.brand) brandCounts[it.brand] = (brandCounts[it.brand] || 0) + 1; });
+    var bopts = Object.keys(brandCounts).sort().map(function (b) { return { val: b, text: b, n: brandCounts[b] }; });
+
+    var vGroup = chipGroup('Linux support', vopts, 'v');
+    var bGroup = chipGroup('Brand', bopts, 'b');
+
+    function select(id, label, opts, key) {
+      var sel = h('select', { class: 'field', id: id }, opts.map(function (o) { return h('option', { value: o[0], text: o[1] }); }));
+      sel.addEventListener('change', function () { S[key] = sel.value; changed(); });
+      return h('div', { class: 'fgroup' }, [h('label', { class: 'lbl', for: id, text: label }), sel]);
+    }
+    function numInput(id, label, key) {
+      var inp = h('input', { class: 'field', id: id, type: 'number', min: '0', step: '10', inputmode: 'numeric', placeholder: 'any' });
+      inp.addEventListener('input', function () { S[key] = inp.value; changed(); });
+      return h('div', { class: 'fgroup' }, [h('label', { class: 'lbl', for: id, text: label }), inp]);
+    }
+    function checkbox(id, label, key) {
+      var inp = h('input', { type: 'checkbox', id: id });
+      inp.addEventListener('change', function () { S[key] = inp.checked; changed(); });
+      return h('label', { class: 'check' }, [inp, label]);
+    }
+    var qInp = h('input', { class: 'field', id: 'f-q', type: 'search', placeholder: 'Brand or model', autocomplete: 'off' });
+    qInp.addEventListener('input', function () { S.q = qInp.value; changed(); });
+    var qGroup = h('div', { class: 'fgroup' }, [h('label', { class: 'lbl', for: 'f-q', text: 'Search' }), qInp]);
+    var tSel = select('f-t', 'Type', TYPES, 't');
+    var cSel = select('f-ch', 'Channels', [['', 'Any'], ['2', '2 channels'], ['4', '4 channels']], 'ch');
+    var minI = numInput('f-min', 'Min price (AUD)', 'min');
+    var maxI = numInput('f-max', 'Max price (AUD)', 'max');
+    var stockC = checkbox('f-stock', 'In stock only', 'stock');
+    var saC = checkbox('f-sa', 'Plays without a computer', 'sa');
+    var reset = h('button', { class: 'btn', type: 'button', text: 'Reset filters', onclick: function () {
+      S = stateFromParams(new URLSearchParams()); changed(); } });
+
+    var filters = h('div', { class: 'filters', role: 'group', 'aria-label': 'Filters' }, [
+      h('div', { class: 'frow' }, [qGroup, tSel, cSel, minI, maxI]),
+      h('div', { class: 'frow' }, [vGroup]),
+      h('div', { class: 'frow' }, [bGroup]),
+      h('div', { class: 'frow' }, [stockC, saC, reset])
+    ]);
+
+    /* sort / count / exclusion switch */
+    var sortSel = h('select', { class: 'field', id: 'f-sort' }, SORTS.map(function (o) { return h('option', { value: o[0], text: o[1] }); }));
+    sortSel.addEventListener('change', function () { S.sort = sortSel.value; changed(); });
+    var allInp = h('input', { type: 'checkbox', id: 'f-all' });
+    allInp.addEventListener('change', function () { S.all = allInp.checked; changed(); });
+    var count = h('div', { class: 'count', 'aria-live': 'polite' });
+    var bar = h('div', { class: 'bar2' }, [
+      count,
+      h('label', { class: 'check excl-switch' }, [allInp, 'Also show units that do not work on Linux']),
+      h('div', { class: 'fgroup' }, [h('label', { class: 'lbl', for: 'f-sort', text: 'Sort by' }), sortSel])
+    ]);
+    var results = h('div');
+
+    $view.appendChild(title);
+    $view.appendChild(h('div', { style: 'height:12px' }));
+    $view.appendChild(legend);
+    $view.appendChild(filters);
+    $view.appendChild(bar);
+    $view.appendChild(results);
+
+    function syncControls() {
+      Array.prototype.forEach.call(filters.querySelectorAll('.chip'), function (c) {
+        var grp = c.closest('fieldset') === vGroup ? 'v' : 'b';
+        var val = c.getAttribute('data-val');
+        c.setAttribute('aria-pressed', S[grp].indexOf(val) >= 0 ? 'true' : 'false');
+        if (grp === 'v') c.hidden = !(S.all || VERDICTS[val].included);
+      });
+      tSel.querySelector('select').value = S.t;
+      cSel.querySelector('select').value = S.ch;
+      minI.querySelector('input').value = S.min;
+      maxI.querySelector('input').value = S.max;
+      stockC.querySelector('input').checked = S.stock;
+      saC.querySelector('input').checked = S.sa;
+      qInp.value = S.q;
+      sortSel.value = S.sort;
+      allInp.checked = S.all;
+    }
+    function updateResults() {
+      var list = filterItems(S);
+      count.textContent = list.length + (list.length === 1 ? ' unit shown' : ' units shown') + ' of ' + ITEMS.length;
+      if (!list.length) {
+        results.replaceChildren(h('div', { class: 'empty' }, [h('p', { text: 'No units match these filters.' }), h('button', { class: 'btn', type: 'button', text: 'Reset filters', onclick: function () { S = stateFromParams(new URLSearchParams()); changed(); } })]));
+        return;
+      }
+      results.replaceChildren(h('ul', { class: 'grid', 'aria-label': 'Results' }, list.map(card)));
+      syncCardChecks();
+    }
+    var firstSync = true;
+    function changed() {
+      var qs = paramsFromState(S).toString();
+      var hash = '#/' + (qs ? '?' + qs : '');
+      lastBrowseHash = hash;
+      history.replaceState(null, '', location.pathname + location.search + hash);
+      syncControls();
+      updateResults();
+    }
+    /* drop hidden verdict filters when the exclusion switch is off */
+    syncControls();
+    updateResults();
+    firstSync = false;
+  }
+
+  function card(it) {
+    var ex = !included(it);
+    var id = 'cmp-' + it.id;
+    var chk = h('input', { type: 'checkbox', id: id, 'data-cmp': it.id });
+    chk.addEventListener('change', function () {
+      if (!toggleSel(it.id, chk.checked)) chk.checked = false;
+      syncCardChecks();
+    });
+    return h('li', { class: 'card' + (ex ? ' excluded' : '') }, [
+      imageBox(it),
+      h('div', { class: 'body' }, [
+        h('div', { class: 'brand', text: it.brand || DASH }),
+        h('h3', { class: 'ttl' }, [h('a', { href: '#/item/' + encodeURIComponent(it.id), text: it.model || it.name || it.id })]),
+        h('div', null, [badge(it)]),
+        h('div', { class: 'mixxx', text: mixxxLine(it) }),
+        priceBlock(it),
+        h('dl', { class: 'facts' }, [
+          h('dt', { text: 'Decks' }), h('dd', { text: decksCh(it) }),
+          h('dt', { text: 'Size' }), h('dd', { text: dims(it) }),
+          h('dt', { text: 'Weight' }), h('dd', { text: weight(it) }),
+          h('dt', { text: 'Ports' }), h('dd', { text: inputsOutputs(it) }),
+          h('dt', { text: 'Stand-alone' }), h('dd', { text: boolText(get(it, ['linux', 'standalone'])) })
+        ]),
+        h('label', { class: 'check cmp' }, [chk, 'Compare', h('span', { class: 'sr', text: ' ' + modelName(it) })])
+      ])
+    ]);
+  }
+
+  /* ---------- detail ---------- */
+  function offerList(items, nameFn) {
+    return h('ul', { class: 'offers' }, items.map(function (o) {
+      return h('li', null, [
+        h('span', { text: nameFn(o) }),
+        o.inStock === false ? h('span', { class: 'tag warn', text: 'Out of stock' }) : null,
+        h('span', { class: 'p', text: money(o.price) }),
+        h('span', { class: 'links' }, storeLinks(o.urls, ''))
+      ]);
+    }));
+  }
+  function kv(rows) {
+    var kids = [];
+    rows.forEach(function (r) { kids.push(h('dt', { text: r[0] })); kids.push(h('dd', null, [r[1]])); });
+    return h('dl', { class: 'kv' }, kids);
+  }
+  function T(v) { return document.createTextNode(textOrDash(v)); }
+  function linkList(urls) {
+    urls = arr(urls).filter(safeUrl);
+    if (!urls.length) return document.createTextNode(DASH);
+    return h('ul', { class: 'plain' }, urls.map(function (u) { return h('li', null, [extLink(u)]); }));
+  }
+
+  function viewItem(id) {
+    var it = byId[id];
+    if (!it) {
+      document.title = 'Unit not found';
+      $view.appendChild(h('div', { class: 'empty' }, [h('h2', { class: 'view-title', text: 'Unit not found' }), h('p', { text: 'No unit has the id "' + id + '".' }), h('a', { href: lastBrowseHash, text: 'Back to the list' })]));
+      return;
+    }
+    document.title = modelName(it) + ' | DJ controllers for Linux';
+    var L = it.linux || {}, S = it.specs || {}, m = L.mixxx || {};
+    var mixxxVal = h('span', null, [mixxxLine(it), m.url ? ' ' : null, extLink(m.url, m.url ? '(Mixxx manual)' : null)]);
+    var inCmp = selected.indexOf(it.id) >= 0;
+    var cmpBtn = h('button', { class: 'btn', type: 'button', text: inCmp ? 'Remove from comparison' : 'Add to comparison', onclick: function () {
+      var on = selected.indexOf(it.id) < 0;
+      if (!toggleSel(it.id, on)) { alert('You can compare up to ' + MAX_CMP + ' units.'); return; }
+      cmpBtn.textContent = on ? 'Remove from comparison' : 'Add to comparison';
+    } });
+
+    var top = h('div', { class: 'detail-top' }, [
+      imageBox(it),
+      h('div', { class: 'panel' }, [
+        h('div', { class: 'brand', text: it.brand || DASH }),
+        h('h2', { class: 'view-title', style: 'font-size:1.6rem', text: it.model || it.name || it.id }),
+        it.name ? h('div', { class: 'muted', text: it.name }) : null,
+        h('div', null, [badge(it), ' ', L.standalone === true ? h('span', { class: 'tag', text: 'Plays stand-alone' }) : null]),
+        priceBlock(it),
+        h('div', { class: 'links' }, storeLinks(it.urls, 'btn primary').concat([cmpBtn])),
+        h('div', { class: 'muted', style: 'font-size:.85rem', text: 'SKU ' + textOrDash(it.sku) + '. Type: ' + typeLabel(it.type) + '.' })
+      ])
+    ]);
+
+    var variants = arr(it.variants), openBox = arr(it.openBox), bundles = arr(it.bundles);
+    var buy = h('section', null, [h('h2', { text: 'Other ways to buy' })]);
+    if (!variants.length && !openBox.length && !bundles.length) buy.appendChild(h('p', { class: 'muted', text: DASH }));
+    if (variants.length) { buy.appendChild(h('h3', { class: 'sub', text: 'Colour variants' })); buy.appendChild(offerList(variants, function (o) { return o.label || o.sku || DASH; })); }
+    if (openBox.length) { buy.appendChild(h('h3', { class: 'sub', text: 'Open-box offers' })); buy.appendChild(offerList(openBox, function (o) { return o.sku || 'Open box'; })); }
+    if (bundles.length) { buy.appendChild(h('h3', { class: 'sub', text: 'Bundles' })); buy.appendChild(offerList(bundles, function (o) { return o.name || o.sku || DASH; })); }
+
+    var linux = h('section', { class: 'wide' }, [
+      h('h2', { text: 'Linux support' }),
+      L.summary ? h('p', { style: 'margin-top:0', text: L.summary }) : null,
+      kv([
+        ['Verdict', badge(it)],
+        ['USB audio', T(L.usbAudio)],
+        ['Control protocol', T(L.control)],
+        ['Mixxx', mixxxVal],
+        ['Works stand-alone', T(boolText(L.standalone))],
+        ['Caveats', listOrDash(L.caveats)],
+        ['Sources', linkList(L.sources)]
+      ])
+    ]);
+
+    var fx = h('section', null, [h('h2', { text: 'Functions' }), kv([
+      ['Decks', T(num(S.decks))], ['Channels', T(num(S.channels))], ['Jog wheels', T(S.jog)],
+      ['Pads per deck', T(num(S.padsPerDeck))], ['Screens', T(S.screens)],
+      ['Built-in mixer', T(boolText(S.standaloneMixer))], ['Effects', T(S.fx)], ['Stems', T(S.stems)],
+      ['Battery', T(S.battery)], ['Wireless', T(S.wireless)], ['Released', T(S.released)]
+    ])]);
+    var size = h('section', null, [h('h2', { text: 'Size and weight' }), kv([
+      ['Size (W × D × H)', T(dims(it))], ['Weight', T(weight(it))]
+    ])]);
+    var io = h('section', null, [h('h2', { text: 'Inputs' }), listOrDash(S.inputs), h('h2', { style: 'margin-top:14px', text: 'Outputs' }), listOrDash(S.outputs)]);
+    var ports = h('section', null, [h('h2', { text: 'Ports and power' }), kv([
+      ['USB', listOrDash(S.usb)], ['Other ports', listOrDash(S.otherPorts)], ['Sound card', T(S.soundcard)], ['Power', T(S.power)]
+    ])]);
+    var sw = h('section', null, [h('h2', { text: 'Bundled software' }), listOrDash(S.software), h('h2', { style: 'margin-top:14px', text: 'Specification sources' }), linkList(S.sources)]);
+
+    $view.appendChild(h('a', { class: 'back', href: lastBrowseHash, text: '← Back to the list' }));
+    $view.appendChild(top);
+    $view.appendChild(h('div', { class: 'sections' }, [linux, buy, fx, size, io, ports, sw]));
+  }
+
+  /* ---------- compare ---------- */
+  function viewCompare(ids) {
+    document.title = 'Compare | DJ controllers for Linux';
+    if (ids.length < 2) {
+      $view.appendChild(h('div', { class: 'empty' }, [
+        h('h2', { class: 'view-title', text: 'Compare units' }),
+        h('p', { text: ids.length ? 'Only one valid unit was found. Choose at least 2 units to compare.' : 'No valid units were found. Choose at least 2 units to compare.' }),
+        h('a', { class: 'btn primary', href: lastBrowseHash, text: 'Back to the list' })
+      ]));
+      return;
+    }
+    var onlyDiff = false;
+    var items = ids.map(function (id) { return byId[id]; });
+
+    function lst(path) { return function (it) { var a = get(it, path); return Array.isArray(a) && a.length ? a.map(String) : null; }; }
+    function txt(path) { return function (it) { var v = get(it, path); return v === null || v === '' ? null : String(v); }; }
+    function nm(path, unit) { return function (it) { var v = get(it, path); return isNum(v) ? v : null; }; }
+    function bl(path) { return function (it) { var v = get(it, path); return typeof v === 'boolean' ? (v ? 'Yes' : 'No') : null; }; }
+    function dim(i) { return function (it) { var d = get(it, ['specs', 'dims']); return Array.isArray(d) && isNum(d[i]) ? d[i] : null; }; }
+    var ROWS = [
+      ['Linux support', [
+        ['Verdict', function (it) { return vlabel(it); }, { badge: true }],
+        ['Summary', txt(['linux', 'summary'])],
+        ['USB audio', txt(['linux', 'usbAudio'])],
+        ['Control protocol', txt(['linux', 'control'])],
+        ['Mixxx', function (it) { return mixxxLine(it); }],
+        ['Works stand-alone', bl(['linux', 'standalone'])],
+        ['Caveats', lst(['linux', 'caveats'])]
+      ]],
+      ['Functions', [
+        ['Type', function (it) { return it.type ? typeLabel(it.type) : null; }],
+        ['Decks', nm(['specs', 'decks'])], ['Channels', nm(['specs', 'channels'])],
+        ['Jog wheels', txt(['specs', 'jog'])], ['Pads per deck', nm(['specs', 'padsPerDeck'])],
+        ['Screens', txt(['specs', 'screens'])], ['Built-in mixer', bl(['specs', 'standaloneMixer'])],
+        ['Effects', txt(['specs', 'fx'])], ['Stems', txt(['specs', 'stems'])],
+        ['Battery', txt(['specs', 'battery'])], ['Wireless', txt(['specs', 'wireless'])]
+      ]],
+      ['Size and weight', [
+        ['Width (mm)', dim(0), { low: true }], ['Depth (mm)', dim(1), { low: true }], ['Height (mm)', dim(2), { low: true }],
+        ['Weight (kg)', nm(['specs', 'weight']), { low: true }]
+      ]],
+      ['Inputs and outputs', [
+        ['Inputs', lst(['specs', 'inputs'])], ['Outputs', lst(['specs', 'outputs'])], ['USB', lst(['specs', 'usb'])], ['Other ports', lst(['specs', 'otherPorts'])]
+      ]],
+      ['Other', [
+        ['Sound card', txt(['specs', 'soundcard'])], ['Power', txt(['specs', 'power'])],
+        ['Bundled software', lst(['specs', 'software'])], ['Released', nm(['specs', 'released'])],
+        ['In stock', function (it) { return it.openBoxOnly ? 'Open box only' : it.inStock === true ? 'Yes' : it.inStock === false ? 'No' : null; }]
+      ]]
+    ];
+    var priceRow = ['Price (AUD)', nm(['price']), { low: true, price: true }];
+
+    var wrap = h('div', { class: 'tablewrap', role: 'region', 'aria-label': 'Comparison table', tabindex: '0' });
+    var diffInp = h('input', { type: 'checkbox', id: 'c-diff' });
+    diffInp.addEventListener('change', function () { onlyDiff = diffInp.checked; build(); });
+    $view.appendChild(h('div', { class: 'cmp-head' }, [
+      h('div', null, [h('a', { href: lastBrowseHash, text: '← Back to the list' }), h('h2', { class: 'view-title', style: 'margin-top:6px', text: 'Compare ' + items.length + ' units' })]),
+      h('label', { class: 'check' }, [diffInp, 'Show only rows that differ'])
+    ]));
+    $view.appendChild(wrap);
+
+    function removeHref(id) { return '#/compare/' + ids.filter(function (x) { return x !== id; }).join(','); }
+
+    function build() {
+      var head = h('tr', null, [h('th', { scope: 'col', text: 'Unit' })].concat(items.map(function (it) {
+        return h('th', { scope: 'col', class: 'colh' }, [
+          imageBox(it),
+          h('div', { class: 'brand', text: it.brand || DASH }),
+          h('a', { href: '#/item/' + encodeURIComponent(it.id), text: it.model || it.name || it.id }),
+          h('div', { class: 'links' }, storeLinks(it.urls, 'btn')),
+          h('div', { class: 'links' }, [h('a', { class: 'btn', href: removeHref(it.id), 'aria-label': 'Remove ' + modelName(it) + ' from comparison', text: 'Remove' })])
+        ]);
+      })));
+      var body = h('tbody');
+      var cols = items.length + 1;
+
+      function addRow(def) {
+        var label = def[0], fn = def[1], o = def[2] || {};
+        var vals = items.map(fn);
+        var sig = vals.map(function (v) { return JSON.stringify(v); });
+        var differs = sig.some(function (s) { return s !== sig[0]; });
+        if (onlyDiff && !differs) return false;
+        var lowest = null;
+        if (o.low) {
+          var ns = vals.filter(isNum);
+          if (ns.length > 1) { var mn = Math.min.apply(null, ns); if (ns.some(function (x) { return x !== mn; })) lowest = mn; }
+        }
+        body.appendChild(h('tr', null, [h('th', { scope: 'row', text: label })].concat(vals.map(function (v, i) {
+          var cell;
+          if (v === null) cell = document.createTextNode(DASH);
+          else if (Array.isArray(v)) cell = h('ul', null, v.map(function (x) { return h('li', { text: x }); }));
+          else if (o.badge) cell = badge(items[i]);
+          else if (o.price) cell = h('span', { class: lowest !== null && v === lowest ? 'low' : '', text: money(v) });
+          else cell = h('span', { class: lowest !== null && v === lowest ? 'low' : '', text: String(v) });
+          return h('td', null, [cell]);
+        }))));
+        return true;
+      }
+      function addGroup(name, defs) {
+        var start = body.children.length;
+        var gr = h('tr', { class: 'grp' }, [h('th', { scope: 'colgroup', colspan: String(cols), text: name })]);
+        body.appendChild(gr);
+        var any = false;
+        defs.forEach(function (d) { if (addRow(d)) any = true; });
+        if (!any) body.removeChild(gr);
+      }
+      addGroup('Price', [priceRow]);
+      ROWS.forEach(function (g) { addGroup(g[0], g[1]); });
+      if (!body.children.length) body.appendChild(h('tr', null, [h('td', { colspan: String(cols), text: 'No rows differ.' })]));
+      var table = h('table', { class: 'cmp-t', style: 'min-width:' + (130 + items.length * 190) + 'px' }, [h('caption', { class: 'sr', text: 'Side-by-side comparison of ' + items.map(modelName).join(', ') }), h('thead', null, [head]), body]);
+      wrap.replaceChildren(table);
+    }
+    build();
+  }
+
+  /* ---------- start ---------- */
+  if (!ITEMS.length) {
+    $view.appendChild(h('div', { class: 'empty', text: 'No data was loaded. Check that data.js is next to this page.' }));
+  } else {
+    onRoute();
+  }
+})();
+</script>
+</body>
+</html>
