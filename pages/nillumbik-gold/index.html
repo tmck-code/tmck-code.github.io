@@ -667,7 +667,7 @@
           <div class="lghead"><span class="eyebrow">Marker key</span><button class="btn sm ghost sq lgtoggle" id="lgtoggle" type="button" aria-label="Collapse legend" title="Collapse legend" aria-expanded="true" aria-controls="legend">&minus;</button></div>
           <ul class="lglist" id="legend" aria-label="Filter by marker colour"></ul>
           <div class="lgov lgbase sc closed" id="lgbase" data-sec="base"><button class="lgsec" type="button" aria-expanded="false" aria-controls="lgbaselist"><span class="eyebrow" id="lgbaselbl">Base map</span><span class="lgsum" id="lgbasesum"></span><span class="lgbadge" hidden></span><span class="lgchev" aria-hidden="true"></span></button><div id="lgbaselist" role="radiogroup" aria-labelledby="lgbaselbl"></div></div>
-          <div class="lgov sc closed" id="lgov" data-sec="ov" hidden><button class="lgsec" type="button" aria-expanded="false" aria-controls="lgovlist"><span class="eyebrow">Overlays</span><span class="lgsum"></span><span class="lgbadge" hidden></span><span class="lgchev" aria-hidden="true"></span></button><div id="lgovlist" role="group" aria-label="Historical map overlays"></div></div>
+          <div class="lgov sc closed" id="lgov" data-sec="ov" hidden><button class="lgsec" type="button" aria-expanded="false" aria-controls="lgovlist"><span class="eyebrow">Overlays</span><span class="lgsum"></span><span class="lgbadge" hidden></span><span class="lgchev" aria-hidden="true"></span></button><div id="lgovlist" role="group" aria-label="Map overlays"></div></div>
           <div class="lgov sc closed" id="lggsv" data-sec="gsv"><button class="lgsec" type="button" aria-expanded="false" aria-controls="lggsvlist"><span class="eyebrow">GSV Earth Resources</span><span class="lgsum"></span><span class="lgbadge" hidden></span><span class="lgchev" aria-hidden="true"></span></button><div id="lggsvlist" role="group" aria-label="Geological Survey of Victoria layers"></div>
             <div id="lggeo" hidden><ul id="lggeolist" aria-label="Geology colours"></ul><label class="gsvop" for="gsvgeoop"><span>Opacity</span><input type="range" id="gsvgeoop" min="10" max="90" step="5" value="45" aria-label="Geology opacity"></label></div></div>
           <button class="btn sm ghost sq lgmore" id="lgmore" type="button" aria-label="Show marker labels" title="Show marker labels" aria-expanded="false" aria-controls="legend">+</button>
@@ -726,6 +726,7 @@
           <li><em>Digging into History: Goldmining in Warrandyte</em> (Warrandyte Historical Society): <a href="https://whsoc.org.au/product/digging-into-history-goldmining-in-warrandyte/" target="_blank" rel="noopener">buy from the society</a></li>
           <li><a href="#tab=maps" data-go="maps">Historical maps</a>: survey sheets and geological plates, with georeferenced overlays for the interactive map.</li>
           <li><a href="https://resources.vic.gov.au/geology-and-data/maps-reports-data/geovic" target="_blank" rel="noopener">GeoVic</a> and the Earth Resources open data (Geological Survey of Victoria): mine sites, geology, faults and tenements, shown in the <a href="#tab=geology" data-go="geology">Geology tab</a>.</li>
+          <li><a href="https://blog.tmck.io/goldfield-relief-tiles/" target="_blank" rel="noopener">Hillshade relief</a>: rendered from the Vicmap Elevation DEM 10 m (&copy; State of Victoria, DEECA/DTP, CC BY 4.0, modified). Landform context only, not individual workings.</li>
           <li><a href="#tab=videos" data-go="videos">Videos</a>: field videos by local prospectors, with timestamped claims.</li>
         </ul>
       </div>
@@ -997,8 +998,10 @@ function tipHTML(c) { return esc(c.place || c.locality) + '<small>' + esc(c.date
 
 /* ---------- map ---------- */
 var map = null, layer = null, markers = {}, studyPoly = null;
-/* ---------- historical map overlays ---------- */
+/* ---------- map overlays (hillshade relief + historical maps) ---------- */
 var ovLayers = {}, ovCtl = null, ovOpacity = 70, initOv = [];
+var RELIEF_URL = 'https://blog.tmck.io/goldfield-relief-tiles/tiles/hillshade/{z}/{x}/{y}.png';
+var RELIEF_ATTR = 'Relief: &copy; State of Victoria (DEECA/DTP), Vicmap Elevation DEM 10 m, CC BY 4.0 &mdash; modified';
 var baseLayers = {}, curBase = 'dark', initBase = 'dark';
 var BASES = [['dark', 'Gold & ink (offline)'], ['sat', 'Satellite (online)'], ['topo', 'Topographic (online)']];
 function activeOverlays() { return Object.keys(ovLayers).filter(function (id) { return map && map.hasLayer(ovLayers[id]); }); }
@@ -1013,6 +1016,7 @@ function setOvOpacity(v) {
 // "Show on map" from the Maps tab: switch tab, turn the overlay on, frame its bounds.
 function buildOvSwitches() {
   var box = $('lgovlist'), h = '';
+  if (ovLayers.relief) h += '<button class="switch" type="button" role="switch" aria-checked="false" data-ovs="relief"><span class="trk"></span><span class="ellip" title="Hillshade relief derived from the Vicmap 10 m DEM (online)">Hillshade relief (10 m)</span></button>';
   MAPS.forEach(function (m) { if (ovLayers[String(m.id)]) h += '<button class="switch" type="button" role="switch" aria-checked="false" data-ovs="' + esc(m.id) + '"><span class="trk"></span><span class="ellip" title="' + esc((m.date ? String(m.date).slice(0, 4) + ' ' : '') + (m.title || m.id)) + '">' + esc((m.date ? String(m.date).slice(0, 4) + ' ' : '') + (m.title || m.id)) + '</span></button>'; });
   box.innerHTML = h; $('lgov').hidden = !h;
   box.addEventListener('click', function (e) {
@@ -1375,6 +1379,9 @@ function initMap() {
   map.attributionControl.addAttribution('Basemap data &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors (bundled offline)');
   var sat = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, attribution: 'Tiles &copy; Esri &mdash; Source: Esri, Maxar, Earthstar Geographics' });
   var topo = L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', { subdomains: 'abc', maxZoom: 17, attribution: 'Map data &copy; OpenStreetMap contributors, SRTM | Style &copy; <a href="https://opentopomap.org">OpenTopoMap</a> (CC-BY-SA)' });
+  // Hillshade relief sits below the historical overlays so claims and maps stay legible.
+  map.createPane('relief').style.zIndex = 340;
+  ovLayers.relief = L.tileLayer(RELIEF_URL, { pane: 'relief', maxNativeZoom: 14, maxZoom: 19, opacity: ovOpacity / 100, attribution: RELIEF_ATTR });
   // Georeferenced historical maps as image overlays, in a pane below the markers (markerPane is 600, overlayPane 400).
   map.createPane('overlays').style.zIndex = 350;
   MAPS.forEach(function (m) {
