@@ -1,0 +1,1652 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How Moonth Tenders works</title>
+<meta name="description" content="A technical tour of Moonth Tenders: the scrapers, data model, APIs, alert pipeline, React interface and Docker infrastructure.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='12' fill='none' stroke='%23F3D58B' stroke-width='5'/%3E%3Cpath d='M16 4a12 12 0 0 1 0 24a16 16 0 0 0 0-24z' fill='%23BBA86F'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&family=DM+Mono:wght@400;500&family=DM+Sans:opsz,wght@9..40,400..700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --night:#12173A;      /* page */
+  --dusk:#1B2250;       /* raised surfaces, code */
+  --dusk-2:#252D63;     /* hover, selected */
+  --moon:#F3D58B;       /* pale gold, from the logo's left half */
+  --brass:#BBA86F;      /* olive gold, from the logo's right half */
+  --paper:#ECEEF8;      /* text */
+  --mute:#A7ADD0;       /* secondary text */
+  --gum:#86C5AE;        /* eucalypt green: storage */
+  --sky:#8FB4FF;        /* user traffic, links */
+  --rule:rgba(236,238,248,.14);
+  --display:'Bricolage Grotesque','DM Sans',system-ui,sans-serif;
+  --body:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --mono:'DM Mono',ui-monospace,'SF Mono',Menlo,monospace;
+  --rail:252px;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{color-scheme:dark;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--night);color:var(--paper);font:400 17px/1.6 var(--body)}
+a{color:var(--sky);text-underline-offset:.18em}
+a:hover{color:var(--paper)}
+:focus-visible{outline:2px solid var(--moon);outline-offset:3px;border-radius:3px}
+h1:focus{outline:none}
+code,pre,kbd{font-family:var(--mono);font-size:.86em}
+p code,li code,td code,dd code{background:var(--dusk);padding:.1em .36em;border-radius:4px;white-space:nowrap}
+.skip{position:absolute;left:-999px;top:8px;background:var(--moon);color:var(--night);padding:8px 14px;border-radius:6px;z-index:10}
+.skip:focus{left:8px}
+
+/* ---------- shell ---------- */
+.rail{position:fixed;inset:0 auto 0 0;width:var(--rail);padding:28px 20px 20px;border-right:1px solid var(--rule);display:flex;flex-direction:column;gap:28px;overflow-y:auto;background:var(--night);z-index:5}
+.brand{display:flex;align-items:center;gap:11px;color:var(--paper);text-decoration:none;font-size:17px}
+.brand svg{width:30px;height:30px;flex:none}
+.brand b{font-weight:700}
+.brand span{color:var(--mute)}
+.nav{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.nav a{display:flex;align-items:center;gap:12px;padding:8px 10px;border-radius:7px;color:var(--mute);text-decoration:none;font-size:16px}
+.nav a:hover{color:var(--paper);background:var(--dusk)}
+.nav a[aria-current="page"]{color:var(--night);background:var(--moon);font-weight:600}
+.nav svg{width:16px;height:16px;flex:none}
+.phase-ring{fill:none;stroke:currentColor;stroke-width:1.2;opacity:.6}
+.phase-lit{fill:currentColor}
+.rail-foot{margin-top:auto;font-size:13.5px;line-height:1.45;color:var(--mute)}
+.rail-foot kbd{border:1px solid var(--rule);border-radius:4px;padding:0 5px}
+main{margin-left:var(--rail);padding:64px clamp(22px,5vw,72px) 96px}
+.view{max-width:1060px}
+.view[hidden]{display:none}
+
+/* ---------- type ---------- */
+h1{font:800 clamp(44px,7vw,84px)/.95 var(--display);font-stretch:76%;letter-spacing:-.02em;margin:0 0 24px;max-width:13ch;text-wrap:balance}
+.view > .lede{font-size:21px;line-height:1.5;max-width:60ch;color:var(--paper);margin:0 0 20px}
+h2{font:700 30px/1.12 var(--display);font-stretch:84%;letter-spacing:-.012em;margin:72px 0 14px;max-width:26ch;text-wrap:balance}
+h3{font:600 19px/1.3 var(--body);margin:30px 0 8px}
+p,ul,ol,dl{max-width:68ch;margin:0 0 16px}
+ul,ol{padding-left:1.2em}
+li{margin-bottom:6px}
+.note{color:var(--mute);font-size:15px}
+strong{font-weight:600;color:#fff}
+
+/* ---------- blocks ---------- */
+pre{background:var(--dusk);border-radius:8px;padding:16px 18px;overflow-x:auto;line-height:1.55;margin:0 0 18px;font-size:14px;tab-size:2}
+pre .k{color:var(--moon)} pre .s{color:var(--gum)} pre .c{color:var(--mute)}
+.tablewrap{overflow-x:auto;margin:0 0 20px}
+table{border-collapse:collapse;width:100%;font-size:15.5px}
+th{font-weight:600;color:var(--mute);text-align:left;padding:8px 14px 8px 0;border-bottom:1px solid var(--rule);white-space:nowrap}
+td{padding:9px 14px 9px 0;border-bottom:1px solid var(--rule);vertical-align:top}
+td:first-child,th:first-child{padding-left:0}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:28px 44px;align-items:start}
+.cols > * {min-width:0}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0;margin:0 0 8px;max-width:none;border-top:1px solid var(--rule)}
+.facts div{padding:14px 16px 14px 0;border-bottom:1px solid var(--rule)}
+.facts dt{color:var(--mute);font-size:14.5px;order:2}
+.facts dd{margin:0;font:700 28px/1.1 var(--display);font-stretch:84%;color:var(--moon)}
+.facts div{display:flex;flex-direction:column}
+.tag{display:inline-block;font:500 13px/1 var(--mono);padding:4px 7px;border-radius:4px;background:var(--dusk);color:var(--moon);white-space:nowrap}
+.tag.get{color:var(--gum)} .tag.post{color:var(--moon)} .tag.patch{color:var(--sky)} .tag.delete{color:#F2A6A0}
+figure{margin:0 0 20px}
+figcaption{color:var(--mute);font-size:14.5px;margin-top:8px;max-width:68ch}
+details{border-bottom:1px solid var(--rule)}
+details summary{cursor:pointer;padding:11px 0;display:flex;gap:14px;align-items:baseline;list-style:none}
+details summary::-webkit-details-marker{display:none}
+details summary::before{content:'+';font-family:var(--mono);color:var(--moon);width:.8em;flex:none}
+details[open] summary::before{content:'\2212'}
+details summary code{color:var(--paper);font-size:15px}
+details summary span{color:var(--mute);font-size:15px}
+details .body{padding:0 0 16px 1.7em;font-size:15.5px}
+details .body ul{margin:0;max-width:none}
+.pager{display:flex;justify-content:space-between;gap:20px;margin-top:88px;padding-top:22px;border-top:1px solid var(--rule)}
+.pager a{text-decoration:none;color:var(--paper);font:600 19px/1.2 var(--display);font-stretch:84%}
+.pager a small{display:block;color:var(--mute);font:400 14px/1.6 var(--body)}
+.pager a:hover{color:var(--moon)}
+.pager .next{text-align:right;margin-left:auto}
+
+/* ---------- diagrams ---------- */
+.diagram{width:100%;height:auto;display:block;min-width:640px}
+.diagram-scroll{overflow-x:auto;margin:8px 0 6px}
+.node rect{fill:var(--dusk);stroke:var(--rule);stroke-width:1}
+.node text{fill:var(--paper);font:600 15px var(--body)}
+.node text.sub{fill:var(--mute);font:400 12.5px var(--body)}
+.node.pick{cursor:pointer}
+.node.pick:hover rect{fill:var(--dusk-2)}
+.node.on rect{stroke:var(--moon);stroke-width:2;fill:var(--dusk-2)}
+.node.ext rect{fill:none;stroke-dasharray:4 4;stroke:rgba(236,238,248,.34)}
+.node.hub rect{stroke:var(--moon);stroke-width:1.5}
+.node:focus-visible{outline:none}
+.node:focus-visible rect{stroke:var(--moon);stroke-width:3}
+.edge{fill:none;stroke-width:1.6}
+.edge.dash{stroke-dasharray:5 5}
+.e-data{stroke:var(--moon)} .e-user{stroke:var(--sky)} .e-db{stroke:var(--gum)}
+.m-data{fill:var(--moon)} .m-user{fill:var(--sky)} .m-db{fill:var(--gum)}
+.elabel{font:400 12.5px var(--mono);fill:var(--paper)}
+.elabel-bg{fill:var(--night)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 22px;list-style:none;padding:0;margin:0 0 14px;font-size:14.5px;color:var(--mute);max-width:none}
+.legend i{display:inline-block;width:22px;height:0;border-top:2px solid;vertical-align:middle;margin-right:8px}
+.panel{background:var(--dusk);border-radius:8px;padding:18px 22px;min-height:118px}
+.panel h3{margin:0 0 4px;font-size:18px}
+.panel p{margin:0;max-width:74ch;font-size:16px}
+.panel .where{font:400 13.5px var(--mono);color:var(--mute);margin-top:8px}
+
+.tb .bg{fill:var(--dusk)}
+.tb .hd{fill:var(--dusk-2)}
+.tb .ol{fill:none;stroke:var(--rule)}
+.tb .tt{font:500 13px var(--mono);fill:#fff}
+.tb .cn{font:400 12.5px var(--mono);fill:var(--paper)}
+.tb .ct{font:400 12px var(--mono);fill:var(--mute);text-anchor:end}
+.tb .pk{fill:var(--moon)} .tb .fk{fill:var(--gum)}
+.tb.stub .ol{stroke:rgba(236,238,248,.4);stroke-dasharray:4 4}
+.tb.stub .tt{fill:var(--mute)}
+.schema{min-width:820px}
+
+.life{stroke:rgba(236,238,248,.22);stroke-dasharray:3 5}
+.snote rect{fill:var(--dusk-2);stroke:var(--rule)}
+.snote text{font:400 12.5px var(--mono);fill:var(--paper)}
+
+/* ---------- hero ---------- */
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,400px);gap:36px 56px;align-items:center;margin-bottom:56px}
+.hero .lede{font-size:21px;line-height:1.5;max-width:46ch;margin:0 0 18px}
+.byline{color:var(--mute);font-size:15.5px;margin:0}
+.dial{width:100%;height:auto;display:block}
+.dial .base{fill:none;stroke:var(--dusk);stroke-width:16}
+.dial .tick{stroke:var(--mute);stroke-width:1;opacity:.6}
+.dial .hour{fill:var(--mute);font:400 13px var(--mono);text-anchor:middle;dominant-baseline:middle}
+.dial .min1{fill:none;stroke:var(--gum);stroke-width:5;opacity:.85}
+.dial .min5{fill:none;stroke:var(--sky);stroke-width:5;opacity:.85}
+.dial .scrape{stroke:var(--moon);stroke-width:3.5;stroke-linecap:round}
+.dial .hand{stroke:var(--paper);stroke-width:1.5}
+.dial .hand-dot{fill:var(--paper)}
+.dial .now{fill:var(--paper);font:800 54px var(--display);font-stretch:76%;text-anchor:middle}
+.dial .now-sub{fill:var(--mute);font:400 13.5px var(--body);text-anchor:middle}
+.dial-key{list-style:none;padding:0;margin:14px 0 0;font-size:14.5px;color:var(--mute);display:grid;gap:5px}
+.dial-key i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:9px;vertical-align:-1px}
+.dial-key b{color:var(--paper);font-weight:500;font-family:var(--mono);font-size:13.5px;margin-right:6px}
+@media (prefers-reduced-motion:no-preference){
+  .dial .draw{stroke-dasharray:var(--len);stroke-dashoffset:var(--len);animation:draw 1.5s .15s cubic-bezier(.6,0,.2,1) forwards}
+  .dial .late{opacity:0;animation:show .5s 1.4s forwards}
+  @keyframes draw{to{stroke-dashoffset:0}}
+  @keyframes show{to{opacity:1}}
+}
+
+/* ---------- stepper ---------- */
+.stepper{display:grid;grid-template-columns:minmax(230px,300px) minmax(0,1fr);gap:28px;margin:20px 0 8px;align-items:start}
+.steps{list-style:none;margin:0;padding:0;counter-reset:s;border-left:1px solid var(--rule)}
+.steps li{margin:0;counter-increment:s}
+.steps button{all:unset;box-sizing:border-box;display:flex;gap:12px;width:100%;padding:9px 12px 9px 16px;cursor:pointer;color:var(--mute);margin-left:-1px;border-left:2px solid transparent;font-size:16px;line-height:1.35}
+.steps button::before{content:counter(s);font:500 13px/1.7 var(--mono);color:var(--brass);width:1.2em;flex:none}
+.steps button:hover{color:var(--paper)}
+.steps button:focus-visible{outline:2px solid var(--moon);outline-offset:-2px}
+.steps button[aria-selected="true"]{color:var(--paper);border-left-color:var(--moon);font-weight:600}
+.stage{background:var(--dusk);border-radius:8px;padding:24px 26px 12px;min-height:420px}
+.stage h3{font:700 24px/1.15 var(--display);font-stretch:84%;margin:0 0 10px}
+.stage pre{background:var(--night)}
+.stage p,.stage ul{max-width:64ch}
+.stage-nav{display:flex;gap:10px;margin:6px 0 14px}
+.btn{all:unset;box-sizing:border-box;cursor:pointer;padding:8px 14px;border-radius:6px;border:1px solid var(--rule);font-size:15px;color:var(--paper)}
+.btn:hover{background:var(--dusk-2)}
+.btn:focus-visible{outline:2px solid var(--moon);outline-offset:2px}
+.btn[disabled]{opacity:.4;cursor:default}
+.btn.primary{background:var(--moon);color:var(--night);border-color:var(--moon);font-weight:600}
+
+/* ---------- query demo ---------- */
+.qb{background:var(--dusk);border-radius:8px;padding:18px 20px}
+.qb-row{display:grid;grid-template-columns:64px minmax(110px,150px) minmax(120px,170px) minmax(120px,1fr) 34px;gap:8px;align-items:center;margin-bottom:8px}
+.qb select,.qb input{font:400 15px var(--body);color:var(--paper);background:var(--night);border:1px solid var(--rule);border-radius:6px;padding:8px 10px;width:100%;min-width:0}
+.qb .logic{all:unset;box-sizing:border-box;cursor:pointer;text-align:center;font:500 13px var(--mono);padding:6px 0;border-radius:999px;background:var(--sky);color:var(--night);width:54px}
+.qb .logic.or{background:var(--moon)}
+.qb .logic:focus-visible,.qb .rm:focus-visible{outline:2px solid var(--paper);outline-offset:2px}
+.qb .where{font:400 13px var(--mono);color:var(--mute)}
+.qb .rm{all:unset;cursor:pointer;text-align:center;color:var(--mute);border-radius:6px;font-size:20px;line-height:34px;width:34px}
+.qb .rm:hover{color:var(--paper);background:var(--night)}
+.qb-out{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin-top:16px}
+.qb-out > div{min-width:0}
+.qb-out pre{background:var(--night);margin:6px 0 0;max-height:440px}
+.qb-out .tok{white-space:pre-wrap;word-break:break-all}
+.qb-out label,.qb-out .lab{font-size:14.5px;color:var(--mute)}
+.search{font:400 16px var(--body);color:var(--paper);background:var(--dusk);border:1px solid var(--rule);border-radius:6px;padding:10px 12px;width:min(100%,420px);margin:0 0 6px}
+
+/* ---------- small pieces ---------- */
+.chain{display:grid;gap:8px;margin:0 0 18px;max-width:760px}
+.chain .row{display:grid;grid-template-columns:54px 1fr;gap:14px;background:var(--dusk);border-radius:8px;padding:12px 16px;font-size:15px}
+.chain .row.cur{outline:1.5px solid var(--moon)}
+.chain .row.old{opacity:.62}
+.chain b{font:500 14px var(--mono);color:var(--moon)}
+.chain code{font-size:13.5px;color:var(--mute);display:block}
+.ladder{list-style:none;padding:0;margin:0 0 18px;max-width:none;counter-reset:l}
+.ladder li{counter-increment:l;display:grid;grid-template-columns:28px 1fr;gap:6px 10px;padding:12px 0;border-bottom:1px solid var(--rule);margin:0}
+.ladder li::before{content:counter(l);font:500 13px/1.9 var(--mono);color:var(--brass)}
+.timeline{list-style:none;padding:0;margin:0 0 20px;max-width:none}
+.timeline li{display:grid;grid-template-columns:118px 1fr;gap:18px;padding:13px 0;border-bottom:1px solid var(--rule);margin:0}
+.timeline time{font:400 14px/1.9 var(--mono);color:var(--moon)}
+.swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px;margin:0 0 20px}
+.swatches div{font:400 12.5px/1.4 var(--mono);color:var(--mute)}
+.swatches i{display:block;height:44px;border-radius:6px;margin-bottom:6px;border:1px solid var(--rule)}
+.mock{background:#F7F8FA;border-radius:10px;padding:16px;color:#111827;font-family:'DM Sans',system-ui,sans-serif;max-width:720px}
+.mock-row{background:#fff;border:1px solid #E0E3E9;border-radius:6px;padding:14px 16px;display:grid;grid-template-columns:1fr auto;gap:6px 16px;margin-bottom:8px}
+.mock-row h4{margin:0;font-size:16px;font-weight:600;letter-spacing:-.015em;color:#111827}
+.mock-row p{margin:0;font-size:13.5px;color:#4B5266;max-width:none}
+.mock-pill{display:inline-block;font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;background:#DCFCE7;color:#15803D}
+.mock-pill.blue{background:#EFF6FF;color:#1D4ED8}
+.mock-id{font:500 12px 'DM Mono',monospace;background:#F1F2F5;color:#4B5266;padding:2px 6px;border-radius:4px}
+.mock-val{font-weight:600;font-size:15px;text-align:right;color:#111827}
+
+/* ---------- responsive ---------- */
+@media (max-width:920px){
+  .rail{position:sticky;top:0;inset:auto;width:auto;flex-direction:row;align-items:center;gap:14px;padding:10px 14px;border-right:0;border-bottom:1px solid var(--rule);overflow-x:auto}
+  .brand span,.rail-foot{display:none}
+  .nav{flex-direction:row;gap:2px}
+  .nav a{white-space:nowrap;padding:7px 10px;font-size:15px}
+  main{margin-left:0;padding-top:40px}
+  .hero,.stepper{grid-template-columns:1fr}
+  .hero .dial-wrap{max-width:380px}
+  .steps{display:flex;overflow-x:auto;border-left:0;border-bottom:1px solid var(--rule)}
+  .steps button{white-space:nowrap;border-left:0;border-bottom:2px solid transparent;margin:0 0 -1px;padding:9px 12px}
+  .steps button[aria-selected="true"]{border-bottom-color:var(--moon)}
+  .qb-row{grid-template-columns:64px 1fr 1fr 34px}
+  .qb-row .val{grid-column:2 / 4}
+  .timeline li{grid-template-columns:1fr;gap:0}
+  h2{margin-top:56px}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="rail">
+  <a class="brand" href="#/overview" aria-label="Moonth Tenders, overview">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="12" fill="none" stroke="#F3D58B" stroke-width="5"/><path d="M16 1.5a14.5 14.5 0 0 1 0 29a2.5 2.5 0 0 1-1.9-4.1a16 16 0 0 0 0-20.8a2.5 2.5 0 0 1 1.9-4.1zm2.6 5.6a21 21 0 0 1 0 17.8a9.5 9.5 0 0 0 0-17.8z" fill="#BBA86F" fill-rule="evenodd"/></svg>
+    <b>Moonth</b><span>Tenders</span>
+  </a>
+  <nav aria-label="Sections"><ul class="nav" id="nav"></ul></nav>
+  <p class="rail-foot">Move between sections with <kbd>←</kbd> and <kbd>→</kbd>.</p>
+</header>
+
+<main id="main">
+
+<!-- ======================= OVERVIEW ======================= -->
+<section class="view" data-route="overview" data-title="Overview">
+  <div class="hero">
+    <div>
+      <h1 tabindex="-1">How Moonth Tenders works</h1>
+      <p class="lede">Moonth Tenders collects Australian government tender notices from the federal and Victorian procurement sites. It keeps every version of every record, makes them searchable, and emails people when a new notice matches a search they saved.</p>
+      <p class="byline">Designed and built by Tom McKeesick. This is a tour of the whole system, from the cron entry to the email in your inbox.</p>
+    </div>
+    <div class="dial-wrap">
+      <svg class="dial" id="dial" viewBox="0 0 420 420" role="img" aria-labelledby="dial-t"><title id="dial-t">A 24 hour dial of the scheduled jobs, in Melbourne time</title></svg>
+      <ul class="dial-key">
+        <li><i style="background:var(--moon)"></i><b>06:00</b>Federal scrape, then Victorian at <b style="margin-left:4px">06:10</b></li>
+        <li><i style="background:var(--gum)"></i><b>every minute</b>Evaluate digests and send queued email</li>
+        <li><i style="background:var(--sky)"></i><b>every 5 min</b>Check bookmarked tenders for changes</li>
+      </ul>
+    </div>
+  </div>
+
+  <dl class="facts">
+    <div><dd>2</dd><dt>government sources</dt></div>
+    <div><dd>16</dd><dt>record types</dt></div>
+    <div><dd>29</dd><dt>database tables</dt></div>
+    <div><dd>52</dd><dt>API endpoints</dt></div>
+    <div><dd>1,401</dd><dt>automated tests</dt></div>
+    <div><dd>293</dd><dt>pull requests</dt></div>
+  </dl>
+
+  <h2>The production stack</h2>
+  <p>Everything runs from one <code>docker-compose.yml</code>. Dashed boxes are outside the stack. Select a box to see what it does and how it connects.</p>
+  <ul class="legend">
+    <li><i style="color:var(--moon)"></i>Scraped data and email</li>
+    <li><i style="color:var(--sky)"></i>User traffic</li>
+    <li><i style="color:var(--gum)"></i>Database reads and writes</li>
+  </ul>
+  <div class="diagram-scroll"><svg class="diagram" id="sysmap" viewBox="0 0 980 560" role="group" aria-label="System map"></svg></div>
+  <div class="panel" id="sysmap-panel" aria-live="polite"></div>
+
+  <h2>What it is made of</h2>
+  <div class="tablewrap"><table>
+    <tr><th>Layer</th><th>Built with</th></tr>
+    <tr><td>Scraping</td><td>Python 3.14, curl_cffi with Chrome impersonation, SeleniumBase headless Chrome, BeautifulSoup, minify-html</td></tr>
+    <tr><td>APIs</td><td>FastAPI 0.135, Pydantic, PyJWT, google-auth, pwdlib with Argon2</td></tr>
+    <tr><td>Storage</td><td>Postgres 18, SQLAlchemy 2.0, Alembic, JSONB, xxHash</td></tr>
+    <tr><td>Email</td><td>Resend, Jinja2 templates, HMAC-signed unsubscribe links</td></tr>
+    <tr><td>Interface</td><td>React 18, TypeScript 5, Vite 6, react-router 6, DOMPurify, Vitest</td></tr>
+    <tr><td>Build and run</td><td>Docker Compose profiles, buildx bake, uv dependency groups, nginx, cron, GitHub Actions</td></tr>
+  </table></div>
+</section>
+
+<!-- ======================= PIPELINE ======================= -->
+<section class="view" data-route="pipeline" data-title="Pipeline">
+  <h1 tabindex="-1">Follow one tender</h1>
+  <p class="lede">A notice is published on a government site. These are the nine steps that turn it into a versioned row in Postgres and, for some people, an email.</p>
+
+  <div class="stepper">
+    <ol class="steps" id="steps" role="tablist" aria-label="Pipeline steps"></ol>
+    <div>
+      <div class="stage" id="stage" role="tabpanel" aria-live="polite"></div>
+      <div class="stage-nav" style="margin-top:12px">
+        <button class="btn" id="step-prev" type="button">Previous step</button>
+        <button class="btn primary" id="step-next" type="button">Next step</button>
+      </div>
+    </div>
+  </div>
+
+  <h2>The same run, as messages</h2>
+  <p>Solid arrows are requests. Dashed arrows are responses. Boxes on a line are work done inside that component.</p>
+  <figure>
+    <div class="diagram-scroll"><svg class="diagram" id="seq-run" viewBox="0 0 980 700" role="img" aria-label="Sequence diagram of one scraper run. Cron starts the scraper. The scraper requests a search page and then a tender page from the government site, parses it, and posts it to the System API. The System API finds or creates the identity, hashes the data, writes the version, raw HTML and links to Postgres, and returns a status. At the end the scraper asks the System API to sweep immediate alerts."></svg></div>
+  </figure>
+
+  <h2>Getting past Cloudflare</h2>
+  <figure>
+    <div class="diagram-scroll"><svg class="diagram" id="fetchflow" viewBox="0 0 980 250" role="img" aria-label="Flow: headless Chrome passes the challenge and yields a clearance cookie and user agent. curl_cffi uses them to request pages. A failed request is retried after 60, 120 and 180 seconds. After three failures Chrome is run again for a new cookie."></svg></div>
+    <figcaption>The cookie only works with the user agent that earned it, so both are copied from the browser.</figcaption>
+  </figure>
+
+  <h2>Fetch strategies are mixins</h2>
+  <p>The framework in <code>scraper.py</code> separates two questions: how to walk the search results, and how to fetch one tender page. A site scraper is a class that picks one answer to each.</p>
+<pre><span class="k">class</span> VicGovArchivedScraper(SearchPageWithImpersonator, TenderPageWithImpersonator): ...
+<span class="k">class</span> AusGovATMWeb(SearchPageWithRequests, TenderPageWithRequests): ...</pre>
+  <ul class="legend">
+    <li><i style="color:var(--gum)"></i>Framework inheritance</li>
+    <li><i style="color:var(--moon)"></i>A site scraper and the classes it is built from</li>
+  </ul>
+  <div class="diagram-scroll"><svg class="diagram" id="mixmap" viewBox="0 0 980 562" role="img" aria-label="Class diagram. AusContractWeb, AusStandingOfferNoticeWeb and AusPlannedProcurementWeb extend AusGovATMWeb. VicGovContractScraper extends VicGovArchivedScraper. TenderScraper is extended by TenderCollectionScraper, which is extended by TenderSearchScraper. Five mixins extend TenderSearchScraper: SearchPageWithRequests, TenderPageWithRequests, TenderPageWithImpersonator and TenderPageWithCurl directly, and SearchPageWithImpersonator through SearchPageWithRequests. AusGovATMWeb combines SearchPageWithRequests and TenderPageWithRequests. VicGovArchivedScraper combines SearchPageWithImpersonator and TenderPageWithImpersonator."></svg></div>
+  <p class="note">Every arrow points from a class to the class it extends. Gold boxes are the six classes that run. The dashed mixin is not used by a live scraper.</p>
+
+  <h2>Which class produces which record type</h2>
+  <p>Six classes walk fifteen searches across the two sources and produce all sixteen record types. The left column is the class, the middle is the search it walks, and the right is the record type that search fills.</p>
+  <ul class="legend">
+    <li><i style="color:var(--moon)"></i>A class runs this search</li>
+    <li><i style="color:var(--gum)"></i>The search fills this table</li>
+  </ul>
+  <figure>
+    <div class="diagram-scroll"><svg class="diagram" id="typemap" viewBox="0 0 980 660" role="img" aria-label="Map of scraper classes to record types. Federal: AusGovATMWeb produces aus_gov_atm_current, aus_gov_atm_closed and aus_gov_atm_archived. AusContractWeb produces aus_gov_cn. AusStandingOfferNoticeWeb produces aus_gov_son and, by following a panel link, aus_gov_panel. AusPlannedProcurementWeb produces aus_gov_pp. Victoria: VicGovArchivedScraper produces vic_tender_open, awarded, not_awarded, expired, eoi_shortlisted, advance_notice, withdrawn and closed. VicGovContractScraper produces vic_contract."></svg></div>
+    <figcaption>The first seven rows are the federal site, tenders.gov.au. The last nine are Victoria, tenders.vic.gov.au. Panels have no search of their own: they are reached from a standing offer page.</figcaption>
+  </figure>
+  <div class="tablewrap"><table>
+    <tr><th>Mixin</th><th>How it fetches</th><th>Behaviour</th></tr>
+    <tr><td><code>SearchPageWithRequests</code><br><code>TenderPageWithRequests</code></td><td>Plain HTTP with retry</td><td>3 retries, 5 s apart, 120 s timeout</td></tr>
+    <tr><td><code>SearchPageWithImpersonator</code><br><code>TenderPageWithImpersonator</code></td><td>curl_cffi presenting Chrome's TLS fingerprint</td><td>Optional login, cookies, user agent and a warm-up URL for Cloudflare. The search mixin extends <code>SearchPageWithRequests</code>.</td></tr>
+    <tr><td><code>TenderPageWithCurl</code></td><td>The <code>curl</code> binary in a subprocess</td><td>Accepts a custom CA bundle. No live scraper uses it today.</td></tr>
+  </table></div>
+  <p class="note">The federal scraper overrides both fetch methods to call curl_cffi directly, so every live scraper presents a Chrome fingerprint.</p>
+
+  <h2>A bad page skips a row, not the run</h2>
+  <div class="tablewrap"><table>
+    <tr><th>What goes wrong</th><th>What happens</th></tr>
+    <tr><td>The site returns an error page, such as “Limited ATM Access” or “Object Not Found”</td><td>The parser raises <code>InvalidTenderPage</code>. The row is logged as a warning and skipped.</td></tr>
+    <tr><td>A network error on one tender page</td><td>Logged and skipped. The next row continues.</td></tr>
+    <tr><td>Any other exception while parsing a row</td><td>Logged as an error, added to the run's error list, skipped.</td></tr>
+    <tr><td>A search page cannot be fetched at all</td><td><code>UnrecoverableError</code>. The worker exits with code 1 and the alert sweep does not run.</td></tr>
+  </table></div>
+
+  <h2>The size of it</h2>
+  <dl class="facts">
+    <div><dd>3,045</dd><dt>lines of scraping code</dt></div>
+    <div><dd>4,128</dd><dt>lines of scraper tests</dt></div>
+    <div><dd>25</dd><dt>saved HTML pages used as fixtures</dt></div>
+    <div><dd>15</dd><dt>search listings walked per run</dt></div>
+  </dl>
+  <p class="note">The scraper tests never touch the real sites. A MockServer container serves the saved pages, and the scrapers are pointed at it.</p>
+</section>
+
+<!-- ======================= DATA ======================= -->
+<section class="view" data-route="data" data-title="Data">
+  <h1 tabindex="-1">Sixteen shapes of record</h1>
+  <p class="lede">Each source publishes several kinds of notice, and each kind has its own fields. The scrapers keep those fields as the source names them, and wrap every record in one common envelope.</p>
+
+  <h2>The envelope</h2>
+  <div class="cols">
+    <div>
+      <p>Every record sent to the System API has the same four keys. <code>metadata</code> says where the record came from and what it links to. <code>data</code> is the parsed page, merged with the fields from its search result row.</p>
+      <p>The page HTML is minified and sent with the record, so a parser fix can be replayed later without fetching the page again.</p>
+    </div>
+<pre>{
+  <span class="k">"metadata"</span>: {
+    <span class="k">"url"</span>, <span class="k">"source_website"</span>, <span class="k">"tender_type"</span>,
+    <span class="k">"action_at"</span>, <span class="k">"links"</span>, <span class="k">"raw_html"</span>
+  },
+  <span class="k">"data"</span>: { <span class="c">…fields as the source names them…</span> },
+  <span class="k">"time"</span>: 1765000000.0,
+  <span class="k">"version"</span>: <span class="s">"1.0"</span>
+}</pre>
+  </div>
+
+  <h2>Two example records</h2>
+  <p class="note">The shapes and formats are real. The values are placeholders.</p>
+  <div class="stage-nav" role="tablist" aria-label="Example record">
+    <button class="btn primary" type="button" role="tab" data-ex="cn" aria-selected="true">Federal contract notice</button>
+    <button class="btn" type="button" role="tab" data-ex="vic" aria-selected="false">Victorian open tender</button>
+  </div>
+  <pre id="example" tabindex="0"></pre>
+
+  <h2>The record types</h2>
+  <div class="tablewrap"><table>
+    <tr><th>Type</th><th>What it is</th><th>Fields that set it apart</th></tr>
+    <tr><td><code>aus_gov_atm_current</code><br><code>aus_gov_atm_closed</code><br><code>aus_gov_atm_archived</code></td><td>Approach to Market. A federal invitation to suppliers: a request for tender, quote, proposal or expression of interest.</td><td><code>ATM ID</code>, <code>Agency</code>, <code>Category</code> with UNSPSC code, <code>Close Date &amp; Time</code>, <code>APP Reference</code></td></tr>
+    <tr><td><code>aus_gov_cn</code></td><td>Contract Notice. A federal contract has been signed.</td><td><code>CN ID</code>, <code>Contract Value (AUD)</code>, <code>Supplier Details</code> with ABN, <code>Contract Period</code>, <code>Amends</code></td></tr>
+    <tr><td><code>aus_gov_son</code></td><td>Standing Offer Notice. A standing arrangement with a list of suppliers.</td><td><code>SON ID</code>, <code>Standing Offer Period</code>, <code>Current Suppliers[]</code>, <code>Panel ID</code></td></tr>
+    <tr><td><code>aus_gov_panel</code></td><td>The panel view of a standing offer. Only reached by following a link from a SON.</td><td><code>Panel Period</code>, supplier tables</td></tr>
+    <tr><td><code>aus_gov_pp</code></td><td>Planned Procurement. An early signal, with a quarter-level estimate of the date.</td><td><code>Estimated Date of Approach to Market</code>, <code>Agency Reference</code>, <code>ATM's</code></td></tr>
+    <tr><td><code>vic_tender_open</code> and seven more states</td><td>A Victorian tender in one lifecycle state: advance notice, open, closed, awarded, not awarded, EOI shortlisted, expired or withdrawn.</td><td><code>tenderTitle</code>, <code>Number</code>, <code>opening_date</code>, <code>closing_date</code>, <code>Issued By</code>, <code>Enquiries[]</code></td></tr>
+    <tr><td><code>vic_contract</code></td><td>A Victorian awarded contract.</td><td><code>Public Body</code>, <code>Total Value of the Contract</code>, <code>Supplier Information[]</code>, <code>Starting Date</code>, <code>Expiry Date</code></td></tr>
+  </table></div>
+
+  <h2>Records point at each other</h2>
+  <p>A contract notice names the standing offer it was bought under. A planned procurement names the approach to market it became. The scrapers follow these references, fetch the linked page, and submit it as its own record with a link in both directions.</p>
+  <div class="diagram-scroll"><svg class="diagram" id="linkmap" viewBox="0 0 980 250" role="img" aria-label="Links between record types: contract notice to standing offer to panel, contract notice to approach to market, approach to market to and from planned procurement, Victorian tender to and from Victorian contract"></svg></div>
+  <p class="note">Every link carries a <code>match_strategy</code> and a <code>confidence</code>. Links read from an explicit field on the page are stored with confidence 1.0.</p>
+
+  <h2>A tender moves through stages</h2>
+  <p>Each stage is its own table. A rank on each stage decides which row is the tender's current one: the highest rank wins, and the decided stages all share the top rank.</p>
+  <figure>
+    <div class="diagram-scroll"><svg class="diagram" id="stagemap" viewBox="0 0 980 270" role="img" aria-label="Stages of a Victorian tender. Advance notice has rank 0, open has rank 1, closed has rank 2. Awarded, not awarded, withdrawn and expired have rank 9. An awarded tender links to its contract record."></svg></div>
+    <figcaption>The stages of a Victorian tender. The dashed arrow is a link to another record, not a stage change.</figcaption>
+  </figure>
+
+  <h2>What is normalised, and what is left alone</h2>
+  <div class="tablewrap"><table>
+    <tr><th>Field kind</th><th>Treatment</th><th>Example</th></tr>
+    <tr><td>Dates</td><td>Parsed to ISO 8601. Times carry the Melbourne offset. Date ranges become two-item lists.</td><td><code>Fri, 10 March 2023 9:15 am</code> becomes <code>2023-03-10T09:15:00+11:00</code></td></tr>
+    <tr><td>Text</td><td>Non-breaking spaces, tabs and repeated spaces collapsed. Paragraphs and lists keep their structure. Links survive as anchors.</td><td></td></tr>
+    <tr><td>Email addresses</td><td>Cloudflare replaces them with an encoded string. A small XOR decoder restores them.</td><td><code>data-cfemail="…"</code> becomes <code>mailto:</code></td></tr>
+    <tr><td>Money, ABNs, UNSPSC</td><td>Stored exactly as published. Search and display interpret them later.</td><td><code>"$236,354.80"</code></td></tr>
+  </table></div>
+
+  <h2>A short glossary</h2>
+  <div class="tablewrap"><table>
+    <tr><td><strong>ATM</strong></td><td>Approach to Market. The federal term for an open invitation to suppliers.</td></tr>
+    <tr><td><strong>CN</strong></td><td>Contract Notice. Who won, for how much, and for how long.</td></tr>
+    <tr><td><strong>SON</strong></td><td>Standing Offer Notice. A pre-agreed arrangement that agencies can buy from.</td></tr>
+    <tr><td><strong>PP</strong></td><td>Planned Procurement. Something an agency intends to buy later.</td></tr>
+    <tr><td><strong>ATN</strong></td><td>Advance Tender Notice. Victoria's version of a planned procurement.</td></tr>
+    <tr><td><strong>UNSPSC</strong></td><td>United Nations Standard Products and Services Code. A hierarchy of categories for what is being bought.</td></tr>
+  </table></div>
+</section>
+
+<!-- ======================= DATABASE ======================= -->
+<section class="view" data-route="database" data-title="Database">
+  <h1 tabindex="-1">One identity, many versions</h1>
+  <p class="lede">A single Postgres 18 database holds 29 tables. The design rests on one idea: a tender's URL is its identity, and everything scraped about it is a version attached to that identity.</p>
+
+  <div class="diagram-scroll"><svg class="diagram" id="ermap" viewBox="0 0 980 530" role="img" aria-label="Entity diagram. tender_identity is the hub. The sixteen per-type data tables, raw_html and tender_links point at it, as do alert events, tender views and bookmarks. Those in turn belong to users."></svg></div>
+  <p class="note">Arrows run from a foreign key to the row it references. The dashed arrow is a soft pointer with no constraint.</p>
+
+  <h2>How a version chain works</h2>
+  <div class="cols">
+    <div>
+      <p>Each scrape is hashed: xxHash3 over the record's JSON with sorted keys, which gives 16 hex characters. If the hash matches the current row, only <code>last_scraped_at</code> changes. If it differs, the current row is marked superseded and a new row is inserted.</p>
+      <p>A tender also moves between tables as it moves through its life. An open ATM becomes a closed ATM, and a Victorian tender becomes awarded. A stage rank decides which row is current, and <code>tender_identity</code> stores a pointer to it. Search uses the pointer to show each tender once.</p>
+    </div>
+    <div class="chain" aria-label="Example version chain">
+      <div class="row old"><b>v1</b><div>aus_gov_atm_current<code>data_hash 9c41f0e2a7b3d518, superseded_at 12 Apr</code></div></div>
+      <div class="row old"><b>v2</b><div>aus_gov_atm_current, close date extended<code>data_hash 03be77a91c4f2d60, superseded_at 21 Apr</code></div></div>
+      <div class="row cur"><b>v3</b><div>aus_gov_atm_closed<code>data_hash e1d2086f5a9c33b7, superseded_at NULL</code></div></div>
+      <div class="row"><b>id</b><div>tender_identity<code>current_table aus_gov_atm_closed, current_state closed</code></div></div>
+    </div>
+  </div>
+
+  <h2>Raw pages, compressed in place</h2>
+  <div class="cols">
+    <p>Every fetched page is stored in <code>raw_html</code>, deduplicated by content hash. A SQLAlchemy type decorator compresses on write and decompresses on read, so the rest of the code handles plain strings.</p>
+<pre><span class="k">class</span> GzipString(TypeDecorator[Optional[str]]):
+    impl = LargeBinary
+
+    <span class="k">def</span> process_bind_param(self, value, dialect):
+        <span class="k">if</span> value <span class="k">is not</span> None:
+            <span class="k">return</span> gzip.compress(value.encode())
+        <span class="k">return</span> value
+
+    <span class="k">def</span> process_result_value(self, value, dialect):
+        <span class="k">if</span> value <span class="k">is not</span> None:
+            <span class="k">return</span> gzip.decompress(value).decode()
+        <span class="k">return</span> value</pre>
+  </div>
+
+  <h2>All 29 tables</h2>
+  <p>Three diagrams cover the whole schema. Every table also has <code>created_at</code> and <code>updated_at</code>, which are left out to save space.</p>
+  <ul class="legend">
+    <li><i style="color:var(--moon)"></i>Primary key</li>
+    <li><i style="color:var(--gum)"></i>Foreign key, with an arrow to the row it references</li>
+    <li><i style="color:var(--mute);border-top-style:dashed"></i>A table drawn in full in another diagram</li>
+  </ul>
+
+  <h3>Tender core: 19 tables</h3>
+  <figure>
+    <div class="diagram-scroll"><svg class="diagram schema" id="sch-core" viewBox="0 0 980 470" role="img" aria-label="Schema of the tender core. Sixteen per-type tables share the columns id, tender_identity_id, data_hash, data, last_scraped_at and superseded_at. Seven are federal: aus_gov_atm_current, atm_closed, atm_archived, cn, son, panel and pp. Nine are Victorian: vic_tender_open, closed, awarded, not_awarded, expired, eoi_shortlisted, advance_notice, withdrawn, and vic_contract. raw_html and tender_links also reference tender_identity."></svg></div>
+    <figcaption>All sixteen per-type tables have the same six columns. The dashed arrow is the soft pointer from an identity to its current version.</figcaption>
+  </figure>
+
+  <h3>People and saved-search alerts: 6 tables</h3>
+  <figure>
+    <div class="diagram-scroll"><svg class="diagram schema" id="sch-people" viewBox="0 0 980 690" role="img" aria-label="Schema of users, user_auth_provider, tender_views, saved_searches, saved_search_alert_event and saved_search_alert_delivery. Auth providers, tender views and saved searches reference users. Alert events and deliveries reference saved_searches. An alert event also references its delivery and a tender identity."></svg></div>
+    <figcaption><code>saved_searches</code> is unique on user and name. An alert event is unique on saved search and tender, so one tender can only match a search once.</figcaption>
+  </figure>
+
+  <h3>Bookmark alerts and system: 4 tables</h3>
+  <figure>
+    <div class="diagram-scroll"><svg class="diagram schema" id="sch-bm" viewBox="0 0 980 580" role="img" aria-label="Schema of tender_bookmarks, tender_bookmark_alert_events, tender_bookmark_alert_deliveries and system_api_token. Bookmarks reference users and tender_identity. Bookmark alert events and deliveries reference tender_bookmarks, and an event references its delivery. system_api_token has no relations."></svg></div>
+    <figcaption>The three <code>last_seen_*</code> columns are what the five-minute sweep compares against to detect a change.</figcaption>
+  </figure>
+
+  <h2>Ports and adapters</h2>
+  <p>Services never import SQLAlchemy. They depend on twelve abstract repository classes in <code>ports/repositories.py</code>. Twelve adapters in <code>adapters/sqlalchemy.py</code> implement them, each given a session when it is built.</p>
+  <div class="tablewrap"><table>
+    <tr><th>Repository</th><th>Notable operations</th></tr>
+    <tr><td><code>TenderRepository</code></td><td><code>find_current</code>, <code>supersede</code>, <code>touch</code>, <code>run_ast</code></td></tr>
+    <tr><td><code>AlertDeliveryRepository</code></td><td><code>claim_pending</code>, <code>mark_sent</code>, <code>mark_failed</code>, <code>defer</code></td></tr>
+    <tr><td><code>UserRepository</code></td><td><code>anonymise_user</code>, <code>claim_export_slot</code>, <code>upsert_tender_view</code></td></tr>
+    <tr><td><code>TenderLinkRepository</code></td><td><code>create_bidirectional</code></td></tr>
+    <tr><td colspan="2" class="note">And eight more: tokens, identities, saved searches, bookmarks, alert events, bookmark alert events, bookmark alert deliveries, raw HTML.</td></tr>
+  </table></div>
+
+  <h2>Twenty migrations since the baseline</h2>
+  <p>The schema was rebuilt from a clean baseline on 15 March 2026. The 25 migrations before that are archived in the repository. Two of the newer ones migrate data, not structure: they rewrite date strings inside JSONB to ISO format, and rewrite saved-search filters when the sidebar taxonomy changed.</p>
+  <p>Constraint names follow a fixed convention set on the metadata, so Alembic's generated diffs stay stable from one machine to the next.</p>
+</section>
+
+<!-- ======================= APIS ======================= -->
+<section class="view" data-route="apis" data-title="APIs">
+  <h1 tabindex="-1">Two APIs, two kinds of caller</h1>
+  <p class="lede">Machines and people never share an entry point. Scrapers and workers call the System API with a scoped token. Browsers call the Web API with a session cookie.</p>
+
+  <div class="tablewrap"><table>
+    <tr><th></th><th>System API</th><th>Web API</th></tr>
+    <tr><td>Called by</td><td>Scrapers and alert workers</td><td>The React app</td></tr>
+    <tr><td>Credential</td><td><code>x-api-token</code> header</td><td>A session cookie holding a JWT</td></tr>
+    <tr><td>Authorisation</td><td>Scopes per token, such as <code>tenders/upsert</code> and <code>alerts/sweep</code></td><td>The signed-in user's own data only</td></tr>
+    <tr><td>Stored secret</td><td>SHA-256 hash of the token, with expiry, revocation and last-used time</td><td>Argon2 password hash, or a Google subject</td></tr>
+    <tr><td>Endpoints</td><td>4</td><td>48</td></tr>
+  </table></div>
+
+  <h2>What the System API checks on every call</h2>
+  <figure>
+    <div class="diagram-scroll"><svg class="diagram" id="tokenflow" viewBox="0 0 980 200" role="img" aria-label="Flow of System API authentication. The header must be present, the token is hashed with SHA-256, the hash must match a stored token, the token must not be expired or revoked, and it must carry the required scope. Failures of the first, third and fourth checks return 401. A missing scope returns 403."></svg></div>
+  </figure>
+
+  <h2>Signing in</h2>
+  <figure>
+    <div class="diagram-scroll"><svg class="diagram" id="seq-login" viewBox="0 0 980 520" role="img" aria-label="Sequence diagram of sign-in. The browser gets an ID token from Google and posts it to the Web API. The Web API verifies the token, finds or creates the user in Postgres, signs a JWT with a 24 hour expiry, and returns it as an HttpOnly, Secure, SameSite Lax cookie. Later requests carry the cookie, and the Web API loads the user and rejects deactivated accounts."></svg></div>
+    <figcaption>Password sign-in follows the same path from the third arrow, with a password hash check in place of the Google check. Both failures return the same generic 401.</figcaption>
+  </figure>
+  <p class="note">A user can link both Google and a password. The API refuses to unlink the last remaining method.</p>
+
+  <h2>Search is a small language</h2>
+  <p>Every search, from the sidebar chips to the advanced builder to a saved search that runs for alerts, becomes the same tree of rules. Build one here. The outputs update as you type.</p>
+  <div class="qb" id="qb">
+    <div id="qb-rows"></div>
+    <button class="btn" type="button" id="qb-add">Add rule</button>
+    <div class="qb-out">
+      <div><span class="lab">The tree the builder emits</span><pre id="qb-json" tabindex="0"></pre></div>
+      <div><span class="lab">Encoded for the URL as base64url, so a search can be shared as a link</span><pre id="qb-url" class="tok" tabindex="0"></pre>
+        <span class="lab" style="display:block;margin-top:14px">The shape of the SQL it compiles to</span><pre id="qb-sql" tabindex="0"></pre></div>
+    </div>
+  </div>
+  <h3>From a rule tree to rows</h3>
+  <figure>
+    <div class="diagram-scroll"><svg class="diagram" id="searchflow" viewBox="0 0 980 330" role="img" aria-label="Flow of a search. Sidebar filters, the query builder, shared links, saved-search alerts and the feed all produce a rule tree. The compiler uses the field registry to build sixteen SELECT statements, combines them with UNION ALL, sorts and pages them, and collapses sibling pages so each tender appears once."></svg></div>
+  </figure>
+  <p>A declarative field registry maps each field to the right JSONB key for each record type, because the federal site calls it <code>title</code> and Victoria calls it <code>tenderTitle</code>. The compiler builds one <code>SELECT</code> per type table, joins each to <code>tender_identity</code>, and combines them with <code>UNION ALL</code> before sorting and paging.</p>
+  <p>The TypeScript types in the interface mirror the Pydantic models on the server, and both reject unknown keys.</p>
+
+  <h2>All 52 endpoints</h2>
+  <input class="search" id="ep-filter" type="search" placeholder="Filter by path or purpose, such as bookmarks" aria-label="Filter endpoints">
+  <p class="note" id="ep-count" aria-live="polite"></p>
+  <div class="tablewrap"><table id="ep-table"></table></div>
+
+  <h2>Smaller things the Web API does</h2>
+  <ul>
+    <li><strong>Data export.</strong> A user can request a ZIP of CSV files with everything stored about them. It is built in a background task and emailed. One request per hour, enforced with a single atomic <code>UPDATE</code>.</li>
+    <li><strong>Account deletion.</strong> The user row is anonymised, not removed, so foreign keys stay valid and no personal data remains.</li>
+    <li><strong>Schema explorer.</strong> The <code>/report/*</code> endpoints compute which fields appear in which record types and how often. They exist to find parser gaps.</li>
+    <li><strong>Logical tenders.</strong> <code>/tenders/{id}/logical</code> gathers every stage and sibling page of one tender into a single response.</li>
+  </ul>
+</section>
+
+<!-- ======================= ALERTS ======================= -->
+<section class="view" data-route="alerts" data-title="Alerts">
+  <h1 tabindex="-1">From a new notice to an inbox</h1>
+  <p class="lede">A saved search can email its owner when a new tender matches. The pipeline is an outbox: deciding to send and actually sending are separate steps, so a failure in one cannot duplicate or lose the other.</p>
+
+  <figure>
+    <div class="diagram-scroll"><svg class="diagram" id="alertflow" viewBox="0 0 980 420" role="img" aria-label="Flow of the alert pipeline. Three triggers start an evaluation: a scraper finishing, the every-minute digest job, and a user asking for a summary. Matches pass through an in-app gate to become alert events, and through an email gate to become delivery rows. A delivery row is claimed, checked against quiet hours, sent to Resend and arrives in the inbox."></svg></div>
+  </figure>
+
+  <ol class="ladder">
+    <li><div><strong>Baseline.</strong> When alerts are switched on, the search records the time. Only tenders first seen after that time can match, so nobody is sent the whole backlog. Editing the search resets the baseline.</div></li>
+    <li><div><strong>Evaluate.</strong> The saved search runs through the same compiler as interactive search. Immediate searches are evaluated when a scraper finishes. Digest searches are evaluated by a job that runs every minute.</div></li>
+    <li><div><strong>Gate.</strong> Email and in-app are separate channels. Each is on only if both the user's setting and the search's setting allow it.</div></li>
+    <li><div><strong>Queue.</strong> A delivery row is written with the full payload as JSONB and the status <code>pending</code>. Immediate sends stop at 20 tenders per email and record how many more there were.</div></li>
+    <li><div><strong>Claim.</strong> The send worker selects up to 20 pending rows with <code>FOR UPDATE SKIP LOCKED</code> and raises the attempt count in the same transaction. Two workers can never claim the same row.</div></li>
+    <li><div><strong>Quiet hours.</strong> If the user has quiet hours and it is inside them, the row is deferred to the end of the window plus up to five minutes of random delay. The attempt is not counted.</div></li>
+    <li><div><strong>Send.</strong> The email goes to Resend with an idempotency key built from the delivery row. If Resend answers that it already has that key, the row is marked as sent.</div></li>
+    <li><div><strong>Retry or fail.</strong> Timeouts, rate limits and server errors are retried after 5 minutes, then 25 minutes. After three attempts, or on any permanent error, the row is marked <code>failed</code> with the reason.</div></li>
+  </ol>
+
+  <h2>The life of one delivery row</h2>
+  <figure>
+    <div class="diagram-scroll"><svg class="diagram" id="delstate" viewBox="0 0 980 230" role="img" aria-label="State diagram of a delivery row. It starts as pending. Quiet hours keep it pending with a later send time. A claim raises the attempt count. From there it becomes sent when Resend accepts it, returns to pending on a temporary error, or becomes failed on a permanent error or after three attempts."></svg></div>
+  </figure>
+
+  <h2>When a digest is due</h2>
+  <div class="cols">
+    <div>
+      <p>There is no per-user scheduler. One cron job runs every minute and asks Postgres which saved searches are due right now. The query converts the current time into each user's own timezone and compares it with their chosen time.</p>
+      <p>A search can override the user's digest time. Monthly digests can only be set to days 1 to 28, so the day exists in every month.</p>
+    </div>
+    <div class="tablewrap"><table>
+      <tr><th>Cadence</th><th>Fires when</th></tr>
+      <tr><td>Immediate</td><td>A scraper run finishes</td></tr>
+      <tr><td>Daily</td><td>The chosen time, at least 18 hours after the last one</td></tr>
+      <tr><td>Weekly</td><td>The chosen weekday and time</td></tr>
+      <tr><td>Monthly</td><td>The chosen day of month and time</td></tr>
+      <tr><td>Summary</td><td>The user asks for one now</td></tr>
+    </table></div>
+  </div>
+
+  <h2>Unsubscribing works without signing in</h2>
+  <div class="cols">
+    <div>
+      <p>Every email carries two links: stop this search, and stop all email. Each link holds a token signed with HMAC-SHA256. The token names its action, so a token for one search cannot be replayed against the stop-everything endpoint.</p>
+      <p>The headers follow RFC 8058, the standard that lets a mail client show its own one-click unsubscribe button. Repeated invalid tokens from one address are rate limited. If the signing secret is missing, the worker refuses to send at all.</p>
+    </div>
+    <div>
+<pre><span class="c"># token</span>
+base64url(payload) . base64url(HMAC-SHA256(payload, secret))
+
+<span class="c"># headers on every alert email</span>
+List-Unsubscribe: &lt;https://…/alerts/unsubscribe/all?token=…&gt;, &lt;mailto:…&gt;
+List-Unsubscribe-Post: List-Unsubscribe=One-Click</pre>
+    </div>
+  </div>
+
+  <h2>How Resend's answers are read</h2>
+  <div class="tablewrap"><table>
+    <tr><th>Response</th><th>Treated as</th><th>Result</th></tr>
+    <tr><td>No response, 408, 429, 5xx</td><td>Temporary</td><td>Stays pending, retried on the schedule</td></tr>
+    <tr><td>409</td><td>Already sent</td><td>Marked sent</td></tr>
+    <tr><td>403</td><td>Permanent</td><td>Marked failed. Logged as an unverified sender domain.</td></tr>
+    <tr><td>Any other 4xx</td><td>Permanent</td><td>Marked failed</td></tr>
+  </table></div>
+
+  <h2>Bookmarks have their own pipeline</h2>
+  <p>A user can also bookmark a single tender and be told when it changes stage, changes state, or changes at all. A sweep every five minutes compares each bookmark with the type, state and data hash it last saw.</p>
+  <p>Bookmark alerts use their own event and delivery tables. The alternative was one shared table with a column saying which kind of alert each row was. Separate tables keep every foreign key strict, and that decision is written up as an architecture decision record in the repository.</p>
+</section>
+
+<!-- ======================= INTERFACE ======================= -->
+<section class="view" data-route="interface" data-title="Interface">
+  <h1 tabindex="-1">The app people use</h1>
+  <p class="lede">The interface is a React 18 single-page app written in TypeScript. It has two routes, keeps its state in the URL, and renders sixteen different record shapes through one type-driven layout.</p>
+
+  <figure>
+    <div class="mock" aria-label="A schematic of two search result rows in the product's light theme">
+      <div class="mock-row"><div><h4>Bridge strengthening works, Western Highway</h4><p><span class="mock-pill">Open</span> &nbsp;<span class="mock-id">ATM-2026-0412</span> &nbsp;Closes 21 Apr 2026, 2:00 pm</p></div><div class="mock-val">&nbsp;</div></div>
+      <div class="mock-row" style="margin:0"><div><h4>Facilities cleaning services, regional offices</h4><p><span class="mock-pill blue">Awarded</span> &nbsp;<span class="mock-id">CN4231452</span> &nbsp;Contract period 2026 to 2027</p></div><div class="mock-val">$236,354.80</div></div>
+    </div>
+    <figcaption>A sketch of search result rows, drawn with the product's own colours and typefaces. The titles are invented.</figcaption>
+  </figure>
+
+  <h2>Views, not pages</h2>
+  <p>There is a sign-in route and a home route. Everything else is a view chosen by the query string, so any state of the app can be bookmarked or sent to someone.</p>
+  <div class="tablewrap"><table>
+    <tr><th>URL</th><th>Shows</th></tr>
+    <tr><td><code>/home?view=searchResults&amp;ast=…</code></td><td>Search, with filters in a sidebar and the whole query in the address</td></tr>
+    <tr><td><code>/home?view=detail&amp;id=…</code></td><td>One tender, with its stage history and previous and next buttons that step through the result list</td></tr>
+    <tr><td><code>/home?view=feed</code></td><td>New matches across all saved searches, grouped by search</td></tr>
+    <tr><td><code>/home?view=saved</code></td><td>Saved searches and bookmarked tenders, with alert settings for each</td></tr>
+    <tr><td><code>/home?view=profile</code></td><td>Personal details, sign-in methods, notification preferences, data export and account deletion</td></tr>
+  </table></div>
+  <p class="note">A new user lands on Search. A user with saved searches lands on Feed.</p>
+  <figure>
+    <div class="diagram-scroll"><svg class="diagram" id="uimap" viewBox="0 0 980 350" role="img" aria-label="Component map. App holds the router. It renders Login at /login and HomePage at /home. HomePage renders the header and one of five views chosen by the view parameter: SearchResultsPage, TenderDetail, FeedPage, SavedPage and ProfilePage. Search uses the sidebar and query builder, the detail view uses the bento renderers, and the saved view embeds the bookmarks list."></svg></div>
+  </figure>
+
+  <h2>One detail page for sixteen record shapes</h2>
+  <figure>
+    <div class="diagram-scroll"><svg class="diagram" id="bentoflow" viewBox="0 0 980 104" role="img" aria-label="Flow of the detail page. Record data in any of sixteen shapes is sorted into field groups. A registry picks a renderer for each field by its name or value shape. Rich text is sanitised. Each group becomes one box in the grid."></svg></div>
+  </figure>
+  <div class="cols">
+    <div>
+      <p>The detail page does not have a template per record type. Fields are sorted into groups, and each group becomes a box in a grid. A registry then picks a renderer for each field by its name or the shape of its value.</p>
+      <p>A new source with new fields gets a reasonable page without any new interface code.</p>
+    </div>
+    <div class="tablewrap"><table>
+      <tr><th>Value looks like</th><th>Renderer</th></tr>
+      <tr><td><code>"$236,354.80"</code></td><td>Money</td></tr>
+      <tr><td><code>["2026-03-27", "2027-06-30"]</code></td><td>Date range</td></tr>
+      <tr><td>A list of suppliers with ABNs</td><td>Party list</td></tr>
+      <tr><td>Pairs of date and text</td><td>Amendments timeline</td></tr>
+      <tr><td>Text containing links</td><td>Rich text</td></tr>
+      <tr><td colspan="2" class="note">Fourteen renderers in all, including contacts, categories, documents and key-value tables.</td></tr>
+    </table></div>
+  </div>
+
+  <h2>Scraped HTML is never trusted</h2>
+  <p>Some fields contain HTML written by a government website. Before any of it reaches the page, DOMPurify removes every tag except links, and every attribute except <code>href</code>. Links must start with <code>http</code>, <code>https</code> or <code>mailto</code>, and all of them open in a new tab with no referrer. When a record cannot be shown safely, the interface can report it to the server, where it is logged as an error.</p>
+
+  <h2>Data fetching, written by hand</h2>
+  <p>The app has no state library and no query library. A small hook, <code>useFetched</code>, covers what was needed: cancelling stale requests, refetching on demand, and invalidation keys so that a change in one place refreshes the lists that depend on it. Bookmarks update on screen at once and roll back if the server refuses.</p>
+  <p>The fetch wrapper watches every response. A 401 from anywhere signs the user out and returns them to the sign-in screen.</p>
+
+  <h2>The product's own palette</h2>
+  <p>Colours are plain CSS variables with a light and a dark set. An inline script applies the stored choice before the first paint, so the page never flashes the wrong theme. A third setting follows the operating system.</p>
+  <div class="swatches" id="swatches"></div>
+
+  <h2>Tested like the backend</h2>
+  <dl class="facts">
+    <div><dd>13,059</dd><dt>lines of TypeScript, without tests</dt></div>
+    <div><dd>43</dd><dt>Vitest files</dt></div>
+    <div><dd>267</dd><dt>test cases</dt></div>
+    <div><dd>14</dd><dt>field renderers</dt></div>
+  </dl>
+</section>
+
+<!-- ======================= INFRASTRUCTURE ======================= -->
+<section class="view" data-route="infrastructure" data-title="Infrastructure">
+  <h1 tabindex="-1">Build once, run as three environments</h1>
+  <p class="lede">One Compose file describes development, test and production. Profiles choose which services start. The host needs Docker and Make, and nothing else.</p>
+
+  <h2>The services</h2>
+  <div class="tablewrap"><table>
+    <tr><th>Service</th><th>Image</th><th>Profiles</th><th>Role</th></tr>
+    <tr><td><code>app</code></td><td>system-api stage</td><td>dev, prod</td><td>System API under uvicorn</td></tr>
+    <tr><td><code>web-api</code></td><td>web-api stage</td><td>dev, prod</td><td>Web API. Terminates TLS itself in production.</td></tr>
+    <tr><td><code>scraper</code></td><td>scraper stage</td><td>dev, prod</td><td>Runs cron in the foreground. Holds Chrome, with 2 GB of shared memory.</td></tr>
+    <tr><td><code>ui</code></td><td>nginx with the built app</td><td>dev, prod</td><td>Serves the React build at <code>/tender-ui/</code></td></tr>
+    <tr><td><code>db</code></td><td>postgres:18</td><td>dev, prod</td><td>The database, on a bind-mounted data directory</td></tr>
+    <tr><td><code>test</code></td><td>test stage</td><td>test</td><td>Runs pytest with every dependency group installed</td></tr>
+    <tr><td><code>test-db</code></td><td>postgres:18</td><td>test</td><td>A separate database with its own data directory</td></tr>
+    <tr><td><code>mockserver</code></td><td>mockserver 5.15</td><td>test</td><td>Serves saved government pages to the scrapers under test</td></tr>
+    <tr><td><code>logs-viewer</code></td><td>log viewer</td><td>all</td><td>A web page showing every container's logs</td></tr>
+  </table></div>
+
+  <h2>One Dockerfile, four images</h2>
+  <div class="cols">
+    <div>
+      <p>Dependencies are split into uv groups in <code>pyproject.toml</code>. Each image installs only its own group, so the System API image carries no browser and no scraping libraries.</p>
+      <p>Builder stages use the uv image to install a managed Python 3.14 and a virtual environment. Runtime stages are plain Debian slim, and copy in the interpreter and the environment. No compiler reaches production.</p>
+      <ul>
+        <li>The lockfile is bind-mounted during the build, not copied into a layer.</li>
+        <li>apt and uv downloads are kept in BuildKit cache mounts.</li>
+        <li>Chrome's 100 MB package and its matching driver are cached between builds, keyed by version.</li>
+      </ul>
+    </div>
+<p>In the diagram below, green arrows are <code>FROM</code> and gold arrows are a copy of the virtual environment and the interpreter.</p>
+  </div>
+
+  <figure>
+    <div class="diagram-scroll"><svg class="diagram" id="stagegraph" viewBox="0 0 980 430" role="img" aria-label="Docker stage graph. The uv image feeds four builder stages: system-api, test, web-api and scraper, each installing its own dependency group. Debian slim feeds two operating system stages and the web-api image. The four final images, system-api, test, web-api and scraper, each start from a Debian stage and copy the virtual environment from their uv builder."></svg></div>
+  </figure>
+
+  <h2>Building and publishing</h2>
+  <ul>
+    <li><strong>Bake.</strong> <code>docker buildx bake</code> builds all five images in parallel. Each target has its own cache directory, because parallel exports into one shared directory race with each other.</li>
+    <li><strong>Native by default.</strong> The Makefile reads the Docker server's architecture and builds for it, so a build on an ARM laptop is fast.</li>
+    <li><strong>Publish in two passes.</strong> <code>make publish/all</code> first builds for amd64 and arm64 without pushing. It asks for confirmation, then pushes to GitHub's container registry from the cache.</li>
+    <li><strong>The interface is built per environment.</strong> Its settings are compiled into the bundle as Vite variables.</li>
+  </ul>
+
+  <figure>
+    <div class="diagram-scroll"><svg class="diagram" id="pubflow" viewBox="0 0 980 104" role="img" aria-label="Publish flow. make publish/all builds for amd64 and arm64 without pushing, asks for confirmation, then pushes from the cache to the GitHub container registry."></svg></div>
+  </figure>
+
+  <h2>Scheduling is a five-line crontab</h2>
+  <p>The scraper image installs one crontab file and sets the timezone to Australia/Melbourne. Every job writes to the container's own output, so job logs appear with the rest of the container logs.</p>
+<pre><span class="c"># worker.py --source …</span>
+aus-gov --fetch-recent        <span class="c">daily, 06:00</span>
+vic-gov --fetch-recent        <span class="c">daily, 06:10</span>
+alerts-evaluate-digest        <span class="c">every minute</span>
+alerts-send                   <span class="c">every minute</span>
+alerts-bookmark-sweep         <span class="c">every 5 minutes</span></pre>
+
+  <h2>Three environments</h2>
+  <div class="tablewrap"><table>
+    <tr><th></th><th>dev</th><th>test</th><th>prod</th></tr>
+    <tr><td>Interface</td><td>nginx, or Vite with hot reload</td><td>not started</td><td>nginx with a Let's Encrypt certificate</td></tr>
+    <tr><td>Database</td><td>its own data directory</td><td>a separate database, rebuilt for each session</td><td>its own data directory</td></tr>
+    <tr><td>Outside services</td><td>the real sites, on demand</td><td>MockServer only</td><td>the real sites, Resend, Google</td></tr>
+  </table></div>
+  <p class="note">Each environment uses its own ports, so the three stacks can run on one machine at the same time.</p>
+
+  <h2>TLS in production</h2>
+  <p>A script stops the stack, runs certbot in standalone mode, places the new certificate where both nginx and the Web API read it, and starts the stack again.</p>
+  <figure>
+    <div class="diagram-scroll"><svg class="diagram" id="tlsmap" viewBox="0 0 980 200" role="img" aria-label="TLS in production. certbot writes the certificate to files that nginx and the Web API both read. The browser connects to both over HTTPS."></svg></div>
+  </figure>
+
+  <h2>Rules the Makefile enforces</h2>
+  <ul>
+    <li><strong>No Node on the host.</strong> Every npm, Vite and Vitest command runs inside a dev container built from the dependency stage of the interface image. <code>make test/ui</code> rebuilds it first, so a changed lockfile is always picked up.</li>
+    <li><strong>Tests only in the test container.</strong> <code>make test</code> is the one way to run pytest, against a real Postgres and MockServer.</li>
+    <li><strong>Security updates are one command.</strong> <code>make dependabot/resolve</code> reads open alerts from GitHub, upgrades each package in the lockfile, and opens a branch.</li>
+  </ul>
+
+  <h2>Checks on every push</h2>
+  <div class="tablewrap"><table>
+    <tr><th>Job</th><th>What it runs</th></tr>
+    <tr><td>test</td><td>Starts Postgres and MockServer with Compose, then the full pytest suite</td></tr>
+    <tr><td>mypy</td><td>Strict type checking of the <code>tender_ai</code> package, with the Pydantic plugin</td></tr>
+    <tr><td>ruff</td><td>Linting, at a 140 character line length</td></tr>
+  </table></div>
+  <p class="note">A pre-commit hook runs ruff and mypy on staged files before they leave the laptop.</p>
+</section>
+
+<!-- ======================= PROCESS ======================= -->
+<section class="view" data-route="process" data-title="Process">
+  <h1 tabindex="-1">How it was built</h1>
+  <p class="lede">The project has passed pull request 293. Most features were specified in writing before any code, and the repository keeps those specifications next to the source.</p>
+
+  <dl class="facts">
+    <div><dd>293</dd><dt>pull requests</dt></div>
+    <div><dd>56</dd><dt>specified changes, archived</dt></div>
+    <div><dd>20</dd><dt>living specifications</dt></div>
+    <div><dd>1,134</dd><dt>Python tests</dt></div>
+    <div><dd>267</dd><dt>interface tests</dt></div>
+    <div><dd>45</dd><dt>migrations, counting the archive</dt></div>
+  </dl>
+
+  <h2>Ten weeks, from the new schema to search as a language</h2>
+  <ol class="timeline">
+    <li><time datetime="2026-03-15">15 Mar 2026</time><div><strong>A clean baseline.</strong> The schema is rebuilt around API tokens, users and sign-in providers. The earlier migrations are archived.</div></li>
+    <li><time datetime="2026-04-05">5 Apr</time><div><strong>The tender model.</strong> Identities, per-type data tables, raw HTML and links between tenders.</div></li>
+    <li><time datetime="2026-04-20">20 to 23 Apr</time><div><strong>First interface.</strong> A viewer API, a schema explorer for checking parser coverage, the search page, feed and saved views, and the grid layout for tender details.</div></li>
+    <li><time datetime="2026-04-27">27 to 29 Apr</time><div><strong>Search grows up.</strong> The advanced query builder, UNSPSC categories, saved searches on the server and in the interface. Tender data moves to JSONB.</div></li>
+    <li><time datetime="2026-05-06">5 to 6 May</time><div><strong>Stages.</strong> Identities learn their current stage, and the interface shows a tender's whole life on one page.</div></li>
+    <li><time datetime="2026-05-10">10 to 12 May</time><div><strong>Alerts.</strong> Email through Resend, the delivery outbox, cadences, quiet hours, digest times and the notifications menu.</div></li>
+    <li><time datetime="2026-05-15">15 May</time><div><strong>Faster builds.</strong> The Docker pipeline is reworked around bake, dependency groups and cache mounts.</div></li>
+    <li><time datetime="2026-05-18">18 to 19 May</time><div><strong>Accounts.</strong> Profile management, view tracking, data export, and a migration of every stored date to ISO format.</div></li>
+    <li><time datetime="2026-05-23">23 May</time><div><strong>Bookmarks.</strong> Per-tender change alerts with their own pipeline.</div></li>
+    <li><time datetime="2026-05-24">24 May</time><div><strong>One search path.</strong> Sidebar filters, saved searches and the builder all compile through the same tree.</div></li>
+  </ol>
+  <p class="note">Dates come from the archived change folders and the migration headers in the repository.</p>
+
+  <h2>Written down before it was built</h2>
+  <figure>
+    <div class="diagram-scroll"><svg class="diagram" id="specflow" viewBox="0 0 980 210" role="img" aria-label="The path of one change: proposal, design, spec deltas, tasks, build, archive. Archiving folds the requirement changes into the living specifications."></svg></div>
+  </figure>
+  <div class="cols">
+    <div>
+      <h3>Specifications</h3>
+      <p>Each change starts as an OpenSpec folder: a proposal, a design, the requirement changes and a task list. When the work is merged the folder is archived and its requirements are folded into the living specifications. There are 20 of those, covering search, alerts, bookmarks, the build pipeline, data export and more.</p>
+    </div>
+    <div>
+      <h3>Decisions</h3>
+      <p>Choices that are hard to reverse get an architecture decision record. One explains why bookmark alerts have their own tables. Another explains how the repository's guidance for AI coding assistants is split into twelve domain documents, one each for scrapers, the database, each API, alerts, the interface, tests and operations.</p>
+    </div>
+    <div>
+      <h3>Discovery</h3>
+      <p>Each jurisdiction's site was studied and written up: the federal site and all eight states and territories. Two have scrapers today. The notes for the other seven are in the repository.</p>
+    </div>
+  </div>
+
+  <h2>How the tests are arranged</h2>
+  <figure>
+    <div class="diagram-scroll"><svg class="diagram" id="testmap" viewBox="0 0 980 250" role="img" aria-label="Test setup. Pytest workers take a file lock so the first worker builds the schema in the test database. Scrapers under test fetch pages from MockServer, which serves 64 recorded HTML files."></svg></div>
+  </figure>
+  <ul>
+    <li><strong>A real database.</strong> Tests run against Postgres 18 in a container. The schema is created from the models at the start of the session.</li>
+    <li><strong>Parallel without collisions.</strong> Under pytest-xdist, a file lock lets the first worker create the database while the others wait.</li>
+    <li><strong>Recorded pages.</strong> 64 saved HTML files stand in for the government sites, served by MockServer.</li>
+    <li><strong>As much test code as product code.</strong> About 18,900 lines of Python tests sit beside about 13,800 lines of application and worker code.</li>
+  </ul>
+</section>
+
+</main>
+
+<script>
+(function(){
+'use strict';
+var NS='http://www.w3.org/2000/svg';
+function el(tag,attrs,text){var e=document.createElementNS(NS,tag);for(var k in attrs)e.setAttribute(k,attrs[k]);if(text!=null)e.textContent=text;return e;}
+function $(s,r){return (r||document).querySelector(s);}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+
+/* ================= router ================= */
+var views=[].slice.call(document.querySelectorAll('.view'));
+var routes=views.map(function(v){return v.dataset.route;});
+var nav=$('#nav');
+function phase(f){ // f = lit fraction, waxing
+  var r=6.4,rx=(r*Math.abs(1-2*f)).toFixed(2),sweep=f<.5?0:1;
+  var lit=f<=0?'':'<path class="phase-lit" d="M8 '+(8-r)+'A'+r+' '+r+' 0 0 1 8 '+(8+r)+'A'+rx+' '+r+' 0 0 '+sweep+' 8 '+(8-r)+'z"/>';
+  return '<svg viewBox="0 0 16 16" aria-hidden="true"><circle class="phase-ring" cx="8" cy="8" r="'+r+'"/>'+lit+'</svg>';
+}
+views.forEach(function(v,i){
+  var li=document.createElement('li');
+  li.innerHTML='<a href="#/'+v.dataset.route+'">'+phase(i/(views.length-1))+'<span>'+v.dataset.title+'</span></a>';
+  nav.appendChild(li);
+  var p=document.createElement('nav');p.className='pager';p.setAttribute('aria-label','Previous and next section');
+  var h='';
+  if(i>0)h+='<a href="#/'+routes[i-1]+'"><small>Previous</small>'+views[i-1].dataset.title+'</a>';
+  if(i<views.length-1)h+='<a class="next" href="#/'+routes[i+1]+'"><small>Next</small>'+views[i+1].dataset.title+'</a>';
+  p.innerHTML=h;v.appendChild(p);
+});
+var current=-1;
+function go(){
+  var r=location.hash.replace(/^#\/?/,'')||routes[0];
+  var i=routes.indexOf(r);if(i<0)i=0;
+  var first=current<0;
+  if(i===current)return;current=i;
+  views.forEach(function(v,j){v.hidden=j!==i;});
+  [].forEach.call(nav.querySelectorAll('a'),function(a,j){if(j===i){a.setAttribute('aria-current','page');if(a.scrollIntoView&&!first)a.scrollIntoView({block:'nearest',inline:'center'});}else a.removeAttribute('aria-current');});
+  document.title=(i?views[i].dataset.title+' | ':'')+'How Moonth Tenders works';
+  if(!first){window.scrollTo(0,0);var h1=$('h1',views[i]);if(h1)h1.focus({preventScroll:true});}
+}
+window.addEventListener('hashchange',go);
+document.addEventListener('keydown',function(e){
+  if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return;
+  var t=e.target,tag=t.tagName;
+  if(tag==='INPUT'||tag==='SELECT'||tag==='TEXTAREA'||tag==='PRE'||t.closest('[role=tablist]'))return;
+  if(e.key==='ArrowRight'&&current<routes.length-1)location.hash='#/'+routes[current+1];
+  if(e.key==='ArrowLeft'&&current>0)location.hash='#/'+routes[current-1];
+});
+
+/* ================= generic diagram ================= */
+function diagram(svg,nodes,edges,onPick){
+  var uid=svg.id,defs=el('defs',{});
+  ['data','user','db'].forEach(function(k){
+    var m=el('marker',{id:uid+'-m-'+k,viewBox:'0 0 10 10',refX:9,refY:5,markerWidth:7,markerHeight:7,orient:'auto-start-reverse'});
+    m.appendChild(el('path',{d:'M0 0L10 5L0 10z','class':'m-'+k}));defs.appendChild(m);
+  });
+  svg.appendChild(defs);
+  var byId={};nodes.forEach(function(n){n.w=n.w||190;n.h=n.h||64;byId[n.id]=n;});
+  function anchor(a){var n=byId[a[0]],s=a[1],t=a[2]==null?.5:a[2];
+    if(s==='l')return[n.x,n.y+n.h*t];if(s==='r')return[n.x+n.w,n.y+n.h*t];
+    if(s==='t')return[n.x+n.w*t,n.y];return[n.x+n.w*t,n.y+n.h];}
+  var labels=[];
+  edges.forEach(function(e){
+    var pts=[anchor(e.a)].concat(e.via||[],[anchor(e.b)]);
+    var attrs={d:'M'+pts.map(function(p){return p.join(' ');}).join('L'),'class':'edge e-'+e.kind+(e.dash?' dash':''),'marker-end':'url(#'+uid+'-m-'+e.kind+')'};
+    if(e.both)attrs['marker-start']=attrs['marker-end'];
+    svg.appendChild(el('path',attrs));
+    if(e.label){var p=e.lp||[(pts[0][0]+pts[pts.length-1][0])/2,(pts[0][1]+pts[pts.length-1][1])/2];
+      var w=e.label.length*7.6+12;
+      labels.push(el('rect',{x:p[0]-w/2,y:p[1]-10,width:w,height:20,'class':'elabel-bg'}));
+      labels.push(el('text',{x:p[0],y:p[1]+1,'class':'elabel','text-anchor':'middle','dominant-baseline':'middle'},e.label));}
+  });
+  nodes.forEach(function(n){
+    var g=el('g',{'class':'node'+(n.cls?' '+n.cls:'')+(onPick?' pick':''),'data-id':n.id});
+    g.appendChild(el('rect',{x:n.x,y:n.y,width:n.w,height:n.h,rx:8}));
+    g.appendChild(el('text',{x:n.x+14,y:n.y+(n.sub?27:n.h/2+5)},n.label));
+    if(n.sub)g.appendChild(el('text',{x:n.x+14,y:n.y+46,'class':'sub'},n.sub));
+    if(onPick){g.setAttribute('tabindex','0');g.setAttribute('role','button');g.setAttribute('aria-label',n.label+'. '+(n.sub||''));
+      g.addEventListener('click',function(){onPick(n.id);});
+      g.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();onPick(n.id);}});}
+    svg.appendChild(g);
+  });
+  labels.forEach(function(l){svg.appendChild(l);});
+}
+
+/* ================= system map ================= */
+var A=20,B=275,C=530,D=770;
+var sysNodes=[
+ {id:'fed',x:A,y:86,label:'tenders.gov.au',sub:'AusTender, federal',cls:'ext'},
+ {id:'vic',x:A,y:174,label:'tenders.vic.gov.au',sub:'Victoria, behind Cloudflare',cls:'ext'},
+ {id:'resend',x:B,y:10,label:'Resend',sub:'Email delivery',cls:'ext'},
+ {id:'scraper',x:B,y:130,label:'scraper',sub:'cron, workers, Chrome'},
+ {id:'sysapi',x:C,y:130,label:'System API',sub:'FastAPI, scoped tokens'},
+ {id:'db',x:D,y:240,label:'Postgres 18',sub:'29 tables, JSONB'},
+ {id:'browser',x:A,y:350,label:'Browser',sub:'React single-page app',cls:'ext'},
+ {id:'ui',x:B,y:350,label:'nginx',sub:'Serves the built app'},
+ {id:'webapi',x:C,y:350,label:'Web API',sub:'FastAPI, session cookie'},
+ {id:'google',x:C,y:480,label:'Google',sub:'Verifies ID tokens',cls:'ext'},
+ {id:'ops',x:D,y:480,label:'Log viewer',sub:'All container logs'}
+];
+var sysEdges=[
+ {a:['fed','r'],b:['scraper','l',.3],kind:'data',label:'HTML',lp:[240,100]},
+ {a:['vic','r'],b:['scraper','l',.7],kind:'data'},
+ {a:['scraper','r'],b:['sysapi','l'],kind:'data',label:'POST',lp:[497,140]},
+ {a:['scraper','t'],b:['resend','b'],kind:'data',label:'alert email',lp:[370,103]},
+ {a:['sysapi','r'],b:['db','t',.35],via:[[836,162]],kind:'db',label:'upsert',lp:[778,162]},
+ {a:['scraper','b',.75],b:['db','l',.4],via:[[417,266]],kind:'db',label:'alert workers',lp:[590,266]},
+ {a:['webapi','r'],b:['db','b',.35],via:[[836,382]],kind:'db',label:'queries',lp:[780,382]},
+ {a:['browser','r'],b:['ui','l'],kind:'user',label:'HTTPS',lp:[242,360]},
+ {a:['browser','b'],b:['webapi','b',.3],via:[[115,446],[587,446]],kind:'user',label:'fetch with cookie',lp:[350,446]},
+ {a:['webapi','b',.7],b:['google','t',.7],kind:'user'}
+];
+var sysInfo={
+ fed:['tenders.gov.au','AusTender is the federal procurement site. Six searches are walked on each run: current, closed and archived approaches to market, contract notices, standing offers and planned procurements.','tender_ai/workers/sources/aus_gov.py'],
+ vic:['tenders.vic.gov.au','The Victorian site sits behind Cloudflare. A headless Chrome clears the challenge once per run, then curl_cffi reuses its cookie and user agent. Eight tender states and the contract register are walked, with 10 to 20 seconds between pages.','tender_ai/workers/sources/vic_gov.py'],
+ scraper:['scraper container','Runs cron in the foreground, in Melbourne time. Cron starts the two scrapers each morning and the three alert workers every one to five minutes. The image carries Chrome and chromedriver. Scrapers send records to the System API. Alert workers read and write the database directly.','ops/crontab, tender_ai/bin/worker.py'],
+ sysapi:['System API','The only way scraped data gets in. It has four endpoints, and each one requires a token with the right scope. An upsert finds or creates the identity, hashes the record, and either touches or supersedes the current version.','tender_ai/app/api/system.py'],
+ db:['Postgres 18','One database for everything: identities, versioned records as JSONB, gzip-compressed page snapshots, users, saved searches and both alert outboxes. Twenty Alembic migrations since the baseline.','tender_ai/app/models.py, dbs/alembic/'],
+ webapi:['Web API','Forty-eight endpoints for the interface: sign-in, search, saved searches, bookmarks, feed, alerts, profile, data export and the unsubscribe links. It terminates TLS itself in production, and also sends summary and export emails through Resend.','tender_ai/app/api/web.py'],
+ ui:['nginx','Serves the compiled React app at /tender-ui/ with a fallback to index.html for client-side routes. In production it serves HTTPS with a Let’s Encrypt certificate.','tender_ai/web/ui/Dockerfile, tender_ai/web/ui/nginx/'],
+ browser:['Browser','Loads the app from nginx, then talks to the Web API directly. The session is an HttpOnly cookie, so no token is ever stored where a script could read it.','tender_ai/web/ui/tender-ui/src/'],
+ resend:['Resend','The email provider. Every send carries an idempotency key built from the delivery row ID, so a retried send cannot produce a second email.','tender_ai/app/services/email/, tender_ai/workers/alerts_send.py'],
+ google:['Google sign-in','The browser obtains an ID token from Google. The Web API verifies it against the client ID before creating a session. Password sign-in is also supported.','tender_ai/app/services/user.py'],
+ ops:['Log viewer','A web page that shows the logs of every container, including the output of each cron job.','docker-compose.yml']
+};
+var sysmap=$('#sysmap'),sysPanel=$('#sysmap-panel');
+function pickSys(id){
+  [].forEach.call(sysmap.querySelectorAll('.node'),function(g){var on=g.dataset.id===id;g.classList.toggle('on',on);g.setAttribute('aria-pressed',on);});
+  var i=sysInfo[id];sysPanel.innerHTML='<h3>'+esc(i[0])+'</h3><p>'+esc(i[1])+'</p><p class="where">'+esc(i[2])+'</p>';
+}
+diagram(sysmap,sysNodes,sysEdges,pickSys);pickSys('scraper');
+
+/* ================= link map ================= */
+diagram($('#linkmap'),[
+ {id:'pp',x:20,y:20,w:200,label:'Planned procurement',sub:'aus_gov_pp'},
+ {id:'atm',x:290,y:20,w:200,label:'Approach to market',sub:'aus_gov_atm_*'},
+ {id:'cn',x:560,y:20,w:180,label:'Contract notice',sub:'aus_gov_cn'},
+ {id:'son',x:560,y:160,w:180,label:'Standing offer',sub:'aus_gov_son'},
+ {id:'panel',x:800,y:160,w:160,label:'Panel',sub:'aus_gov_panel'},
+ {id:'vt',x:20,y:160,w:200,label:'Victorian tender',sub:'vic_tender_*'},
+ {id:'vc',x:290,y:160,w:200,label:'Victorian contract',sub:'vic_contract'}
+],[
+ {a:['pp','r'],b:['atm','l'],kind:'data',both:true},
+ {a:['cn','l'],b:['atm','r'],kind:'data',label:'ATM ID',lp:[525,36]},
+ {a:['cn','b'],b:['son','t'],kind:'data',label:'SON ID',lp:[650,122]},
+ {a:['son','r'],b:['panel','l'],kind:'data',label:'Panel ID',lp:[770,176]},
+ {a:['vt','r'],b:['vc','l'],kind:'data',both:true}
+]);
+
+/* ================= mixin class map ================= */
+diagram($('#mixmap'),[
+ {id:'ts',x:360,y:10,w:260,h:58,label:'TenderScraper',sub:'Protocol: fetch and parse one page'},
+ {id:'tc',x:360,y:98,w:260,h:58,label:'TenderCollectionScraper',sub:'run(), submit_record()'},
+ {id:'tss',x:360,y:186,w:260,h:58,label:'TenderSearchScraper',sub:'iter_results(), paging, date range'},
+ {id:'tpr',x:20,y:290,w:220,h:58,label:'TenderPageWithRequests',sub:'requests with retry'},
+ {id:'spr',x:260,y:290,w:230,h:58,label:'SearchPageWithRequests',sub:'requests with retry'},
+ {id:'tpi',x:510,y:290,w:250,h:58,label:'TenderPageWithImpersonator',sub:'curl_cffi as Chrome, cookies'},
+ {id:'tpc',x:780,y:290,w:180,h:58,label:'TenderPageWithCurl',sub:'curl in a subprocess',cls:'ext'},
+ {id:'aus',x:20,y:385,w:220,h:58,label:'AusGovATMWeb',sub:'tenders.gov.au',cls:'hub'},
+ {id:'spi',x:260,y:385,w:250,h:58,label:'SearchPageWithImpersonator',sub:'curl_cffi as Chrome, login'},
+ {id:'vic',x:540,y:385,w:220,h:58,label:'VicGovArchivedScraper',sub:'tenders.vic.gov.au',cls:'hub'},
+ {id:'a1',x:20,y:492,w:160,h:58,label:'AusContractWeb',sub:'contract notices',cls:'hub'},
+ {id:'a2',x:195,y:492,w:245,h:58,label:'AusStandingOfferNoticeWeb',sub:'standing offers, panels',cls:'hub'},
+ {id:'a3',x:455,y:492,w:245,h:58,label:'AusPlannedProcurementWeb',sub:'planned procurements',cls:'hub'},
+ {id:'v1',x:740,y:492,w:220,h:58,label:'VicGovContractScraper',sub:'contract register',cls:'hub'}
+],[
+ {a:['tc','t'],b:['ts','b'],kind:'db'},
+ {a:['tss','t'],b:['tc','b'],kind:'db'},
+ {a:['tpr','t'],b:['tss','b'],via:[[130,267],[490,267]],kind:'db'},
+ {a:['spr','t'],b:['tss','b'],via:[[375,267],[490,267]],kind:'db'},
+ {a:['tpi','t'],b:['tss','b'],via:[[635,267],[490,267]],kind:'db'},
+ {a:['tpc','t'],b:['tss','b'],via:[[870,267],[490,267]],kind:'db'},
+ {a:['spi','t',.46],b:['spr','b'],kind:'db'},
+ {a:['aus','t'],b:['tpr','b'],kind:'data'},
+ {a:['aus','t',.9],b:['spr','b',.1],kind:'data'},
+ {a:['vic','t',.43],b:['tpi','b'],kind:'data'},
+ {a:['vic','l'],b:['spi','r'],kind:'data'},
+ {a:['a1','t'],b:['aus','b'],via:[[100,468],[130,468]],kind:'data'},
+ {a:['a2','t'],b:['aus','b'],via:[[317.5,468],[130,468]],kind:'data'},
+ {a:['a3','t'],b:['aus','b'],via:[[577.5,468],[130,468]],kind:'data'},
+ {a:['v1','t'],b:['vic','b'],via:[[850,468],[650,468]],kind:'data'}
+]);
+
+/* ================= class to record type map ================= */
+(function(){
+  var rows=[
+   ['AusGovATMWeb','ATM search, published','aus_gov_atm_current'],
+   ['AusGovATMWeb','ATM search, closed','aus_gov_atm_closed'],
+   ['AusGovATMWeb','ATM search, archived','aus_gov_atm_archived'],
+   ['AusContractWeb','Contract notice search','aus_gov_cn'],
+   ['AusStandingOfferNoticeWeb','Standing offer search','aus_gov_son'],
+   ['AusStandingOfferNoticeWeb','Panel link on a SON page','aus_gov_panel'],
+   ['AusPlannedProcurementWeb','Planned procurement search','aus_gov_pp'],
+   null,
+   ['VicGovArchivedScraper','tenderState=OPEN','vic_tender_open'],
+   ['VicGovArchivedScraper','tenderState=AWARDED','vic_tender_awarded'],
+   ['VicGovArchivedScraper','tenderState=NOT_AWARDED','vic_tender_not_awarded'],
+   ['VicGovArchivedScraper','tenderState=EXPIRED','vic_tender_expired'],
+   ['VicGovArchivedScraper','tenderState=EOI_SHORTLISTED','vic_tender_eoi_shortlisted'],
+   ['VicGovArchivedScraper','tenderState=ADVANCE_NOTICE','vic_tender_advance_notice'],
+   ['VicGovArchivedScraper','tenderState=WITHDRAWN','vic_tender_withdrawn'],
+   ['VicGovArchivedScraper','tenderState=CLOSED','vic_tender_closed'],
+   ['VicGovContractScraper','Contract search, 7-day slices','vic_contract']
+  ];
+  var nodes=[],edges=[],y=12,RH=38,groups={},order=[];
+  rows.forEach(function(r,i){
+    if(!r){y+=26;return;}
+    var g=groups[r[0]];if(!g){g=groups[r[0]]={y:y,n:0,rows:[]};order.push(r[0]);}
+    g.n++;g.rows.push(i);
+    nodes.push({id:'s'+i,x:340,y:y,w:290,h:30,label:r[1]});
+    nodes.push({id:'t'+i,x:700,y:y,w:260,h:30,label:r[2],cls:'hub'});
+    edges.push({a:['s'+i,'r'],b:['t'+i,'l'],kind:'db'});
+    r.y=y;y+=RH;
+  });
+  order.forEach(function(name){var g=groups[name],h=g.n*RH-8;
+    nodes.push({id:name,x:20,y:g.y,w:250,h:h,label:name});
+    g.rows.forEach(function(i){edges.push({a:[name,'r',(rows[i].y+15-g.y)/h],b:['s'+i,'l'],kind:'data'});});
+  });
+  var svg=$('#typemap');svg.setAttribute('viewBox','0 0 980 '+(y+4));
+  diagram(svg,nodes,edges);
+})();
+
+/* ================= sequence diagrams ================= */
+function seq(svg,actors,msgs){
+  var uid=svg.id,W=980,n=actors.length,cw=W/n,defs=el('defs',{}),xs={};
+  ['data','user'].forEach(function(k){var m=el('marker',{id:uid+'-m-'+k,viewBox:'0 0 10 10',refX:9,refY:5,markerWidth:7,markerHeight:7,orient:'auto'});
+    m.appendChild(el('path',{d:'M0 0L10 5L0 10z','class':'m-'+k}));defs.appendChild(m);});
+  svg.appendChild(defs);
+  var y0=92,step=44,H=y0+msgs.length*step+4;
+  svg.setAttribute('viewBox','0 0 '+W+' '+H);
+  actors.forEach(function(a,i){var x=cw*(i+.5),w=Math.min(170,cw-18);xs[a[0]]=x;
+    svg.appendChild(el('line',{x1:x,y1:50,x2:x,y2:H-6,'class':'life'}));
+    var g=el('g',{'class':'node'+(a[2]?' ext':'')});g.appendChild(el('rect',{x:x-w/2,y:8,width:w,height:42,rx:8}));
+    g.appendChild(el('text',{x:x,y:34,'text-anchor':'middle'},a[1]));svg.appendChild(g);});
+  msgs.forEach(function(m,i){var y=y0+i*step,a=xs[m[0]],b=xs[m[1]],w=m[2].length*7.6+14;
+    if(m[0]===m[1]){var g=el('g',{'class':'snote'});g.appendChild(el('rect',{x:a-w/2-4,y:y-15,width:w+8,height:28,rx:5}));
+      g.appendChild(el('text',{x:a,y:y+4,'text-anchor':'middle'},m[2]));svg.appendChild(g);return;}
+    var k=m[3]?'user':'data';
+    svg.appendChild(el('line',{x1:a,y1:y,x2:b+(b>a?-2:2),y2:y,'class':'edge e-'+k+(m[3]?' dash':''),'marker-end':'url(#'+uid+'-m-'+k+')'}));
+    var cx=Math.min(W-w/2-4,Math.max(w/2+4,(a+b)/2));
+    svg.appendChild(el('rect',{x:cx-w/2,y:y-25,width:w,height:18,'class':'elabel-bg'}));
+    svg.appendChild(el('text',{x:cx,y:y-12,'class':'elabel','text-anchor':'middle'},m[2]));});
+}
+seq($('#seq-run'),[['cron','cron'],['scr','scraper'],['site','Government site',1],['api','System API'],['db','Postgres']],[
+ ['cron','scr','06:00 worker.py'],
+ ['scr','site','GET search page'],
+ ['site','scr','tender links',1],
+ ['scr','site','GET tender page'],
+ ['site','scr','HTML',1],
+ ['scr','scr','parse, build envelope'],
+ ['scr','api','POST /tenders/ with x-api-token'],
+ ['api','db','find or create identity'],
+ ['api','api','hash the data'],
+ ['api','db','touch, or supersede'],
+ ['api','db','raw HTML and links'],
+ ['api','scr','status',1],
+ ['scr','api','POST /system/alerts/sweep-immediate'],
+ ['api','db','queue alert deliveries']
+]);
+seq($('#seq-login'),[['b','Browser',1],['g','Google',1],['w','Web API'],['db','Postgres']],[
+ ['b','g','sign in'],
+ ['g','b','ID token',1],
+ ['b','w','POST /google-login'],
+ ['w','g','verify the ID token'],
+ ['w','db','find or create user'],
+ ['w','w','sign JWT, 24 h expiry'],
+ ['w','b','Set-Cookie: HttpOnly; Secure; SameSite=Lax',1],
+ ['b','w','GET /users/me, cookie attached'],
+ ['w','db','load user, reject if deactivated'],
+ ['w','b','user',1]
+]);
+
+/* ================= flow diagrams ================= */
+diagram($('#fetchflow'),[
+ {id:'chrome',x:20,y:30,label:'Headless Chrome',sub:'passes the JS challenge'},
+ {id:'cookie',x:265,y:30,label:'Clearance cookie',sub:'plus the same user agent'},
+ {id:'curl',x:510,y:30,label:'curl_cffi request',sub:'Chrome TLS fingerprint'},
+ {id:'page',x:770,y:30,label:'Page HTML',sub:'on to the parser',cls:'hub'},
+ {id:'retry',x:510,y:160,label:'Wait, then retry',sub:'60 s, 120 s, 180 s'}
+],[
+ {a:['chrome','r'],b:['cookie','l'],kind:'data'},
+ {a:['cookie','r'],b:['curl','l'],kind:'data'},
+ {a:['curl','r'],b:['page','l'],kind:'data',label:'200',lp:[735,62]},
+ {a:['curl','b',.3],b:['retry','t',.3],kind:'user',label:'fails',lp:[567,127]},
+ {a:['retry','t',.7],b:['curl','b',.7],kind:'user'},
+ {a:['retry','l'],b:['chrome','b'],via:[[115,192]],kind:'user',label:'after 3 failures, new cookie',lp:[310,192]}
+]);
+diagram($('#stagemap'),[
+ {id:'an',x:20,y:103,w:170,label:'Advance notice',sub:'rank 0'},
+ {id:'op',x:235,y:103,w:170,label:'Open',sub:'rank 1'},
+ {id:'cl',x:450,y:103,w:170,label:'Closed',sub:'rank 2'},
+ {id:'aw',x:670,y:6,w:130,h:54,label:'Awarded',sub:'rank 9'},
+ {id:'na',x:670,y:72,w:130,h:54,label:'Not awarded',sub:'rank 9'},
+ {id:'wd',x:670,y:138,w:130,h:54,label:'Withdrawn',sub:'rank 9'},
+ {id:'ex',x:670,y:204,w:130,h:54,label:'Expired',sub:'rank 9'},
+ {id:'ct',x:840,y:6,w:120,h:54,label:'Contract',sub:'vic_contract',cls:'hub'}
+],[
+ {a:['an','r'],b:['op','l'],kind:'db'},{a:['op','r'],b:['cl','l'],kind:'db'},
+ {a:['cl','r',.2],b:['aw','l'],kind:'db'},{a:['cl','r',.4],b:['na','l'],kind:'db'},
+ {a:['cl','r',.6],b:['wd','l'],kind:'db'},{a:['cl','r',.8],b:['ex','l'],kind:'db'},
+ {a:['aw','r'],b:['ct','l'],kind:'data',dash:true}
+]);
+diagram($('#tokenflow'),[
+ {id:'h',x:20,y:16,w:140,label:'x-api-token',sub:'header present?'},
+ {id:'s',x:182,y:16,w:140,label:'SHA-256',sub:'hash the token'},
+ {id:'l',x:344,y:16,w:140,label:'Look up',sub:'hash is known?'},
+ {id:'v',x:506,y:16,w:140,label:'Still valid',sub:'not expired, revoked'},
+ {id:'sc',x:668,y:16,w:140,label:'Scopes',sub:'has the one needed?'},
+ {id:'ok',x:830,y:16,w:130,label:'Handler',sub:'last_used_at set',cls:'hub'},
+ {id:'401',x:20,y:140,w:626,h:44,label:'401 Unauthorized'},
+ {id:'403',x:668,y:140,w:140,h:44,label:'403 Forbidden'}
+],[
+ {a:['h','r'],b:['s','l'],kind:'data'},{a:['s','r'],b:['l','l'],kind:'data'},{a:['l','r'],b:['v','l'],kind:'data'},
+ {a:['v','r'],b:['sc','l'],kind:'data'},{a:['sc','r'],b:['ok','l'],kind:'data'},
+ {a:['h','b'],b:['401','t',.112],kind:'user',label:'no',lp:[90,112]},
+ {a:['l','b'],b:['401','t',.629],kind:'user',label:'no',lp:[414,112]},
+ {a:['v','b'],b:['401','t',.888],kind:'user',label:'no',lp:[576,112]},
+ {a:['sc','b'],b:['403','t'],kind:'user',label:'no',lp:[738,112]}
+]);
+diagram($('#searchflow'),[
+ {id:'a',x:20,y:10,w:190,h:50,label:'Sidebar filters'},
+ {id:'b',x:20,y:75,w:190,h:50,label:'Query builder'},
+ {id:'c',x:20,y:140,w:190,h:50,label:'Shared link'},
+ {id:'d',x:20,y:205,w:190,h:50,label:'Saved-search alert'},
+ {id:'e',x:20,y:270,w:190,h:50,label:'Feed'},
+ {id:'ast',x:275,y:133,w:160,label:'Rule tree',sub:'groups of rules',cls:'hub'},
+ {id:'cmp',x:490,y:133,w:180,label:'Compiler',sub:'field registry lookup'},
+ {id:'sel',x:730,y:20,w:230,label:'16 SELECTs',sub:'one per record type'},
+ {id:'uni',x:730,y:133,w:230,label:'UNION ALL',sub:'then sort and page'},
+ {id:'col',x:730,y:246,w:230,label:'Collapse siblings',sub:'each tender appears once'}
+],[
+ {a:['a','r'],b:['ast','l',.2],kind:'user'},{a:['b','r'],b:['ast','l',.35],kind:'user'},{a:['c','r'],b:['ast','l',.5],kind:'user'},
+ {a:['d','r'],b:['ast','l',.65],kind:'user'},{a:['e','r'],b:['ast','l',.8],kind:'user'},
+ {a:['ast','r'],b:['cmp','l'],kind:'data'},
+ {a:['cmp','t'],b:['sel','l'],via:[[580,52]],kind:'db'},
+ {a:['sel','b'],b:['uni','t'],kind:'db'},{a:['uni','b'],b:['col','t'],kind:'db'}
+]);
+diagram($('#alertflow'),[
+ {id:'t1',x:20,y:20,label:'A scraper finishes',sub:'immediate searches'},
+ {id:'t2',x:20,y:110,label:'Every minute',sub:'digests due right now'},
+ {id:'t3',x:20,y:200,label:'A user asks',sub:'summary, sent now'},
+ {id:'ev',x:270,y:110,label:'Evaluate',sub:'newer than the baseline'},
+ {id:'g1',x:520,y:40,label:'In-app gate',sub:'user and search both on'},
+ {id:'g2',x:520,y:180,label:'Email gate',sub:'user and search both on'},
+ {id:'ae',x:770,y:40,label:'Alert event',sub:'shown in the bell menu'},
+ {id:'dr',x:770,y:180,label:'Delivery row',sub:'status pending',cls:'hub'},
+ {id:'cl',x:770,y:330,label:'Claim',sub:'FOR UPDATE SKIP LOCKED'},
+ {id:'qh',x:520,y:330,label:'Quiet hours?',sub:'if so, defer the row'},
+ {id:'se',x:270,y:330,label:'Send to Resend',sub:'with an idempotency key'},
+ {id:'in',x:20,y:330,label:'Inbox',sub:'with unsubscribe links',cls:'ext'}
+],[
+ {a:['t1','r'],b:['ev','l',.25],kind:'data'},{a:['t2','r'],b:['ev','l'],kind:'data'},{a:['t3','r'],b:['ev','l',.75],kind:'data'},
+ {a:['ev','r',.3],b:['g1','l'],kind:'data'},{a:['ev','r',.7],b:['g2','l'],kind:'data'},
+ {a:['g1','r'],b:['ae','l'],kind:'user'},{a:['g2','r'],b:['dr','l'],kind:'data'},
+ {a:['dr','b'],b:['cl','t'],kind:'data',label:'send worker, every minute',lp:[865,288]},
+ {a:['cl','l'],b:['qh','r'],kind:'data'},{a:['qh','l'],b:['se','r'],kind:'data',label:'no',lp:[490,362]},{a:['se','l'],b:['in','r'],kind:'data'}
+]);
+diagram($('#delstate'),[
+ {id:'p',x:20,y:70,label:'pending',sub:'waiting for the worker',cls:'hub'},
+ {id:'c',x:390,y:70,label:'claimed',sub:'attempt_count + 1'},
+ {id:'s',x:790,y:6,w:170,label:'sent',sub:'accepted, or a 409'},
+ {id:'f',x:790,y:150,w:170,label:'failed',sub:'last_error is kept'}
+],[
+ {a:['p','r',.28],b:['c','l',.28],kind:'data',label:'claim',lp:[300,88]},
+ {a:['c','l',.72],b:['p','r',.72],kind:'user',label:'temporary error',lp:[300,116]},
+ {a:['p','b',.3],b:['p','b',.7],via:[[77,178],[153,178]],kind:'user',label:'quiet hours: wait',lp:[115,200]},
+ {a:['c','r',.3],b:['s','l'],kind:'data'},
+ {a:['c','r',.7],b:['f','l'],kind:'user',label:'permanent, or 3 attempts',lp:[640,186]}
+]);
+diagram($('#uimap'),[
+ {id:'app',x:20,y:140,w:170,label:'App',sub:'router, Google provider'},
+ {id:'login',x:245,y:40,w:180,label:'Login',sub:'/login'},
+ {id:'home',x:245,y:140,w:180,label:'HomePage',sub:'/home, picks a view',cls:'hub'},
+ {id:'hdr',x:245,y:250,w:180,label:'AppHeader',sub:'nav, bell, theme switch'},
+ {id:'v1',x:500,y:10,w:200,h:50,label:'SearchResultsPage'},
+ {id:'v2',x:500,y:78,w:200,h:50,label:'TenderDetail'},
+ {id:'v3',x:500,y:146,w:200,h:50,label:'FeedPage'},
+ {id:'v4',x:500,y:214,w:200,h:50,label:'SavedPage'},
+ {id:'v5',x:500,y:282,w:200,h:50,label:'ProfilePage'},
+ {id:'c1',x:760,y:10,w:200,h:50,label:'Sidebar, QueryBuilder'},
+ {id:'c2',x:760,y:78,w:200,h:50,label:'Bento renderers'},
+ {id:'c4',x:760,y:214,w:200,h:50,label:'BookmarksPage'}
+],[
+ {a:['app','r',.3],b:['login','l'],kind:'user'},{a:['app','r'],b:['home','l'],kind:'user'},
+ {a:['home','b'],b:['hdr','t'],kind:'user'},
+ {a:['home','r',.2],b:['v1','l'],kind:'data',label:'?view=',lp:[462,92]},{a:['home','r',.35],b:['v2','l'],kind:'data'},{a:['home','r',.5],b:['v3','l'],kind:'data'},
+ {a:['home','r',.65],b:['v4','l'],kind:'data'},{a:['home','r',.8],b:['v5','l'],kind:'data'},
+ {a:['v1','r'],b:['c1','l'],kind:'user'},{a:['v2','r'],b:['c2','l'],kind:'user'},{a:['v4','r'],b:['c4','l'],kind:'user'}
+]);
+function chain(id,items,hubLast,kind){var n=items.length,gap=26,w=(940-gap*(n-1))/n,nodes=[],edges=[];
+  items.forEach(function(it,i){nodes.push({id:'n'+i,x:20+i*(w+gap),y:20,w:w,label:it[0],sub:it[1],cls:it[2]||''});
+    if(i)edges.push({a:['n'+(i-1),'r'],b:['n'+i,'l'],kind:kind||'data'});});
+  return [nodes,edges];}
+(function(){var c=chain('',[['Record data','any of 16 shapes'],['Field groups','dates, money, parties…'],['Renderer registry','by name or value shape'],['14 renderers','rich text is sanitised'],['Bento grid','one box per group','hub']]);
+  diagram($('#bentoflow'),c[0],c[1]);
+  c=chain('',[['make publish/all','from a laptop'],['Build both arches','amd64, arm64, no push'],['Confirm','type yes to go on'],['Push from cache','only new layers upload'],['ghcr.io','four images','ext']]);
+  diagram($('#pubflow'),c[0],c[1]);
+  c=chain('',[['Proposal','why, and what'],['Design','how'],['Spec deltas','what must be true'],['Tasks','a checklist'],['Build','code, tests, PR'],['Archive','56 so far']]);
+  c[0].push({id:'live',x:c[0][5].x,y:130,w:c[0][5].w,label:'Living specs',sub:'20 documents',cls:'hub'});
+  c[1].push({a:['n5','b'],b:['live','t'],kind:'db'});
+  diagram($('#specflow'),c[0],c[1]);})();
+diagram($('#stagegraph'),[
+ {id:'uv',x:20,y:95,w:200,label:'uv:trixie-slim',sub:'base-builder, Python 3.14',cls:'ext'},
+ {id:'u1',x:285,y:10,w:230,h:50,label:'system-api-uv-builder'},
+ {id:'u2',x:285,y:75,w:230,h:50,label:'test-uv-builder'},
+ {id:'u3',x:285,y:140,w:230,h:50,label:'web-api-uv-builder'},
+ {id:'u4',x:285,y:205,w:230,h:50,label:'scraper-uv-builder'},
+ {id:'deb',x:20,y:300,w:200,label:'debian:trixie-slim',sub:'runtime base',cls:'ext'},
+ {id:'o1',x:285,y:285,w:230,h:50,label:'system-api-os-builder'},
+ {id:'o2',x:285,y:350,w:230,h:50,label:'scraper-os-builder'},
+ {id:'f1',x:780,y:10,w:180,h:50,label:'system-api',cls:'hub'},
+ {id:'f2',x:780,y:90,w:180,h:50,label:'test',cls:'hub'},
+ {id:'f3',x:780,y:170,w:180,h:50,label:'web-api',cls:'hub'},
+ {id:'f4',x:780,y:290,w:180,h:50,label:'scraper',cls:'hub'}
+],[
+ {a:['uv','r',.2],b:['u1','l'],kind:'db'},{a:['uv','r',.4],b:['u2','l'],kind:'db'},{a:['uv','r',.6],b:['u3','l'],kind:'db'},{a:['uv','r',.8],b:['u4','l'],kind:'db'},
+ {a:['deb','r',.35],b:['o1','l'],kind:'db'},{a:['deb','r',.65],b:['o2','l'],kind:'db'},
+ {a:['deb','b'],b:['f3','r'],via:[[120,418],[972,418],[972,195]],kind:'db'},
+ {a:['o1','r',.3],b:['f1','l',.75],kind:'db'},{a:['o1','r',.6],b:['f2','l',.75],kind:'db'},{a:['o2','r'],b:['f4','l',.75],kind:'db'},
+ {a:['u1','r'],b:['f1','l',.3],kind:'data'},{a:['u2','r'],b:['f2','l',.3],kind:'data'},{a:['u3','r'],b:['f3','l',.3],kind:'data'},{a:['u4','r'],b:['f4','l',.3],kind:'data'}
+]);
+diagram($('#tlsmap'),[
+ {id:'cb',x:20,y:68,label:'certbot',sub:'standalone, Let’s Encrypt'},
+ {id:'dir',x:270,y:68,w:200,label:'Certificate files',sub:'read by both servers'},
+ {id:'ng',x:540,y:10,label:'nginx',sub:'the React build'},
+ {id:'wa',x:540,y:126,label:'web-api',sub:'uvicorn with TLS'},
+ {id:'br',x:790,y:68,w:170,label:'Browser',sub:'HTTPS to both',cls:'ext'}
+],[
+ {a:['cb','r'],b:['dir','l'],kind:'data'},{a:['dir','r',.3],b:['ng','l'],kind:'db'},{a:['dir','r',.7],b:['wa','l'],kind:'db'},
+ {a:['br','l',.3],b:['ng','r'],kind:'user'},{a:['br','l',.7],b:['wa','r'],kind:'user'}
+]);
+diagram($('#testmap'),[
+ {id:'w',x:20,y:93,label:'pytest workers',sub:'xdist, in the test container',cls:'hub'},
+ {id:'lk',x:275,y:20,label:'File lock',sub:'first worker builds schema'},
+ {id:'db',x:530,y:20,w:210,label:'test-db',sub:'Postgres 18, test data only'},
+ {id:'sc',x:275,y:166,label:'Scrapers under test',sub:'pointed at MockServer'},
+ {id:'ms',x:530,y:166,w:210,label:'MockServer',sub:'answers like the real sites'},
+ {id:'fx',x:800,y:166,w:160,label:'64 HTML files',sub:'recorded pages'}
+],[
+ {a:['w','r',.3],b:['lk','l'],kind:'db'},{a:['lk','r'],b:['db','l'],kind:'db'},
+ {a:['w','r',.7],b:['sc','l'],kind:'data'},{a:['sc','r'],b:['ms','l'],kind:'data',label:'GET',lp:[497,186]},{a:['fx','l'],b:['ms','r'],kind:'data'}
+]);
+
+/* ================= ER map ================= */
+diagram($('#ermap'),[
+ {id:'types',x:20,y:50,w:210,h:84,label:'16 per-type data tables',sub:'JSONB data, versioned'},
+ {id:'raw',x:20,y:225,w:210,label:'raw_html',sub:'gzip, unique html_hash'},
+ {id:'links',x:20,y:380,w:210,label:'tender_links',sub:'source, target, confidence'},
+ {id:'ident',x:300,y:220,w:200,h:74,label:'tender_identity',sub:'unique url, current_* pointer',cls:'hub'},
+ {id:'token',x:300,y:450,w:200,label:'system_api_token',sub:'token_hash, scopes'},
+ {id:'ssdel',x:770,y:10,w:190,label:'…alert_delivery',sub:'saved search outbox'},
+ {id:'ssev',x:555,y:110,w:180,label:'…alert_event',sub:'search matched tender'},
+ {id:'ss',x:770,y:110,w:190,label:'saved_searches',sub:'query, filters, cadence'},
+ {id:'views',x:555,y:225,w:180,label:'tender_views',sub:'who opened what'},
+ {id:'users',x:770,y:225,w:190,label:'users',sub:'timezone, quiet hours'},
+ {id:'bm',x:555,y:340,w:180,label:'tender_bookmarks',sub:'last seen type, state, hash'},
+ {id:'bmal',x:555,y:450,w:180,label:'bookmark alerts',sub:'events and deliveries'},
+ {id:'auth',x:770,y:450,w:190,label:'user_auth_provider',sub:'google or password'}
+],[
+ {a:['types','r',.75],b:['ident','l',.25],via:[[265,113],[265,238.5]],kind:'db'},
+ {a:['ident','t',.3],b:['types','r',.25],via:[[360,71]],kind:'data',dash:true,label:'current row',lp:[310,71]},
+ {a:['raw','r'],b:['ident','l'],kind:'db'},
+ {a:['links','r',.5],b:['ident','b',.3],via:[[360,412]],kind:'db',label:'both ends',lp:[295,412]},
+ {a:['ssev','l'],b:['ident','t',.75],via:[[450,142]],kind:'db'},
+ {a:['views','l'],b:['ident','r'],kind:'db'},
+ {a:['bm','l'],b:['ident','b',.75],via:[[450,372]],kind:'db'},
+ {a:['ssev','r'],b:['ss','l'],kind:'db'},
+ {a:['ssev','t',.7],b:['ssdel','l'],via:[[681,42]],kind:'db'},
+ {a:['ssdel','b'],b:['ss','t'],kind:'db'},
+ {a:['ss','b'],b:['users','t'],kind:'db'},
+ {a:['views','r'],b:['users','l'],kind:'db'},
+ {a:['bm','r'],b:['users','b',.25],via:[[817,372]],kind:'db'},
+ {a:['bmal','t'],b:['bm','b'],kind:'db'},
+ {a:['auth','t'],b:['users','b'],kind:'db'}
+]);
+
+/* ================= dial ================= */
+(function(){
+  var svg=$('#dial'),cx=210,cy=210,R=160;
+  function pt(h,r){var a=h/24*2*Math.PI-Math.PI/2;return[cx+r*Math.cos(a),cy+r*Math.sin(a)];}
+  var len=(2*Math.PI*R).toFixed(1);
+  var base=el('circle',{cx:cx,cy:cy,r:R,'class':'base draw',transform:'rotate(-90 '+cx+' '+cy+')',style:'--len:'+len});
+  svg.appendChild(base);
+  var c1=2*Math.PI*138/1440,c5=2*Math.PI*126/288;
+  svg.appendChild(el('circle',{cx:cx,cy:cy,r:138,'class':'min1 late','stroke-dasharray':(c1*.4).toFixed(3)+' '+(c1*.6).toFixed(3)}));
+  svg.appendChild(el('circle',{cx:cx,cy:cy,r:126,'class':'min5 late','stroke-dasharray':(c5*.4).toFixed(3)+' '+(c5*.6).toFixed(3)}));
+  for(var h=0;h<24;h++){var a=pt(h,R+11),b=pt(h,R+(h%6?15:19));svg.appendChild(el('line',{x1:a[0],y1:a[1],x2:b[0],y2:b[1],'class':'tick'}));}
+  [0,6,12,18].forEach(function(h){var p=pt(h,R+33);svg.appendChild(el('text',{x:p[0],y:p[1],'class':'hour'},(h<10?'0':'')+h));});
+  [6,6+10/60].forEach(function(h){var a=pt(h,R-9),b=pt(h,R+9);svg.appendChild(el('line',{x1:a[0],y1:a[1],x2:b[0],y2:b[1],'class':'scrape late'}));});
+  var hand=el('line',{'class':'hand late'}),dot=el('circle',{r:4,'class':'hand-dot late'});
+  svg.appendChild(hand);svg.appendChild(dot);
+  var now=el('text',{x:cx,y:cy+12,'class':'now'}),sub1=el('text',{x:cx,y:cy-44,'class':'now-sub'},'Melbourne time'),sub2=el('text',{x:cx,y:cy+42,'class':'now-sub'});
+  svg.appendChild(sub1);svg.appendChild(now);svg.appendChild(sub2);
+  var fmt;try{fmt=new Intl.DateTimeFormat('en-AU',{timeZone:'Australia/Melbourne',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});}catch(e){}
+  function tick(){
+    var hh,mm;
+    if(fmt){var parts=fmt.formatToParts(new Date());parts.forEach(function(p){if(p.type==='hour')hh=+p.value;if(p.type==='minute')mm=+p.value;});}
+    else{var d=new Date();hh=d.getHours();mm=d.getMinutes();}
+    hh=hh%24;var t=hh+mm/60,a=pt(t,104),b=pt(t,R+8);
+    hand.setAttribute('x1',a[0]);hand.setAttribute('y1',a[1]);hand.setAttribute('x2',b[0]);hand.setAttribute('y2',b[1]);
+    dot.setAttribute('cx',b[0]);dot.setAttribute('cy',b[1]);
+    now.textContent=(hh<10?'0':'')+hh+':'+(mm<10?'0':'')+mm;
+    var mins=((6*60)-(hh*60+mm)+1440)%1440;
+    sub2.textContent=mins===0?'The federal scrape is starting':'Next scrape in '+(mins>=60?Math.floor(mins/60)+' h ':'')+(mins%60)+' min';
+  }
+  tick();setInterval(tick,20000);
+})();
+
+/* ================= pipeline stepper ================= */
+var steps=[
+ {t:'Cron starts the run',h:'<p>The scraper container runs cron in the foreground, with its clock set to Melbourne time. At 06:00 it starts the federal scraper, and at 06:10 the Victorian one.</p><p><code>--fetch-recent</code> sets the start date to seven days ago. Without the flag, the same code starts from 1 January 2000 and backfills everything.</p>',
+  c:'<span class="c"># ops/crontab, simplified</span>\ncd /app && .venv/bin/python3 tender_ai/bin/worker.py \\\n    --source aus-gov --fetch-recent\n\n<span class="c"># other flags</span>\n--n-days-lookback 7      <span class="c">how far back "recent" reaches</span>\n--worker-kwargs \'{…}\'    <span class="c">JSON passed to the scraper</span>'},
+ {t:'Walk the search results, newest first',h:'<p>Each source is a list of searches, and each search gets its own scraper object. The federal site has six. Victoria has eight tender states, plus the contract register, which is walked in seven-day slices.</p><p>Results are requested newest first. That makes stopping simple: <strong>the first tender older than the start date ends the search.</strong> A daily run reads a few pages. A backfill reads them all.</p>',
+  c:'<span class="c"># federal</span>\n/Search/AtmAdvancedSearch   <span class="c">published, closed, archived</span>\n/Search/CnAdvancedSearch    <span class="c">contract notices</span>\n/Search/SonAdvancedSearch   <span class="c">standing offers</span>\n/Search/PpAdvancedSearch    <span class="c">planned procurements</span>\n\n<span class="c"># Victoria</span>\n/tender/search?tenderState=OPEN   <span class="c">and 7 other states</span>\n/contract/search?…                <span class="c">in 7-day slices</span>'},
+ {t:'Fetch like a browser',h:'<p>Pages are fetched with curl_cffi, which presents the same TLS fingerprint as Chrome, so requests pass bot detection.</p><p>Victoria also sits behind a Cloudflare challenge that needs JavaScript. The scraper climbs a ladder:</p><ul><li>An undetected headless Chrome opens the site once and passes the challenge.</li><li>Its clearance cookie is copied out, together with its user agent, because the cookie only works with that exact user agent.</li><li>curl_cffi makes every later request with both.</li><li>After three failures, waiting 60, 120 then 180 seconds, Chrome is started again for a fresh cookie and the request gets three more attempts.</li></ul><p>Between tender pages the Victorian scraper waits a random 10 to 20 seconds.</p>',
+  c:'<span class="c"># also solved here: slow DNS inside Docker networks</span>\n<span class="c"># the hostname is resolved once with the system resolver,</span>\n<span class="c"># pinned to IPv4, and handed to curl directly</span>'},
+ {t:'Parse the page',h:'<p>BeautifulSoup reads the page. Helper functions turn label and value tables into dictionaries, and nested sections into nested dictionaries. Field names are kept exactly as the site shows them.</p><p>Dates are the main thing that changes. Each site has its own formats, and all of them become ISO 8601 with the Melbourne offset.</p><p>If the page is an error page with a normal status code, the parser raises <code>InvalidTenderPage</code> and the row is skipped.</p>',
+  c:'<span class="c"># Victoria</span>\n<span class="s">"Fri, 10 March 2023 9:15 am"</span>  →  <span class="k">"2023-03-10T09:15:00+11:00"</span>\n<span class="s">"1 Sept 2025"</span>                 →  <span class="k">"2025-09-01"</span>\n\n<span class="c"># federal</span>\n<span class="s">"27-Mar-2026 to 30-Jun-2027"</span>  →  <span class="k">["2026-03-27", "2027-06-30"]</span>\n\n<span class="c"># Cloudflare hides email addresses in the HTML</span>\n<span class="s">&lt;a data-cfemail="…"&gt;[email protected]&lt;/a&gt;</span>  →  <span class="k">decoded with XOR</span>'},
+ {t:'Wrap it in an envelope',h:'<p>The parsed fields are merged with the fields from the search result row, because some values only appear in the listing. The result goes into a common envelope with its URL, its type, its links to other records, and the minified HTML of the page.</p>',
+  c:'{\n  <span class="k">"metadata"</span>: {\n    <span class="k">"url"</span>: <span class="s">"https://www.tenders.gov.au/Cn/Show/…"</span>,\n    <span class="k">"source_website"</span>: <span class="s">"https://www.tenders.gov.au"</span>,\n    <span class="k">"tender_type"</span>: <span class="s">"aus_gov_cn"</span>,\n    <span class="k">"links"</span>: [ … ],\n    <span class="k">"raw_html"</span>: <span class="s">"&lt;minified&gt;"</span>\n  },\n  <span class="k">"data"</span>: { <span class="k">"CN ID"</span>: <span class="s">"CN4231452"</span>, … },\n  <span class="k">"version"</span>: <span class="s">"1.0"</span>\n}'},
+ {t:'Submit to the System API',h:'<p>The scraper has no database access for tender data. It posts each record to the System API with a token in a header. The API hashes the token with SHA-256, looks up the hash, and checks that it is not expired or revoked and carries the <code>tenders/upsert</code> scope.</p><p>The scraper counts the response status of every submission and prints the totals when the run ends.</p>',
+  c:'POST /tenders/\nx-api-token: ••••••••\n\n<span class="c"># 401  missing, unknown, expired or revoked token</span>\n<span class="c"># 403  token lacks the scope</span>'},
+ {t:'Hash, then touch or supersede',h:'<p>The service finds the identity for this URL, or creates it. It then hashes the record with xxHash3.</p><ul><li><strong>Same hash as the current row:</strong> nothing changed. Only <code>last_scraped_at</code> is updated.</li><li><strong>Different hash:</strong> the current row gets a <code>superseded_at</code> time and a new row is inserted. The old version is kept.</li></ul><p>The page HTML is stored once per distinct content, compressed. Links are written in both directions. Last, the identity’s current stage is recomputed.</p>',
+  c:'data_hash = xxh3_64_hexdigest(json.dumps(data, sort_keys=True))\n\n<span class="c"># the same scrape can run a hundred times</span>\n<span class="c"># and write one version</span>'},
+ {t:'Follow the links',h:'<p>One page often names another. A contract notice names its standing offer, and that names its panel. The scraper fetches those pages in the same run and submits each as its own record.</p><p>Before fetching a linked page, it asks the System API whether that URL already has current data. If it does, the fetch is skipped. If the check itself fails, the page is fetched anyway, because a repeated fetch costs less than a missing record.</p>',
+  c:'GET /tenders/has-current-data?url=…\n\ncontract notice ──▶ standing offer ──▶ panel\ncontract notice ──▶ approach to market\napproach to market ◀──▶ planned procurement\nVictorian tender ◀──▶ Victorian contract'},
+ {t:'Wake the alerts',h:'<p>When a source finishes, the scraper calls one more endpoint. It evaluates every saved search set to immediate alerts and queues an email for each new match.</p><p>The call is made on a best-effort basis. If it fails, the scraper logs a warning and still exits cleanly, and the next run picks the matches up. The Alerts section follows the email from here.</p>',
+  c:'POST /system/alerts/sweep-immediate\n\n{ <span class="k">"evaluated"</span>: 37, <span class="k">"queued"</span>: 4 }   <span class="c">example response</span>'}
+];
+var stepList=$('#steps'),stage=$('#stage'),stepI=0;
+steps.forEach(function(s,i){var li=document.createElement('li');li.setAttribute('role','presentation');
+  var b=document.createElement('button');b.type='button';b.setAttribute('role','tab');b.textContent=s.t;
+  b.addEventListener('click',function(){showStep(i);});li.appendChild(b);stepList.appendChild(li);});
+function showStep(i,focus){
+  stepI=i;var s=steps[i];
+  [].forEach.call(stepList.querySelectorAll('button'),function(b,j){b.setAttribute('aria-selected',j===i);b.tabIndex=j===i?0:-1;if(j===i&&focus)b.focus();});
+  stage.innerHTML='<h3>'+(i+1)+'. '+s.t+'</h3>'+s.h+'<pre>'+s.c+'</pre>';
+  $('#step-prev').disabled=i===0;$('#step-next').disabled=i===steps.length-1;
+}
+stepList.addEventListener('keydown',function(e){
+  if(e.key==='ArrowDown'||e.key==='ArrowRight'){e.preventDefault();showStep(Math.min(steps.length-1,stepI+1),true);}
+  if(e.key==='ArrowUp'||e.key==='ArrowLeft'){e.preventDefault();showStep(Math.max(0,stepI-1),true);}
+});
+$('#step-prev').addEventListener('click',function(){showStep(Math.max(0,stepI-1));});
+$('#step-next').addEventListener('click',function(){showStep(Math.min(steps.length-1,stepI+1));});
+showStep(0);
+
+/* ================= example records ================= */
+var examples={
+ cn:'{\n  <span class="k">"metadata"</span>: {\n    <span class="k">"url"</span>: <span class="s">"https://www.tenders.gov.au/Cn/Show/&lt;uuid&gt;"</span>,\n    <span class="k">"source_website"</span>: <span class="s">"https://www.tenders.gov.au"</span>,\n    <span class="k">"tender_type"</span>: <span class="s">"aus_gov_cn"</span>,\n    <span class="k">"links"</span>: [{\n      <span class="k">"url"</span>: <span class="s">"https://www.tenders.gov.au/Atm/Show/&lt;uuid&gt;"</span>,\n      <span class="k">"link_type"</span>: <span class="s">"atm"</span>,\n      <span class="k">"match_strategy"</span>: <span class="s">"explicit_field"</span>,\n      <span class="k">"confidence"</span>: 1.0\n    }]\n  },\n  <span class="k">"data"</span>: {\n    <span class="k">"CN ID"</span>: <span class="s">"CN4231452"</span>,\n    <span class="k">"Agency"</span>: <span class="s">"&lt;agency&gt;"</span>,\n    <span class="k">"Publish Date"</span>: <span class="s">"2026-04-08"</span>,\n    <span class="k">"Contract Period"</span>: [<span class="s">"2026-03-27"</span>, <span class="s">"2027-06-30"</span>],\n    <span class="k">"Contract Value (AUD)"</span>: <span class="s">"$236,354.80"</span>,\n    <span class="k">"Procurement Method"</span>: <span class="s">"Open tender"</span>,\n    <span class="k">"Supplier Details"</span>: {\n      <span class="k">"Name"</span>: <span class="s">"&lt;supplier&gt;"</span>,\n      <span class="k">"State/Territory"</span>: <span class="s">"NSW"</span>,\n      <span class="k">"ABN"</span>: <span class="s">"&lt;11 digits&gt;"</span>\n    }\n  },\n  <span class="k">"version"</span>: <span class="s">"1.0"</span>\n}',
+ vic:'{\n  <span class="k">"metadata"</span>: {\n    <span class="k">"url"</span>: <span class="s">"https://www.tenders.vic.gov.au/tender/view?id=&lt;id&gt;"</span>,\n    <span class="k">"source_website"</span>: <span class="s">"https://www.tenders.vic.gov.au"</span>,\n    <span class="k">"tender_type"</span>: <span class="s">"vic_tender_open"</span>,\n    <span class="k">"links"</span>: []\n  },\n  <span class="k">"data"</span>: {\n    <span class="k">"tenderTitle"</span>: <span class="s">"&lt;title&gt;"</span>,\n    <span class="k">"Number"</span>: <span class="s">"CN0554"</span>,\n    <span class="k">"Type"</span>: <span class="s">"Request for Tender"</span>,\n    <span class="k">"Status"</span>: <span class="s">"Open"</span>,\n    <span class="k">"opening_date"</span>: <span class="s">"2026-04-14T14:00:00+10:00"</span>,\n    <span class="k">"closing_date"</span>: <span class="s">"2026-04-21T14:00:00+10:00"</span>,\n    <span class="k">"UNSPSC"</span>: <span class="s">"Water and sewer utilities - (50%) …"</span>,\n    <span class="k">"Issued By"</span>: <span class="s">"&lt;department&gt;"</span>,\n    <span class="k">"Enquiries"</span>: [<span class="s">"&lt;name&gt;"</span>, <span class="s">"&lt;email, decoded&gt;"</span>]\n  },\n  <span class="k">"version"</span>: <span class="s">"1.0"</span>\n}'
+};
+var exBtns=[].slice.call(document.querySelectorAll('[data-ex]'));
+function showEx(k){$('#example').innerHTML=examples[k];exBtns.forEach(function(b){var on=b.dataset.ex===k;b.setAttribute('aria-selected',on);b.classList.toggle('primary',on);});}
+exBtns.forEach(function(b){b.addEventListener('click',function(){showEx(b.dataset.ex);});});showEx('cn');
+
+/* ================= schema diagrams ================= */
+function schema(svg,tables,edges){
+  var uid=svg.id,defs=el('defs',{});
+  ['data','db'].forEach(function(k){var m=el('marker',{id:uid+'-m-'+k,viewBox:'0 0 10 10',refX:9,refY:5,markerWidth:7,markerHeight:7,orient:'auto'});
+    m.appendChild(el('path',{d:'M0 0L10 5L0 10z','class':'m-'+k}));defs.appendChild(m);});
+  svg.appendChild(defs);
+  var HD=30,RH=22,byId={};
+  tables.forEach(function(t){byId[t.id]=t;t.h=t.stub?36:HD+t.cols.length*RH+6;});
+  function pt(a){var t=byId[a[0]],i=a[1],x=a[2]==='l'?t.x:t.x+t.w;
+    return [x,t.stub?t.y+18:(i<0?t.y+HD/2:t.y+HD+i*RH+RH/2)];}
+  edges.forEach(function(e){
+    var a=pt(e.a),b=pt(e.b),mx=e.mx==null?(a[0]+b[0])/2:e.mx;
+    svg.appendChild(el('path',{d:'M'+a[0]+' '+a[1]+'H'+mx+'V'+b[1]+'H'+b[0],'class':'edge e-'+(e.soft?'data dash':'db'),'marker-end':'url(#'+uid+'-m-'+(e.soft?'data':'db')+')'}));
+  });
+  tables.forEach(function(t){
+    var g=el('g',{'class':'tb'+(t.stub?' stub':'')});
+    if(!t.stub){g.appendChild(el('rect',{x:t.x,y:t.y,width:t.w,height:t.h,rx:8,'class':'bg'}));
+      g.appendChild(el('path',{d:'M'+t.x+' '+(t.y+HD)+'v'+(-HD+8)+'a8 8 0 0 1 8-8h'+(t.w-16)+'a8 8 0 0 1 8 8v'+(HD-8)+'z','class':'hd'}));}
+    g.appendChild(el('rect',{x:t.x,y:t.y,width:t.w,height:t.h,rx:8,'class':'ol'}));
+    g.appendChild(el('text',{x:t.x+12,y:t.y+(t.stub?23:20),'class':'tt'},t.title));
+    (t.cols||[]).forEach(function(c,i){var y=t.y+HD+i*RH+RH/2+4;
+      g.appendChild(el('text',{x:t.x+12,y:y,'class':'cn'+(c[1]==='pk'?' pk':c[1]==='fk'?' fk':'')},c[0]));
+      if(c[1])g.appendChild(el('text',{x:t.x+t.w-12,y:y,'class':'ct'},c[1]));});
+    svg.appendChild(g);
+  });
+}
+var TS='timestamptz';
+schema($('#sch-core'),[
+ {id:'type',x:20,y:20,w:360,title:'each of the 16 per-type tables',cols:[['id','pk'],['tender_identity_id','fk'],['data_hash','char 16, indexed'],['data','jsonb'],['last_scraped_at',TS],['superseded_at',TS+', indexed']]},
+ {id:'fed',x:20,y:215,w:150,title:'aus_gov_…',cols:[['atm_current'],['atm_closed'],['atm_archived'],['cn'],['son'],['panel'],['pp']]},
+ {id:'vicl',x:180,y:215,w:200,title:'vic_…',cols:[['tender_advance_notice'],['tender_open'],['tender_closed'],['tender_eoi_shortlisted'],['tender_awarded'],['tender_not_awarded'],['tender_expired'],['tender_withdrawn'],['contract']]},
+ {id:'ident',x:440,y:20,w:230,title:'tender_identity',cols:[['id','pk'],['url','unique'],['source_website','varchar'],['tender_type','indexed'],['first_seen_at',TS],['last_seen_at',TS],['current_state','indexed'],['current_table','varchar'],['current_data_id','int']]},
+ {id:'raw',x:730,y:20,w:230,title:'raw_html',cols:[['id','pk'],['tender_identity_id','fk'],['html_hash','unique'],['html','gzip bytes'],['last_scraped_at',TS]]},
+ {id:'links',x:730,y:200,w:230,title:'tender_links',cols:[['id','pk'],['source_identity_id','fk'],['target_identity_id','fk'],['link_type','varchar'],['link_value','varchar'],['match_strategy','varchar'],['confidence','numeric(4,3)']]}
+],[
+ {a:['type',1,'r'],b:['ident',0,'l'],mx:418},
+ {a:['ident',8,'l'],b:['type',0,'r'],mx:402,soft:true},
+ {a:['raw',1,'l'],b:['ident',0,'r'],mx:700},
+ {a:['links',1,'l'],b:['ident',0,'r'],mx:700},
+ {a:['links',2,'l'],b:['ident',0,'r'],mx:700}
+]);
+var outbox=[['cadence','enum'],['payload','jsonb'],['send_status','text'],['attempt_count','int'],['last_attempted_at',TS],['last_error','text'],['send_after',TS],['sent_at',TS],['provider_message_id','text'],['dispatched_at',TS]];
+schema($('#sch-people'),[
+ {id:'users',x:20,y:20,w:310,title:'users',cols:[['id','pk'],['email','unique'],['first_name','varchar'],['last_name','varchar'],['phone','varchar'],['role','varchar'],['user_image','varchar'],['timezone','varchar'],['email_alerts_enabled','bool'],['in_app_alerts_enabled','bool'],['quiet_hours_enabled','bool'],['quiet_hours_start','time'],['quiet_hours_end','time'],['digest_time','time'],['bookmark_default_notify_mode','enum'],['bookmark_default_cadence','enum'],['bookmark_default_email_enabled','bool'],['bookmark_default_in_app_enabled','bool'],['last_export_requested_at',TS],['deactivated_at',TS]]},
+ {id:'ss',x:370,y:20,w:260,title:'saved_searches',cols:[['id','pk'],['user_id','fk'],['name','text'],['query','text'],['filters','jsonb'],['alert_enabled','bool'],['in_app_enabled','bool'],['alert_cadence','enum'],['alert_baseline_at',TS],['alert_config_hash','char 16'],['alert_digest_dow','text'],['alert_digest_dom','smallint'],['alert_digest_time','time']]},
+ {id:'auth',x:370,y:372,w:260,title:'user_auth_provider',cols:[['id','pk'],['user_id','fk'],['provider','enum'],['provider_subject','varchar'],['password_hash','varchar']]},
+ {id:'views',x:370,y:545,w:260,title:'tender_views',cols:[['id','pk'],['user_id','fk'],['tender_identity_id','fk'],['viewed_at',TS]]},
+ {id:'del',x:700,y:20,w:260,title:'saved_search_alert_delivery',cols:[['id','pk'],['saved_search_id','fk']].concat(outbox)},
+ {id:'ev',x:700,y:350,w:260,title:'saved_search_alert_event',cols:[['id','pk'],['saved_search_id','fk'],['tender_identity_id','fk'],['delivery_id','fk'],['detected_at',TS],['acknowledged_at',TS]]},
+ {id:'identS',x:700,y:560,w:260,title:'tender_identity',stub:true}
+],[
+ {a:['ss',1,'l'],b:['users',0,'r'],mx:350},
+ {a:['auth',1,'l'],b:['users',0,'r'],mx:350},
+ {a:['views',1,'l'],b:['users',0,'r'],mx:350},
+ {a:['del',1,'l'],b:['ss',0,'r'],mx:665},
+ {a:['ev',1,'l'],b:['ss',0,'r'],mx:665},
+ {a:['ev',3,'r'],b:['del',0,'r'],mx:972},
+ {a:['ev',2,'l'],b:['identS',0,'l'],mx:684},
+ {a:['views',2,'r'],b:['identS',0,'l'],mx:665}
+]);
+schema($('#sch-bm'),[
+ {id:'usersS',x:20,y:20,w:200,title:'users',stub:true},
+ {id:'identS',x:20,y:90,w:200,title:'tender_identity',stub:true},
+ {id:'bm',x:280,y:20,w:280,title:'tender_bookmarks',cols:[['id','pk'],['user_id','fk'],['tender_identity_id','fk'],['notify_mode_override','enum'],['cadence_override','enum'],['email_enabled_override','bool'],['in_app_enabled_override','bool'],['last_seen_type','varchar'],['last_seen_state','varchar'],['last_seen_data_hash','char 16'],['last_evaluated_at',TS]]},
+ {id:'ev',x:640,y:20,w:320,title:'tender_bookmark_alert_events',cols:[['id','pk'],['bookmark_id','fk'],['delivery_id','fk'],['change_kind','type | state | data'],['from_value','text'],['to_value','text'],['occurred_at',TS],['acknowledged_at',TS]]},
+ {id:'del',x:640,y:262,w:320,title:'tender_bookmark_alert_deliveries',cols:[['id','pk'],['bookmark_id','fk']].concat(outbox)},
+ {id:'tok',x:20,y:340,w:240,title:'system_api_token',cols:[['id','pk'],['name','varchar'],['token_hash','sha-256, unique'],['scopes','jsonb'],['expires_at',TS],['revoked_at',TS],['last_used_at',TS]]}
+],[
+ {a:['bm',1,'l'],b:['usersS',0,'r'],mx:250},
+ {a:['bm',2,'l'],b:['identS',0,'r'],mx:250},
+ {a:['ev',1,'l'],b:['bm',0,'r'],mx:600},
+ {a:['del',1,'l'],b:['bm',0,'r'],mx:600},
+ {a:['ev',2,'r'],b:['del',0,'r'],mx:972}
+]);
+
+/* ================= endpoints ================= */
+var W='Web',S='System';
+var eps=[
+ [S,'GET','/','Health check'],
+ [S,'POST','/tenders/','Upsert one scraped tender'],
+ [S,'GET','/tenders/has-current-data','Does this URL already have a current version?'],
+ [S,'POST','/system/alerts/sweep-immediate','Evaluate and queue all immediate alerts'],
+ [W,'POST','/google-login','Exchange a Google ID token for a session cookie'],
+ [W,'POST','/login','Sign in with email and password'],
+ [W,'POST','/logout','Clear the session cookie'],
+ [W,'GET','/users/me','The signed-in user'],
+ [W,'PATCH','/users/me','Update profile fields'],
+ [W,'DELETE','/users/me','Anonymise the account'],
+ [W,'POST','/users/me/password','Set or change the password'],
+ [W,'POST','/users/me/auth/google/link','Link a Google account'],
+ [W,'DELETE','/users/me/auth/{provider}','Unlink a sign-in method'],
+ [W,'GET','/users/me/tenders-viewed/count','How many distinct tenders the user has opened'],
+ [W,'POST','/users/me/export','Request an emailed ZIP of the user’s data'],
+ [W,'GET','/users/me/notifications','Read notification preferences'],
+ [W,'PATCH','/users/me/notifications','Update notification preferences'],
+ [W,'GET','/users/me/saved-searches','List saved searches'],
+ [W,'GET','/users/me/saved-searches/count','Count saved searches'],
+ [W,'GET','/users/me/saved-searches/{id}','Read one saved search'],
+ [W,'POST','/users/me/saved-searches','Create a saved search'],
+ [W,'PATCH','/users/me/saved-searches/{id}','Update a saved search'],
+ [W,'DELETE','/users/me/saved-searches/{id}','Delete a saved search'],
+ [W,'POST','/users/me/saved-searches/{id}/alert-summary','Send a summary email now'],
+ [W,'GET','/users/me/bookmarks','List bookmarks'],
+ [W,'GET','/users/me/bookmarks/count','Count bookmarks'],
+ [W,'GET','/users/me/bookmarks/{id}','Read one bookmark'],
+ [W,'POST','/users/me/bookmarks','Bookmark a tender'],
+ [W,'PATCH','/users/me/bookmarks/{id}','Change a bookmark’s notification overrides'],
+ [W,'DELETE','/users/me/bookmarks/{id}','Remove a bookmark'],
+ [W,'GET','/users/me/bookmark-alerts','List changes to bookmarked tenders'],
+ [W,'POST','/users/me/bookmark-alerts/{event_id}/acknowledge','Mark one bookmark change as seen'],
+ [W,'GET','/users/me/alerts','Saved-search matches, grouped by delivery'],
+ [W,'POST','/users/me/alerts/acknowledge','Mark matches as seen'],
+ [W,'GET','/users/me/feed','New matches across all saved searches'],
+ [W,'GET','/users/me/tenders/random','A random sample of tenders'],
+ [W,'GET','/tenders/types','Record types with counts'],
+ [W,'GET','/tenders','List tenders of one type, with filters and sorting'],
+ [W,'GET','/tenders/search','Search across types from URL parameters'],
+ [W,'POST','/tenders/query','Search with a rule tree. The main search endpoint.'],
+ [W,'GET','/tenders/with-field','Find a tender that has a given field'],
+ [W,'GET','/tenders/{id}/logical','Every stage and sibling page of one tender'],
+ [W,'GET','/tender/{id}','One tender by ID'],
+ [W,'POST','/tenders/{id}/alert','The interface reports a record it could not render'],
+ [W,'GET','/report/field-network','Which fields appear together'],
+ [W,'GET','/report/schema-explorer','Field presence per record type'],
+ [W,'GET','/report/field-examples/{type}','The 50 most common values of each field'],
+ [W,'GET','/report/stats','Record counts'],
+ [W,'GET','/alerts/unsubscribe/saved-search','Stop email for one search, from a signed link'],
+ [W,'POST','/alerts/unsubscribe/saved-search','The same, for one-click unsubscribe'],
+ [W,'GET','/alerts/unsubscribe/all','Stop all alert email, from a signed link'],
+ [W,'POST','/alerts/unsubscribe/all','The same, for one-click unsubscribe']
+];
+function drawEps(q){
+  q=(q||'').trim().toLowerCase();
+  var rows=eps.filter(function(e){return !q||e.join(' ').toLowerCase().indexOf(q)>=0;});
+  $('#ep-table').innerHTML='<tr><th>API</th><th>Method</th><th>Path</th><th>Purpose</th></tr>'+(rows.length?rows.map(function(e){
+    return '<tr><td>'+e[0]+'</td><td><span class="tag '+e[1].toLowerCase()+'">'+e[1]+'</span></td><td><code>'+esc(e[2])+'</code></td><td>'+esc(e[3])+'</td></tr>';}).join(''):'<tr><td colspan="4">No endpoint matches that text. Try a shorter word, such as “alerts”.</td></tr>');
+  $('#ep-count').textContent=q?('Showing '+rows.length+' of '+eps.length+' endpoints'):'';
+}
+$('#ep-filter').addEventListener('input',function(e){drawEps(e.target.value);});drawEps('');
+
+/* ================= query builder demo ================= */
+var F={
+ keyword:{label:'Keyword',ops:['contains','does_not_contain','starts_with','is'],kind:'text',sql:function(v,op){return "(t.data->>'title' ILIKE "+like(v,op)+"\n       OR t.data->>'Description' ILIKE "+like(v,op)+" …)";}},
+ agency:{label:'Agency',ops:['contains','is','starts_with'],kind:'text',sql:function(v,op){return "t.data->>'Agency' ILIKE "+like(v,op);}},
+ status:{label:'Status',ops:['any_of','none_of'],kind:'list',ph:'Open, Upcoming',sql:function(v,op){return 'i.current_state '+(op==='none_of'?'NOT IN':'IN')+' (…statuses mapped per type…)';}},
+ source:{label:'Source',ops:['any_of','none_of'],kind:'list',ph:'aus, vic',sql:function(v,op){return '-- only '+v.join(', ')+' type tables are included';}},
+ closes:{label:'Closes',ops:['within'],kind:'preset',presets:['today','this_week','next_2_weeks','next_30_days','this_month','this_quarter'],sql:function(v){return "close date within "+v.preset;}}
+};
+function like(v,op){var s=String(v).replace(/'/g,"''");return op==='starts_with'?"'"+s+"%'":op==='is'?"'"+s+"'":"'%"+s+"%'";}
+var q={logic:'AND',rules:[{field:'keyword',op:'contains',value:'bridge'},{field:'status',op:'any_of',value:'Open, Upcoming'},{field:'closes',op:'within',value:'next_30_days'}]};
+var qbRows=$('#qb-rows');
+function opt(v,sel,label){return '<option value="'+v+'"'+(v===sel?' selected':'')+'>'+(label||v.replace(/_/g,' '))+'</option>';}
+function drawQB(){
+  qbRows.innerHTML=q.rules.map(function(r,i){
+    var f=F[r.field];
+    var val=f.kind==='preset'?'<select data-i="'+i+'" data-k="value" aria-label="Value">'+f.presets.map(function(p){return opt(p,r.value);}).join('')+'</select>'
+      :'<input data-i="'+i+'" data-k="value" value="'+esc(r.value).replace(/"/g,'&quot;')+'" placeholder="'+(f.ph||'text to match')+'" aria-label="Value">';
+    return '<div class="qb-row">'+(i===0?'<span class="where">where</span>':'<button type="button" class="logic'+(q.logic==='OR'?' or':'')+'" data-logic aria-label="Joined with '+q.logic+'. Select to switch.">'+q.logic+'</button>')+
+      '<select data-i="'+i+'" data-k="field" aria-label="Field">'+Object.keys(F).map(function(k){return opt(k,r.field,F[k].label);}).join('')+'</select>'+
+      '<select data-i="'+i+'" data-k="op" aria-label="Operator">'+f.ops.map(function(o){return opt(o,r.op);}).join('')+'</select>'+
+      '<span class="val">'+val+'</span>'+
+      '<button type="button" class="rm" data-rm="'+i+'" aria-label="Remove rule '+(i+1)+'">×</button></div>';
+  }).join('')||'<p class="note">No rules. An empty query matches every tender. Add a rule to narrow it.</p>';
+  outQB();
+}
+function ast(){
+  var rules=[];
+  q.rules.forEach(function(r){var f=F[r.field],v;
+    if(f.kind==='list'){v=r.value.split(',').map(function(s){return s.trim();}).filter(Boolean);if(!v.length)return;}
+    else if(f.kind==='preset')v={preset:r.value};
+    else{v=r.value.trim();if(!v)return;}
+    rules.push({field:r.field,op:r.op,value:v});});
+  return {logic:q.logic,rules:rules};
+}
+function b64url(s){var b=new TextEncoder().encode(s),bin='';b.forEach(function(c){bin+=String.fromCharCode(c);});return btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');}
+function outQB(){
+  var a=ast();
+  $('#qb-json').textContent=JSON.stringify(a,null,2);
+  $('#qb-url').textContent='/tender-ui/home?view=searchResults&ast='+b64url(JSON.stringify(a));
+  var preds=a.rules.map(function(r){return F[r.field].sql(r.value,r.op);});
+  var where=preds.length?'\n  AND ('+preds.join('\n   '+a.logic+' ')+')':'';
+  $('#qb-sql').textContent='SELECT … FROM aus_gov_atm_current t\nJOIN tender_identity i ON i.id = t.tender_identity_id\nWHERE t.superseded_at IS NULL\n  AND i.current_table = \'aus_gov_atm_current\''+where+'\nUNION ALL\n  … one SELECT per record type …\nORDER BY close date\nLIMIT 50 OFFSET 0';
+}
+qbRows.addEventListener('input',function(e){var t=e.target,i=t.dataset.i;if(i==null)return;
+  if(t.dataset.k==='value'){q.rules[i].value=t.value;outQB();}});
+qbRows.addEventListener('change',function(e){var t=e.target,i=t.dataset.i;if(i==null)return;var r=q.rules[i];
+  if(t.dataset.k==='field'){r.field=t.value;var f=F[r.field];r.op=f.ops[0];r.value=f.kind==='preset'?f.presets[3]:'';drawQB();var n=qbRows.querySelector('[data-i="'+i+'"][data-k="value"]');if(n)n.focus();}
+  else if(t.dataset.k==='op'){r.op=t.value;outQB();}
+  else if(t.tagName==='SELECT'){r.value=t.value;outQB();}});
+qbRows.addEventListener('click',function(e){var t=e.target;
+  if(t.hasAttribute('data-logic')){q.logic=q.logic==='AND'?'OR':'AND';drawQB();var b=qbRows.querySelector('[data-logic]');if(b)b.focus();}
+  if(t.dataset.rm!=null){q.rules.splice(+t.dataset.rm,1);drawQB();$('#qb-add').focus();}});
+$('#qb-add').addEventListener('click',function(){q.rules.push({field:'agency',op:'contains',value:''});drawQB();var n=qbRows.querySelectorAll('input');if(n.length)n[n.length-1].focus();});
+drawQB();
+
+/* ================= swatches ================= */
+$('#swatches').innerHTML=[['#F7F8FA','light page'],['#FFFFFF','light surface'],['#111827','light text'],['#2563EB','primary blue'],['#DCFCE7','open'],['#FEF3C7','upcoming'],['#0D1117','dark page'],['#161B22','dark surface'],['#E6EDF3','dark text'],['#58A6FF','dark blue'],['#C9A55C','logo gold']]
+ .map(function(s){return '<div><i style="background:'+s[0]+'"></i>'+s[0]+'<br>'+s[1]+'</div>';}).join('');
+
+go();
+})();
+</script>
+</body>
+</html>
