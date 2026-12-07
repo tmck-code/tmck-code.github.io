@@ -17,12 +17,16 @@ export const DEFAULT_OPTIONS = Object.freeze({
   shape: 'rect', // 'rect' | 'ellipse'
   chartStyle: 'tint', // 'tint' | 'full' | 'symbols'
   date: '', // optional text shown on the cover
+  zoomChart: false, // true: add one chart of the whole design that can be zoomed on a screen
 });
 
 const CELL = 10; // chart units per stitch
 const CHART_MARGIN = { left: 30, top: 26, right: 14, bottom: 14 };
 const CHART_MM_PER_UNIT = 0.3;
 const TINT_TOWARD_WHITE = 0.55;
+const ZOOM_MAX_CELL_PX = 48; // largest zoom of the whole chart, in CSS px per stitch
+const ZOOM_SYMBOL_MIN_CELL_PX = 5; // symbols are hidden below this many CSS px per stitch
+const CSS_PX_PER_MM = 96 / 25.4;
 const SYMBOL_FONT = "'DejaVu Sans','Segoe UI Symbol','Arial Unicode MS',Arial,sans-serif";
 
 // ---------- text helpers ----------
@@ -100,6 +104,38 @@ function colourRuns(pattern, x0, y0, x1, y1) {
   return runs;
 }
 
+// Cell data for the script in the exported page. One token per run of equal cells, joined by commas.
+// A token is the palette index plus 1 in base 36 (0 is an unstitched cell), then "*" and the run length
+// in base 36 when the run is longer than 1.
+export function encodeCells(cells) {
+  const tokens = [];
+  let i = 0;
+  while (i < cells.length) {
+    const value = cells[i];
+    let n = 1;
+    while (i + n < cells.length && cells[i + n] === value) n++;
+    const code = (value < 0 ? 0 : value + 1).toString(36);
+    tokens.push(n === 1 ? code : `${code}*${n.toString(36)}`);
+    i += n;
+  }
+  return tokens.join(',');
+}
+
+// The reverse of encodeCells. The source text of this function is also copied into the exported page,
+// so it must not use anything outside its own body.
+export function decodeCells(text, length) {
+  const cells = new Int16Array(length).fill(-1);
+  if (!text) return cells;
+  let at = 0;
+  for (const token of text.split(',')) {
+    const parts = token.split('*');
+    const value = parseInt(parts[0], 36) - 1;
+    const n = parts.length > 1 ? parseInt(parts[1], 36) : 1;
+    for (let k = 0; k < n && at < length; k++) cells[at++] = value;
+  }
+  return cells;
+}
+
 function pageStarts(size, max, overlap) {
   const starts = [0];
   while (starts[starts.length - 1] + max < size) starts.push(starts[starts.length - 1] + max - overlap);
@@ -155,7 +191,10 @@ function coverSvg(pattern, hexes) {
   );
 }
 
-function chartSvg(pattern, hexes, page, chartStyle) {
+// Draws the cells x0..x1, y0..y1 of the design: backgrounds, symbols, grid, axis numbers, centre arrows.
+// range: { x0, y0, x1, y1, overlapCols, overlapRows }. Returns the SVG content and its size in chart units.
+function chartParts(pattern, hexes, range, chartStyle, rowText = false) {
+  const page = range;
   const { width, height, cells, palette } = pattern;
   const { x0, y0, x1, y1 } = page;
   const cols = x1 - x0;
@@ -180,19 +219,33 @@ function chartSvg(pattern, hexes, page, chartStyle) {
 
   // Symbols. In full colour mode the symbol is white on dark thread and black on light thread.
   const whiteSymbol = hexes.map((hex) => chartStyle === 'full' && luminance(hex) < 0.6);
+  // rowText: one text element per row and symbol colour, with one x position per character. A browser
+  // lays out every text element again when the viewBox changes, so the whole chart needs few elements.
+  // A symbol that is not exactly one visible character keeps its own text element.
   const texts = [];
   for (let y = y0; y < y1; y++) {
+    const rows = rowText ? [{ fill: '', xs: [], chars: '' }, { fill: ' fill="#fff"', xs: [], chars: '' }] : null;
+    const cy = (y - y0) * CELL + CELL / 2;
     for (let x = x0; x < x1; x++) {
       const idx = cells[y * width + x];
       if (idx < 0) continue;
+      const symbol = String(palette[idx].symbol ?? '');
+      const cx = (x - x0) * CELL + CELL / 2;
+      if (rows && symbol.length === 1 && symbol.trim()) {
+        const row = rows[whiteSymbol[idx] ? 1 : 0];
+        row.xs.push(cx);
+        row.chars += esc(symbol);
+        continue;
+      }
       const fill = whiteSymbol[idx] ? ' fill="#fff"' : '';
-      texts.push(
-        `<text x="${(x - x0) * CELL + CELL / 2}" y="${(y - y0) * CELL + CELL / 2}"${fill}>${esc(palette[idx].symbol)}</text>`,
-      );
+      texts.push(`<text x="${cx}" y="${cy}"${fill}>${esc(palette[idx].symbol)}</text>`);
+    }
+    for (const row of rows ?? []) {
+      if (row.xs.length) texts.push(`<text x="${row.xs.join(' ')}" y="${cy}"${row.fill}>${row.chars}</text>`);
     }
   }
   out.push(
-    `<g font-family="${SYMBOL_FONT}" font-size="7.4" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#000">${texts.join('')}</g>`,
+    `<g class="chart-symbols" font-family="${SYMBOL_FONT}" font-size="7.4" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#000">${texts.join('')}</g>`,
   );
 
   // Shaded overlap repeated from the previous page.
@@ -242,11 +295,34 @@ function chartSvg(pattern, hexes, page, chartStyle) {
   }
   if (arrows.length) out.push(`<g class="centre-arrows" fill="#c1121f">${arrows.join('')}</g>`);
 
+  return {
+    body: `<g transform="translate(${CHART_MARGIN.left} ${CHART_MARGIN.top})">${out.join('')}</g>`,
+    totalW,
+    totalH,
+  };
+}
+
+// One printed chart page.
+function chartSvg(pattern, hexes, page, chartStyle) {
+  const { body, totalW, totalH } = chartParts(pattern, hexes, page, chartStyle);
   return (
-    `<svg class="chart-svg" role="img" aria-label="Chart, columns ${x0 + 1} to ${x1}, rows ${y0 + 1} to ${y1}" ` +
-    `width="${num(totalW * CHART_MM_PER_UNIT)}mm" viewBox="0 0 ${totalW} ${totalH}">` +
-    `<g transform="translate(${CHART_MARGIN.left} ${CHART_MARGIN.top})">${out.join('')}</g></svg>`
+    `<svg class="chart-svg" role="img" aria-label="Chart, columns ${page.x0 + 1} to ${page.x1}, rows ${page.y0 + 1} to ${page.y1}" ` +
+    `width="${num(totalW * CHART_MM_PER_UNIT)}mm" viewBox="0 0 ${totalW} ${totalH}">${body}</svg>`
   );
+}
+
+// The whole design as one chart. It fills its container. The script in the page changes the viewBox to zoom.
+function wholeChartSvg(pattern, hexes, chartStyle) {
+  const { width, height } = pattern;
+  const range = { x0: 0, y0: 0, x1: width, y1: height, overlapCols: 0, overlapRows: 0 };
+  const { body, totalW, totalH } = chartParts(pattern, hexes, range, chartStyle, true);
+  return {
+    svg:
+      `<svg class="zoom-svg" role="img" aria-label="Chart of the whole design, columns 1 to ${width}, rows 1 to ${height}" ` +
+      `viewBox="0 0 ${totalW} ${totalH}" preserveAspectRatio="xMidYMid meet">${body}</svg>`,
+    totalW,
+    totalH,
+  };
 }
 
 function pageMapSvg(pattern, pages, current) {
@@ -326,6 +402,16 @@ function sizeText(size) {
   return `${fixed1(size.widthCm)} × ${fixed1(size.heightCm)} cm (${formatInches(size.widthIn)} × ${formatInches(size.heightIn)} in)`;
 }
 
+// Section numbers follow the order of the sections that are present.
+function sectionNumbers(zoomChart) {
+  const keys = ['materials', 'key', ...(zoomChart ? ['whole'] : []), 'chart', 'method', 'order', 'finishing'];
+  return Object.fromEntries(keys.map((key, i) => [key, i + 1]));
+}
+
+function secNum(ctx, key) {
+  return `<span class="sec-num">${ctx.sectionNumbers[key]}</span>`;
+}
+
 function coverSection(ctx) {
   const { pattern, hexes, title, options, totalStitches } = ctx;
   return (
@@ -358,7 +444,7 @@ function materialsSection(ctx) {
     ['Total stitches', formatCount(totalStitches)],
   ];
   return (
-    `<section class="materials"><h2><span class="sec-num">1</span>Materials</h2>` +
+    `<section class="materials"><h2>${secNum(ctx, 'materials')}Materials</h2>` +
     `<table class="facts"><tbody>${rows.map(([k, v]) => `<tr><th scope="row">${esc(k)}</th><td>${esc(v)}</td></tr>`).join('')}</tbody></table></section>`
   );
 }
@@ -385,7 +471,7 @@ function keySection(ctx) {
     })
     .join('');
   return (
-    `<section class="key"><h2><span class="sec-num">2</span>Thread key</h2>` +
+    `<section class="key"><h2>${secNum(ctx, 'key')}Thread key</h2>` +
     `<p class="note">All colours are DMC stranded cotton. Lengths are estimates.</p>` +
     `<table class="data key-table"><thead><tr><th class="c">Symbol</th><th class="c">Colour</th><th>DMC</th><th>Name</th>` +
     `<th class="n">Stitches</th><th class="n">Share</th><th class="n">Length (m)</th><th class="n">Skeins</th></tr></thead>` +
@@ -393,6 +479,269 @@ function keySection(ctx) {
     `<tfoot><tr class="key-total"><th scope="row" colspan="4">Total</th><td class="n">${formatCount(totalStitches)}</td>` +
     `<td class="n">${totalStitches ? '100%' : '0%'}</td><td class="n">${fixed1(metres)}</td><td class="n">${skeins}</td></tr></tfoot></table></section>`
   );
+}
+
+// The whole design in one chart that can be zoomed and moved on a screen. It is not printed.
+function wholeChartSection(ctx) {
+  const { pattern, hexes, options } = ctx;
+  const { svg } = wholeChartSvg(pattern, hexes, options.chartStyle);
+  const button = (action, label, text) => `<button type="button" data-zoom="${action}" aria-label="${label}" title="${label}">${text}</button>`;
+  return (
+    `<section class="whole-chart"><h2>${secNum(ctx, 'whole')}Whole chart</h2>` +
+    `<p class="note">This is the whole design in one chart. ` +
+    `<span class="zoom-help">Use the buttons, the mouse wheel or two fingers to zoom. Drag to move. 100% is the size of the printed chart. </span>` +
+    `The same chart follows, split into pages for printing.</p>` +
+    `<div class="zoom-bar">` +
+    button('out', 'Zoom out', '−') +
+    button('in', 'Zoom in', '+') +
+    button('fit', 'Fit the whole design', 'Fit') +
+    button('one', 'Zoom to the printed size, 100 percent', '100%') +
+    `<span class="zoom-pct" aria-live="polite" aria-label="Zoom level"></span></div>` +
+    `<div class="zoom-view" tabindex="0" role="group" aria-label="Whole chart. Plus and minus zoom. The arrow keys move the chart. Zero fits the whole design.">${svg}</div>` +
+    `<p class="zoom-info">Move the pointer over a cell, or tap a cell, to see its colour.</p>` +
+    `</section>`
+  );
+}
+
+// Runs in the exported page, not in the app. Its source text is copied into an inline script,
+// so it must not use anything outside its own body and its arguments.
+// data: { w, h, cell, ml, mt, tw, th, max, one, symbolPx, codes, names, runs }. Lengths are in chart units
+// unless the name ends in Px. Zooming changes only the viewBox attribute of the SVG and one class.
+function zoomChartViewer(doc, data, decode) {
+  const root = doc.querySelector('.whole-chart');
+  if (!root) return;
+  const view = root.querySelector('.zoom-view');
+  const svg = root.querySelector('.zoom-svg');
+  const pct = root.querySelector('.zoom-pct');
+  const info = root.querySelector('.zoom-info');
+  if (!view || !svg || !pct || !info) return;
+
+  const cells = decode(data.runs, data.w * data.h);
+  const idleText = info.textContent;
+  const points = new Map(); // active pointers: id -> { x, y } in client px
+  let W = 0; // size of the SVG element, CSS px
+  let H = 0;
+  let scale = 0; // CSS px per chart unit
+  let vx = 0; // chart position of the top-left corner of the view
+  let vy = 0;
+  let fitted = true;
+  let frame = 0;
+  let moved = 0;
+  let shown = ''; // the viewBox value that is in the document now
+
+  const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+  const fitScale = () => Math.min(W / data.tw, H / data.th);
+  const maxScale = () => Math.max(data.max, fitScale());
+
+  function clampView() {
+    const vw = W / scale;
+    const vh = H / scale;
+    vx = vw >= data.tw ? (data.tw - vw) / 2 : clamp(vx, 0, data.tw - vw);
+    vy = vh >= data.th ? (data.th - vh) / 2 : clamp(vy, 0, data.th - vh);
+  }
+
+  function draw() {
+    frame = 0;
+    if (!scale) return;
+    const box = vx + ' ' + vy + ' ' + W / scale + ' ' + H / scale;
+    if (box === shown) return;
+    shown = box;
+    svg.setAttribute('viewBox', box);
+    svg.classList.toggle('zoom-far', scale * data.cell < data.symbolPx);
+    const text = Math.round((scale / data.one) * 100) + '%';
+    if (pct.textContent !== text) pct.textContent = text;
+  }
+
+  function queueDraw() {
+    if (!frame) frame = requestAnimationFrame(draw);
+  }
+
+  function fit() {
+    scale = fitScale();
+    fitted = true;
+    clampView();
+    queueDraw();
+  }
+
+  // Zoom so that the chart point under (px, py), in px from the top-left of the view, stays there.
+  function zoomTo(next, px, py) {
+    if (!scale) return;
+    const s = clamp(next, fitScale(), maxScale());
+    const ux = vx + px / scale;
+    const uy = vy + py / scale;
+    scale = s;
+    vx = ux - px / s;
+    vy = uy - py / s;
+    fitted = s <= fitScale() * 1.0001;
+    clampView();
+    queueDraw();
+  }
+
+  function panBy(dx, dy) {
+    if (!scale) return;
+    vx -= dx / scale;
+    vy -= dy / scale;
+    clampView();
+    queueDraw();
+  }
+
+  function resize() {
+    const rect = svg.getBoundingClientRect();
+    if (!rect.width || !rect.height) return; // not shown, for example while printing
+    const cx = scale ? vx + W / 2 / scale : 0;
+    const cy = scale ? vy + H / 2 / scale : 0;
+    W = rect.width;
+    H = rect.height;
+    if (fitted || !scale) {
+      fit();
+      return;
+    }
+    scale = clamp(scale, fitScale(), maxScale());
+    vx = cx - W / 2 / scale;
+    vy = cy - H / 2 / scale;
+    clampView();
+    queueDraw();
+  }
+
+  function showCell(clientX, clientY) {
+    if (!scale) return;
+    const rect = svg.getBoundingClientRect();
+    const col = Math.floor((vx + (clientX - rect.left) / scale - data.ml) / data.cell);
+    const row = Math.floor((vy + (clientY - rect.top) / scale - data.mt) / data.cell);
+    let text = idleText;
+    if (col >= 0 && col < data.w && row >= 0 && row < data.h) {
+      const idx = cells[row * data.w + col];
+      const thread = idx < 0 || idx >= data.codes.length ? 'No stitch' : 'DMC ' + data.codes[idx] + ' ' + data.names[idx];
+      text = 'Column ' + (col + 1) + ', row ' + (row + 1) + ': ' + thread;
+    }
+    if (info.textContent !== text) info.textContent = text;
+  }
+
+  view.addEventListener('pointerdown', (event) => {
+    if (event.pointerType === 'mouse' && event.button !== 0) return;
+    if (view.setPointerCapture) view.setPointerCapture(event.pointerId);
+    points.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    moved = points.size === 1 ? 0 : Infinity; // a second finger means this is not a tap
+    view.classList.add('zoom-drag');
+  });
+
+  view.addEventListener('pointermove', (event) => {
+    const point = points.get(event.pointerId);
+    if (!point) {
+      if (event.pointerType === 'mouse') showCell(event.clientX, event.clientY);
+      return;
+    }
+    if (points.size === 1) {
+      const dx = event.clientX - point.x;
+      const dy = event.clientY - point.y;
+      moved += Math.abs(dx) + Math.abs(dy);
+      point.x = event.clientX;
+      point.y = event.clientY;
+      panBy(dx, dy);
+      return;
+    }
+    if (points.size !== 2) return;
+    let other = null;
+    points.forEach((p, id) => {
+      if (id !== event.pointerId) other = p;
+    });
+    const before = Math.hypot(point.x - other.x, point.y - other.y);
+    const midX = (point.x + other.x) / 2;
+    const midY = (point.y + other.y) / 2;
+    point.x = event.clientX;
+    point.y = event.clientY;
+    const after = Math.hypot(point.x - other.x, point.y - other.y);
+    const nextX = (point.x + other.x) / 2;
+    const nextY = (point.y + other.y) / 2;
+    const rect = svg.getBoundingClientRect();
+    panBy(nextX - midX, nextY - midY);
+    if (before > 0 && after > 0) zoomTo((scale * after) / before, nextX - rect.left, nextY - rect.top);
+  });
+
+  function endPointer(event) {
+    if (!points.delete(event.pointerId)) return;
+    if (points.size > 0) return;
+    view.classList.remove('zoom-drag');
+    if (event.type === 'pointerup' && moved <= 6) showCell(event.clientX, event.clientY);
+  }
+  view.addEventListener('pointerup', endPointer);
+  view.addEventListener('pointercancel', endPointer);
+
+  view.addEventListener(
+    'wheel',
+    (event) => {
+      if (!scale) return;
+      event.preventDefault();
+      const rect = svg.getBoundingClientRect();
+      const delta = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? H : 1);
+      zoomTo(scale * Math.exp(-delta * 0.002), event.clientX - rect.left, event.clientY - rect.top);
+    },
+    { passive: false },
+  );
+
+  const actions = {
+    in: () => zoomTo(scale * 1.5, W / 2, H / 2),
+    out: () => zoomTo(scale / 1.5, W / 2, H / 2),
+    fit,
+    one: () => zoomTo(data.one, W / 2, H / 2),
+  };
+  root.querySelectorAll('[data-zoom]').forEach((button) => {
+    button.addEventListener('click', () => {
+      const action = actions[button.getAttribute('data-zoom')];
+      if (action) action();
+    });
+  });
+
+  const KEY_STEP = 60; // CSS px for one press of an arrow key
+  const keys = {
+    '+': actions.in,
+    '=': actions.in,
+    '-': actions.out,
+    _: actions.out,
+    0: fit,
+    ArrowLeft: () => panBy(KEY_STEP, 0),
+    ArrowRight: () => panBy(-KEY_STEP, 0),
+    ArrowUp: () => panBy(0, KEY_STEP),
+    ArrowDown: () => panBy(0, -KEY_STEP),
+  };
+  view.addEventListener('keydown', (event) => {
+    if (event.ctrlKey || event.metaKey || event.altKey) return;
+    const action = Object.prototype.hasOwnProperty.call(keys, event.key) ? keys[event.key] : null;
+    if (!action) return;
+    event.preventDefault();
+    action();
+  });
+
+  root.classList.add('zoom-on');
+  resize();
+  if (typeof ResizeObserver === 'function') new ResizeObserver(resize).observe(view);
+  else addEventListener('resize', resize);
+}
+
+// JSON text that is safe inside an inline script element.
+function scriptJson(value) {
+  return JSON.stringify(value).replace(/[<>&\u2028\u2029]/g, (ch) => `\\u${ch.charCodeAt(0).toString(16).padStart(4, '0')}`);
+}
+
+function wholeChartScript(ctx) {
+  const { pattern } = ctx;
+  const { width, height } = pattern;
+  const data = {
+    w: width,
+    h: height,
+    cell: CELL,
+    ml: CHART_MARGIN.left,
+    mt: CHART_MARGIN.top,
+    tw: width * CELL + CHART_MARGIN.left + CHART_MARGIN.right,
+    th: height * CELL + CHART_MARGIN.top + CHART_MARGIN.bottom,
+    max: ZOOM_MAX_CELL_PX / CELL,
+    one: CHART_MM_PER_UNIT * CSS_PX_PER_MM,
+    symbolPx: ZOOM_SYMBOL_MIN_CELL_PX,
+    codes: pattern.palette.map((entry) => String(entry.code ?? '')),
+    names: pattern.palette.map((entry) => String(entry.name ?? '')),
+    runs: encodeCells(pattern.cells),
+  };
+  return `<script>(function(){var decode=${decodeCells.toString()};(${zoomChartViewer.toString()})(document,${scriptJson(data)},decode);})();</script>`;
 }
 
 function chartSection(ctx) {
@@ -413,7 +762,7 @@ function chartSection(ctx) {
           : '';
       return (
         `<section class="chart-page" data-chart-page="${page.index + 1}">` +
-        `<div class="chart-head"><div><h2><span class="sec-num">3</span>${heading}</h2>` +
+        `<div class="chart-head"><div><h2>${secNum(ctx, 'chart')}${heading}</h2>` +
         `<p class="note">${range} ${styleNote} Bold lines are 10 stitches apart. Red arrows mark the centre of the design.${overlap}</p></div>` +
         (many ? `<div class="page-map-box">${pageMapSvg(pattern, pages, page)}<span>Page map</span></div>` : '') +
         `</div>${chartSvg(pattern, hexes, page, options.chartStyle)}</section>`
@@ -449,7 +798,7 @@ function methodSection(ctx) {
     'Thread quantities are estimates and include an allowance for tails. Buy one extra skein of any colour that is close to a whole number of skeins.',
   ];
   return (
-    `<section class="method"><h2><span class="sec-num">4</span>How to stitch</h2>` +
+    `<section class="method"><h2>${secNum(ctx, 'method')}How to stitch</h2>` +
     `<p class="note">These are common defaults, not fixed rules.</p>` +
     `<ol>${points.map((p) => `<li>${esc(p)}</li>`).join('')}</ol></section>`
   );
@@ -514,10 +863,10 @@ function stepBlock(ctx, row, i) {
 function orderSection(ctx) {
   const { progress } = ctx;
   if (!progress.length) {
-    return `<section class="order"><h2><span class="sec-num">5</span>Stitching order</h2><p>This pattern has no stitches.</p></section>`;
+    return `<section class="order"><h2>${secNum(ctx, 'order')}Stitching order</h2><p>This pattern has no stitches.</p></section>`;
   }
   return (
-    `<section class="order"><h2><span class="sec-num">5</span>Stitching order</h2>` +
+    `<section class="order"><h2>${secNum(ctx, 'order')}Stitching order</h2>` +
     `<p class="note">Work the steps in order. Columns and rows are counted from the top-left corner, starting at 1. They match the numbers on the chart.</p>` +
     progressSummary(ctx) +
     progress.map((row, i) => stepBlock(ctx, row, i)).join('') +
@@ -525,14 +874,14 @@ function orderSection(ctx) {
   );
 }
 
-function finishingSection() {
+function finishingSection(ctx) {
   const points = [
     'Wash the finished piece in lukewarm water with mild soap.',
     'Rinse it. Do not wring it.',
     'Lay it face down on a clean towel and press it with a warm iron.',
     'Mount it in a hoop or a frame.',
   ];
-  return `<section class="finishing"><h2><span class="sec-num">6</span>Finishing</h2><ol>${points.map((p) => `<li>${p}</li>`).join('')}</ol></section>`;
+  return `<section class="finishing"><h2>${secNum(ctx, 'finishing')}Finishing</h2><ol>${points.map((p) => `<li>${p}</li>`).join('')}</ol></section>`;
 }
 
 const CSS = `
@@ -580,6 +929,20 @@ table.data tfoot th,table.data tfoot td{border-top:.5mm solid #1f2933;border-bot
 .chart-head>div:first-child{flex:1}
 .page-map-box{flex:none;text-align:center;font-size:8pt;color:#52606d}
 .chart-svg{margin:0 auto;max-height:232mm}
+.zoom-help{display:none}
+.zoom-on .zoom-help{display:inline}
+.zoom-bar{display:none;flex-wrap:wrap;align-items:center;gap:2mm;margin:0 0 2mm}
+.zoom-on .zoom-bar{display:flex}
+.zoom-bar button{font:inherit;font-weight:700;min-width:10mm;padding:1.5mm 3mm;border:.4mm solid #1f2933;border-radius:1.2mm;background:#fff;color:#1f2933;cursor:pointer}
+.zoom-pct{min-width:14mm;font-weight:700}
+.zoom-view{height:75vh;min-height:320px;border:.4mm solid #1f2933;background:#fff;overflow:hidden}
+.zoom-view:focus-visible{outline:.8mm solid #2f6fde;outline-offset:.5mm}
+.zoom-on .zoom-view{touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none}
+.zoom-on .zoom-view.zoom-drag{cursor:grabbing}
+.zoom-svg{width:100%;height:100%;max-width:none}
+.zoom-far .chart-symbols{display:none}
+.zoom-info{display:none;margin:2mm 0 0;font-weight:700}
+.zoom-on .zoom-info{display:block}
 .method,.order{break-before:page}
 .method ol,.finishing ol{margin:0;padding-left:6mm}
 .method li,.finishing li{margin-bottom:2.2mm;padding-left:1mm}
@@ -603,6 +966,7 @@ footer{margin-top:10mm;padding-top:3mm;border-top:.2mm solid #cbd2d9;color:#5260
   body{background:#fff}
   .sheet{max-width:none;margin:0;padding:0;box-shadow:none}
   .print-bar{display:none}
+  .whole-chart{display:none}
   a{color:inherit;text-decoration:none}
 }
 `;
@@ -616,6 +980,7 @@ export function buildInstructionsHtml(pattern, plan, estimates, options = {}) {
   if (!['tint', 'full', 'symbols'].includes(opts.chartStyle)) opts.chartStyle = DEFAULT_OPTIONS.chartStyle;
   if (!Number.isFinite(Number(opts.marginCm)) || Number(opts.marginCm) < 0) opts.marginCm = DEFAULT_MARGIN_CM;
   opts.marginCm = Number(opts.marginCm);
+  opts.zoomChart = opts.zoomChart === true;
 
   const fabric = resolveFabric(opts, estimates, plan);
   const strands = Number(opts.strands ?? estimates?.strands ?? plan?.settings?.strands ?? fabric.defaultStrands);
@@ -643,6 +1008,7 @@ export function buildInstructionsHtml(pattern, plan, estimates, options = {}) {
     totalStitches,
     hexes: pattern.palette.map(safeHex),
     progress: progressTable(plan),
+    sectionNumbers: sectionNumbers(opts.zoomChart),
   };
 
   return (
@@ -654,11 +1020,12 @@ export function buildInstructionsHtml(pattern, plan, estimates, options = {}) {
     coverSection(ctx) +
     materialsSection(ctx) +
     keySection(ctx) +
+    (opts.zoomChart ? wholeChartSection(ctx) : '') +
     chartSection(ctx) +
     methodSection(ctx) +
     orderSection(ctx) +
-    finishingSection() +
+    finishingSection(ctx) +
     `<footer>${esc(title)}. ${formatCount(pattern.width)} × ${formatCount(pattern.height)} stitches.</footer>` +
-    `</main></body></html>\n`
+    `</main>${opts.zoomChart ? wholeChartScript(ctx) : ''}</body></html>\n`
   );
 }
