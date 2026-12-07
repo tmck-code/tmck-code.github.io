@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { planStitchPath, progressTable } from '../js/planner.js';
 import { estimateThread } from '../js/thread.js';
-import { buildInstructionsHtml, chartPages, escapeHtml, formatCount } from '../js/instructions.js';
+import { buildInstructionsHtml, chartPages, decodeCells, encodeCells, escapeHtml, formatCount } from '../js/instructions.js';
 
 const PALETTE = [
   { code: '310', name: 'Black', hex: '#000000', rgb: [0, 0, 0], lab: [0, 0, 0], symbol: 'A' },
@@ -220,4 +220,135 @@ test('empty pattern still gives a page', () => {
   assert.ok(html.includes('This pattern has no stitches.'));
   assert.equal(count(html, '<section class="step"'), 0);
   assert.ok(html.includes('<td class="n">0</td><td class="n">0%</td>'));
+});
+
+// ---------- whole chart that can be zoomed ----------
+
+const sectionNumbers = (html) => {
+  const all = [...html.matchAll(/<span class="sec-num">(\d+)<\/span>/g)].map((m) => Number(m[1]));
+  return all.filter((n, i) => n !== all[i - 1]); // every chart page repeats the chart number
+};
+
+// The data object that the inline script receives.
+const embeddedData = (html) => {
+  const script = html.match(/<script>(.*?)<\/script>/s)[1];
+  return JSON.parse(script.match(/\(document,(\{.*\}),decode\);\}\)\(\);$/s)[1]);
+};
+
+test('cell data: encode and decode', () => {
+  assert.equal(encodeCells(new Int16Array([0, 0, 0, -1, 1, 1, 35])), '1*3,0,2*2,10');
+  assert.deepEqual([...decodeCells('1*3,0,2*2,10', 7)], [0, 0, 0, -1, 1, 1, 35]);
+  assert.equal(encodeCells(new Int16Array(0)), '');
+  assert.deepEqual([...decodeCells('', 3)], [-1, -1, -1]);
+  const pattern = threeColour();
+  assert.deepEqual(decodeCells(encodeCells(pattern.cells), pattern.cells.length), pattern.cells);
+  const long = new Int16Array(200 * 200).map((_, i) => (i % 7 === 0 ? -1 : (i >> 3) % 40));
+  assert.deepEqual(decodeCells(encodeCells(long), long.length), long);
+});
+
+test('whole chart is left out unless it is asked for', () => {
+  for (const options of [undefined, {}, { zoomChart: false }, { zoomChart: null }, { zoomChart: 'yes' }]) {
+    const { html } = build(threeColour(), options);
+    assert.ok(!html.includes('Whole chart'));
+    assert.ok(!html.includes('<script'));
+    assert.ok(!html.includes('class="zoom-svg"'));
+    assert.deepEqual(sectionNumbers(html), [1, 2, 3, 4, 5, 6]);
+  }
+});
+
+test('whole chart: one section before the paged chart, with one script', () => {
+  const pattern = threeColour();
+  const { html } = build(pattern, { zoomChart: true });
+  assert.equal(count(html, 'Whole chart</h2>'), 1);
+  assert.equal(count(html, '<section class="whole-chart"'), 1);
+  assert.equal(count(html, '<svg class="zoom-svg"'), 1);
+  assert.ok(html.indexOf('Thread key</h2>') < html.indexOf('Whole chart</h2>'));
+  assert.ok(html.indexOf('Whole chart</h2>') < html.indexOf('class="chart-page"'));
+  assert.equal(count(html, '<script'), 1);
+  assert.equal(count(html, '</script>'), 1);
+  assert.deepEqual(sectionNumbers(html), [1, 2, 3, 4, 5, 6, 7]);
+  assert.ok(html.includes('<span class="sec-num">3</span>Whole chart</h2>'));
+  assert.ok(html.includes('<span class="sec-num">4</span>Chart</h2>'));
+  assert.ok(html.includes('<span class="sec-num">7</span>Finishing</h2>'));
+
+  // Hidden in print. The usual page is still there.
+  assert.match(html, /@media print\{[^]*\.whole-chart\{display:none\}/);
+  assert.equal(count(html, '<section class="chart-page"'), 1);
+
+  // The whole chart draws every stitched cell once, with no overlap shading.
+  const whole = html.match(/<svg class="zoom-svg".*?<\/svg>/s)[0];
+  // Symbols are one text element per row, with one x position per character.
+  const symbolTexts = [...whole.split('font-size="7.4"')[1].split('</g>')[0].matchAll(/<text x="([^"]*)" y="[^"]*">([^<]*)<\/text>/g)];
+  assert.equal(symbolTexts.length, 10);
+  assert.equal(symbolTexts.reduce((sum, m) => sum + m[1].split(' ').length, 0), 110);
+  assert.equal(symbolTexts[0][1], '5 15 25 35 45 55 65 75 85 95 105 115');
+  assert.equal(symbolTexts[0][2], 'AAAAAA&lt;&lt;&lt;&lt;&amp;&amp;');
+  assert.equal(symbolTexts[9][2], 'AAAAAA&lt;&lt;&lt;&lt;');
+  const fullWhole = build(pattern, { zoomChart: true, chartStyle: 'full' }).html.match(/<svg class="zoom-svg".*?<\/svg>/s)[0];
+  assert.ok(fullWhole.includes('y="5" fill="#fff">AAAAAA&lt;&lt;&lt;&lt;</text>'));
+  assert.ok(fullWhole.includes('<text x="105 115" y="5">&amp;&amp;</text>'));
+  assert.ok(!whole.includes('fill-opacity="0.14"'));
+  assert.ok(whole.includes('class="centre-arrows"'));
+  assert.ok(whole.includes('>10</text>'));
+  assert.ok(whole.includes('viewBox="0 0 164 140"'));
+
+  // Controls.
+  for (const action of ['out', 'in', 'fit', 'one']) assert.equal(count(html, `data-zoom="${action}" aria-label="`), 1);
+  assert.ok(html.includes('class="zoom-view" tabindex="0"'));
+  assert.match(html, /\.zoom-on \.zoom-view\{touch-action:none/);
+
+  // No external resources.
+  const refs = (html.match(/https?:\/\/[^"'\s<)]*/g) ?? []).filter((url) => url !== 'http://www.w3.org/2000/svg');
+  assert.deepEqual(refs, []);
+  assert.ok(!/<(link|img|iframe)\b/i.test(html));
+  assert.ok(!/@import|url\(|\bsrc=/i.test(html));
+});
+
+test('whole chart: the embedded cell data is the pattern', () => {
+  const pattern = threeColour();
+  const { html } = build(pattern, { zoomChart: true });
+  const data = embeddedData(html);
+  assert.equal(data.w, 12);
+  assert.equal(data.h, 10);
+  assert.deepEqual(decodeCells(data.runs, data.w * data.h), pattern.cells);
+  assert.deepEqual(data.codes, ['310', '321', 'B5200']);
+  assert.deepEqual(data.names, ['Black', 'Red <b>&"bold"</b>', 'Snow White']);
+  // Markup in a thread name cannot end the script.
+  assert.ok(!html.match(/<script>(.*?)<\/script>/s)[1].includes('<b>'));
+  assert.equal(data.tw, 164);
+  assert.equal(data.th, 140);
+});
+
+test('whole chart: a hostile title or name cannot add a second script', () => {
+  const pattern = threeColour();
+  pattern.palette[1].name = '</script><script>alert(1)</script>';
+  const { html } = build(pattern, { zoomChart: true, title: '</script><script>x</script>' });
+  assert.equal(count(html, '<script'), 1);
+  assert.equal(count(html, '</script>'), 1);
+  assert.equal(embeddedData(html).names[1], '</script><script>alert(1)</script>');
+});
+
+test('whole chart: 130 x 90 keeps 6 chart pages and adds one whole chart', () => {
+  const width = 130;
+  const height = 90;
+  const cells = new Int16Array(width * height);
+  for (let i = 0; i < cells.length; i++) cells[i] = Math.floor((i % width) / 44);
+  const pattern = { width, height, cells, palette: PALETTE.map((p) => ({ ...p })) };
+  const { html } = build(pattern, { zoomChart: true });
+  assert.equal(count(html, '<section class="chart-page"'), 6);
+  assert.equal(count(html, '<svg class="chart-svg"'), 6);
+  assert.equal(count(html, '<svg class="zoom-svg"'), 1);
+  assert.equal(count(html, 'Whole chart</h2>'), 1);
+  assert.ok(html.indexOf('Whole chart</h2>') < html.indexOf('Chart, page 1 of 6'));
+  assert.equal(count(html, '<span class="sec-num">4</span>Chart, page'), 6);
+  assert.deepEqual(sectionNumbers(html), [1, 2, 3, 4, 5, 6, 7]);
+  assert.ok(html.includes('columns 1 to 130, rows 1 to 90'));
+  assert.deepEqual(decodeCells(embeddedData(html).runs, width * height), cells);
+});
+
+test('whole chart: empty pattern still gives a page', () => {
+  const pattern = { width: 4, height: 4, cells: new Int16Array(16).fill(-1), palette: [] };
+  const { html } = build(pattern, { zoomChart: true });
+  assert.equal(count(html, 'Whole chart</h2>'), 1);
+  assert.equal(embeddedData(html).runs, '0*g');
 });
