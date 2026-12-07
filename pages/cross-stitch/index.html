@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cross-stitch pattern maker</title>
+<meta name="description" content="Turn an image into a counted cross-stitch pattern in DMC thread colours, with a printable chart and a planned stitching order.">
+<link rel="stylesheet" href="css/cross-stitch.css">
+<script type="module" src="js/app.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#preview">Skip to the preview</a>
+
+<header class="masthead">
+  <div class="masthead-text">
+    <h1>Cross-stitch pattern maker</h1>
+    <p>Turn an image into a counted cross-stitch pattern in DMC thread colours. Everything runs in this browser. The image is not uploaded.</p>
+  </div>
+  <a class="home-link" href="/">Back to tmck-code</a>
+</header>
+<div class="stitch-band" aria-hidden="true"></div>
+
+<noscript><p class="noscript">This page needs JavaScript to make a pattern.</p></noscript>
+
+<main class="bench">
+
+  <form class="controls" id="controls" aria-label="Pattern settings" autocomplete="off">
+
+    <details class="group" open>
+      <summary><h2>Image</h2></summary>
+      <div class="group-body">
+        <div class="field">
+          <label for="file">Image file</label>
+          <input type="file" id="file" accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml,.svg">
+          <p class="hint">PNG, JPEG, WebP, GIF or SVG. You can also drop a file on the preview.</p>
+        </div>
+        <div class="field">
+          <span class="field-label" id="samples-label">Samples</span>
+          <div class="button-row" role="group" aria-labelledby="samples-label">
+            <button type="button" class="btn" data-sample="../../assets/img/logo-mark.svg">Logo mark</button>
+            <button type="button" class="btn" data-sample="../../assets/img/avatar-circle.svg">Avatar</button>
+          </div>
+        </div>
+        <p class="readout-line" id="image-info">No image loaded.</p>
+      </div>
+    </details>
+
+    <details class="group" open>
+      <summary><h2>Size and shape</h2></summary>
+      <div class="group-body">
+        <div class="field-pair">
+          <div class="field">
+            <label for="width">Width in stitches</label>
+            <input type="number" id="width" data-setting="width" min="5" max="300" step="1" inputmode="numeric">
+          </div>
+          <div class="field">
+            <label for="height">Height in stitches</label>
+            <input type="number" id="height" data-setting="height" min="5" max="300" step="1" inputmode="numeric">
+          </div>
+        </div>
+        <label class="check"><input type="checkbox" id="lock-aspect" data-setting="lockAspect"> <span>Keep the image proportions</span></label>
+
+        <fieldset class="choice">
+          <legend>Fit</legend>
+          <label><input type="radio" name="fit" value="contain" data-setting="fit"> <span>Whole image</span></label>
+          <label><input type="radio" name="fit" value="cover" data-setting="fit"> <span>Fill the grid</span></label>
+        </fieldset>
+
+        <fieldset class="choice">
+          <legend>Shape</legend>
+          <label><input type="radio" name="shape" value="rectangle" data-setting="shape"> <span>Rectangle</span></label>
+          <label><input type="radio" name="shape" value="ellipse" data-setting="shape"> <span>Ellipse</span></label>
+        </fieldset>
+        <div class="button-row">
+          <button type="button" class="btn" id="circle-preset">Make it a circle</button>
+        </div>
+
+        <dl class="readout" id="size-readout" aria-live="polite">
+          <div><dt>Finished size</dt><dd id="size-finished">-</dd></div>
+          <div><dt>Fabric to cut</dt><dd id="size-cut">-</dd></div>
+          <div><dt>Hoop</dt><dd id="size-hoop">-</dd></div>
+        </dl>
+      </div>
+    </details>
+
+    <details class="group" open>
+      <summary><h2>Colours</h2></summary>
+      <div class="group-body">
+        <div class="field">
+          <label for="max-colours">Most thread colours <output for="max-colours" data-out="maxColours"></output></label>
+          <input type="range" id="max-colours" data-setting="maxColours" min="2" max="40" step="1">
+          <p class="hint" id="colour-count">The pattern can use fewer colours than this.</p>
+        </div>
+
+        <fieldset class="choice">
+          <legend>Edges</legend>
+          <label><input type="radio" name="edges" value="crisp" data-setting="edges"> <span>Crisp, for logos</span></label>
+          <label><input type="radio" name="edges" value="smooth" data-setting="edges"> <span>Smooth, for photos</span></label>
+        </fieldset>
+        <label class="check"><input type="checkbox" id="dither" data-setting="dither"> <span>Mix colours with dithering (smooth edges only)</span></label>
+
+        <fieldset class="choice">
+          <legend>Background</legend>
+          <label><input type="radio" name="background" value="transparent" data-setting="background"> <span>Keep it. Only transparent areas are left bare</span></label>
+          <label><input type="radio" name="background" value="auto" data-setting="background"> <span>Remove the colour found in the corners</span></label>
+        </fieldset>
+        <div class="field">
+          <label for="tolerance">Background match range <output for="tolerance" data-out="tolerance"></output></label>
+          <input type="range" id="tolerance" data-setting="tolerance" min="0" max="40" step="1">
+          <p class="hint">A higher value removes more colours that are close to the background.</p>
+        </div>
+
+        <div class="field">
+          <label for="min-cluster">Smallest group of stitches to keep <output for="min-cluster" data-out="minCluster"></output></label>
+          <input type="range" id="min-cluster" data-setting="minCluster" min="0" max="6" step="1">
+          <p class="hint">Smaller groups of one colour are recoloured to match the stitches around them. 0 keeps every stitch.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="group" open>
+      <summary><h2>Stitching</h2></summary>
+      <div class="group-body">
+        <div class="field">
+          <label for="fabric">Fabric</label>
+          <select id="fabric" data-setting="fabricId"></select>
+        </div>
+        <div class="field-pair">
+          <div class="field">
+            <label for="fabric-preset">Fabric colour</label>
+            <select id="fabric-preset"></select>
+          </div>
+          <div class="field">
+            <label for="fabric-colour">Custom colour</label>
+            <input type="color" id="fabric-colour" data-setting="fabricColour">
+          </div>
+        </div>
+        <div class="field-pair">
+          <div class="field">
+            <label for="strands">Strands of floss</label>
+            <input type="number" id="strands" data-setting="strands" min="1" max="4" step="1" inputmode="numeric">
+          </div>
+          <div class="field">
+            <label for="margin">Margin in cm</label>
+            <input type="number" id="margin" data-setting="marginCm" min="2" max="20" step="0.5" inputmode="decimal">
+          </div>
+        </div>
+
+        <fieldset class="choice">
+          <legend>Start stitching at</legend>
+          <label><input type="radio" name="start" value="centre" data-setting="start"> <span>The centre</span></label>
+          <label><input type="radio" name="start" value="top-left" data-setting="start"> <span>The top-left corner</span></label>
+        </fieldset>
+
+        <fieldset class="choice">
+          <legend>Top leg of each cross</legend>
+          <label><input type="radio" name="topLeg" value="\" data-setting="topLeg"> <span>Leans left, like \</span></label>
+          <label><input type="radio" name="topLeg" value="/" data-setting="topLeg"> <span>Leans right, like /</span></label>
+        </fieldset>
+
+        <div class="field">
+          <label for="max-carry">Longest thread carry on the back <output for="max-carry" data-out="maxCarry"></output></label>
+          <input type="range" id="max-carry" data-setting="maxCarry" min="0" max="7" step="1">
+          <p class="hint">Measured in stitches. A longer carry means fewer thread starts, but it can show through light fabric.</p>
+        </div>
+        <div class="field">
+          <label for="cut-length">Thread length to cut, in cm</label>
+          <input type="number" id="cut-length" data-setting="cutLengthCm" min="15" max="100" step="1" inputmode="numeric">
+        </div>
+      </div>
+    </details>
+
+    <details class="group" open>
+      <summary><h2>Export</h2></summary>
+      <div class="group-body">
+        <div class="field">
+          <label for="title">Pattern title</label>
+          <input type="text" id="title" maxlength="120" placeholder="Cross-stitch pattern">
+        </div>
+        <div class="field">
+          <label for="chart-style">Chart style</label>
+          <select id="chart-style" data-setting="chartStyle">
+            <option value="tint">Symbols on pale colour</option>
+            <option value="full">Symbols on full colour</option>
+            <option value="symbols">Symbols only, black and white</option>
+          </select>
+        </div>
+        <div class="button-row">
+          <button type="button" class="btn btn-primary" id="open-instructions" disabled>Open instructions</button>
+          <button type="button" class="btn" id="download-instructions" disabled>Download instructions</button>
+        </div>
+        <p class="hint">The instructions are one HTML file with the thread key, the chart and the stitching order. It prints on A4.</p>
+      </div>
+    </details>
+  </form>
+
+  <section class="preview" id="preview" aria-labelledby="preview-heading" tabindex="-1">
+    <h2 id="preview-heading" class="visually-hidden">Preview</h2>
+
+    <div class="toolbar">
+      <fieldset class="segmented">
+        <legend class="visually-hidden">Preview view</legend>
+        <label><input type="radio" name="view" value="stitched" data-setting="view"><span>Stitched</span></label>
+        <label><input type="radio" name="view" value="chart" data-setting="view"><span>Chart</span></label>
+        <label><input type="radio" name="view" value="order" data-setting="view"><span>Order</span></label>
+      </fieldset>
+
+      <div class="tool-group" role="group" aria-label="Zoom">
+        <button type="button" class="btn btn-small" id="zoom-out" aria-label="Zoom out">&minus;</button>
+        <button type="button" class="btn btn-small" id="zoom-in" aria-label="Zoom in">+</button>
+        <button type="button" class="btn btn-small" id="zoom-fit">Fit</button>
+      </div>
+
+      <div class="tool-group paint-tools">
+        <button type="button" class="btn btn-small" id="paint-toggle" aria-pressed="false">Paint cells</button>
+        <label class="visually-hidden" for="paint-colour">Paint colour</label>
+        <select id="paint-colour" disabled></select>
+      </div>
+    </div>
+
+    <div class="stage" id="stage">
+      <canvas id="canvas" tabindex="0" role="img" aria-describedby="cell-info"
+        aria-label="Pattern preview. Arrow keys move the view. Plus and minus zoom. Zero fits the whole pattern."></canvas>
+
+      <div class="empty" id="empty">
+        <h3>Start with an image</h3>
+        <p>Drop an image here, or choose a file. Simple shapes with few colours make the clearest patterns.</p>
+        <div class="button-row">
+          <button type="button" class="btn btn-primary" id="choose-file">Choose an image</button>
+          <button type="button" class="btn" data-sample="../../assets/img/logo-mark.svg">Use the logo sample</button>
+          <button type="button" class="btn" data-sample="../../assets/img/avatar-circle.svg">Use the avatar sample</button>
+        </div>
+      </div>
+
+      <p class="busy" id="busy" role="status" hidden>Working out the pattern</p>
+    </div>
+
+    <p class="message" id="message" role="alert" hidden></p>
+
+    <div class="order-controls" id="order-controls" hidden>
+      <div class="order-row">
+        <button type="button" class="btn btn-primary" id="play">Play</button>
+        <label class="visually-hidden" for="order-slider">Stitching progress</label>
+        <input type="range" id="order-slider" min="0" max="0" step="1" value="0">
+        <label class="visually-hidden" for="speed">Playback speed</label>
+        <select id="speed" data-setting="speed">
+          <option value="slow">Slow</option>
+          <option value="normal">Normal</option>
+          <option value="fast">Fast</option>
+        </select>
+      </div>
+      <div class="order-caption" id="order-caption"></div>
+    </div>
+
+    <p class="cell-info" id="cell-info">Point at a stitch to see its column, row and thread.</p>
+  </section>
+
+  <aside class="palette" aria-labelledby="palette-heading">
+    <h2 id="palette-heading" class="stitched-heading">Threads</h2>
+    <p class="hint" id="palette-empty">The thread list appears when an image is loaded.</p>
+
+    <div id="palette-content" hidden>
+      <dl class="readout readout-wide" id="thread-summary"></dl>
+      <p class="notice" id="fabric-hint" hidden></p>
+
+      <table class="threads">
+        <caption class="visually-hidden">Thread colours in this pattern, most stitches first</caption>
+        <thead>
+          <tr>
+            <th scope="col">Symbol</th>
+            <th scope="col">DMC thread</th>
+            <th scope="col" class="num">Stitches</th>
+            <th scope="col" class="num">Share</th>
+          </tr>
+        </thead>
+        <tbody id="threads-body"></tbody>
+        <tfoot>
+          <tr>
+            <th scope="row" colspan="2">Total</th>
+            <td class="num" id="total-stitches">0</td>
+            <td class="num" id="total-share">100%</td>
+          </tr>
+        </tfoot>
+      </table>
+
+      <h3 class="stitched-heading">Edits</h3>
+      <p class="hint" id="edits-empty">No colours are replaced. Use Replace, Merge or Remove on a thread above.</p>
+      <ul class="edits" id="edits-list"></ul>
+      <div class="button-row">
+        <button type="button" class="btn" id="clear-paints" disabled>Clear painted cells</button>
+      </div>
+    </div>
+  </aside>
+</main>
+
+<dialog class="picker" id="picker" aria-labelledby="picker-title">
+  <form method="dialog" id="picker-form">
+    <div class="picker-head">
+      <h2 id="picker-title">Replace a thread</h2>
+      <button type="submit" class="btn btn-small" value="cancel">Close</button>
+    </div>
+    <p class="picker-current" id="picker-current"></p>
+    <div class="field" id="picker-search-field">
+      <label for="picker-search">Search by DMC code or name</label>
+      <input type="search" id="picker-search" autocomplete="off">
+    </div>
+    <p class="hint" id="picker-note"></p>
+    <ul class="picker-list" id="picker-list"></ul>
+    <p class="hint" id="picker-none" hidden>No thread matches this search.</p>
+  </form>
+</dialog>
+
+</body>
+</html>
