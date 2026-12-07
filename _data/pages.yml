@@ -68,3 +68,10 @@
     Every DJ controller sold by Store DJ and Mannys in Australia, checked for
     Linux and Mixxx support, with prices, functions, size, weight, inputs and
     outputs side by side.
+- name: moonth-tenders
+  title: 'How Moonth Tenders works'
+  url: https://tmck-code.github.io/pages/moonth-tenders/index.html
+  blurb: >-
+    A technical tour of a system that collects Australian government tender
+    notices: the scrapers, the versioned data model, two APIs, the alert
+    pipeline, the React interface and the Docker build, in 24 diagrams.
