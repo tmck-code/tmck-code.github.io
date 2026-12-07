@@ -43,6 +43,7 @@ const DEFAULTS = {
   topLeg: '\\',
   cutLengthCm: 45,
   chartStyle: 'tint',
+  zoomChart: true,
   view: 'stitched',
   speed: 'normal',
 };
@@ -1168,6 +1169,7 @@ function instructionsUrl() {
     marginCm: settings.marginCm,
     shape: settings.shape === 'ellipse' ? 'ellipse' : 'rect',
     chartStyle: settings.chartStyle,
+    zoomChart: settings.zoomChart,
     date: new Date().toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' }),
   });
   if (state.exportUrl) URL.revokeObjectURL(state.exportUrl);
