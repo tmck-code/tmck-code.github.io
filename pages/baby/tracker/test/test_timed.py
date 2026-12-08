@@ -1,8 +1,7 @@
-from fastapi.testclient import TestClient
 
-from babytracker.api import create_app
 
 from test.helper import NOW, empty_events, feed_row, post, sleep_row, utc
+from test.test_migration import open_app
 
 
 class TestSleepStartStop:
@@ -238,9 +237,9 @@ class TestEditAndDelete:
 
 class TestPersistence:
     def test_entries_survive_reopening_the_database_file(self, db_path):
-        with TestClient(create_app(db_path)) as first:
+        with open_app(db_path) as first:
             post(first, 'sleeps', {'started_at': utc('08:00'), 'ended_at': utc('09:00')})
-        with TestClient(create_app(db_path)) as second:
+        with open_app(db_path) as second:
             result = second.get('/api/events', params={'start': utc('00:00'), 'end': utc('00:00', day=11)}).json()
 
         expected = empty_events(sleeps=[sleep_row(1, utc('08:00'), utc('09:00'))])

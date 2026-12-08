@@ -13,12 +13,127 @@ make down
 make test      # API tests (uv + pytest, temp DuckDB file per test)
 ```
 
-On the home network, open `http://<this-machine's-LAN-address>:8765` on a phone
-and add it to the home screen. `make up PORT=9000` (or `BABY_PORT=9000`) changes
-the port; `BABY_DATA_DIR` moves the data directory.
+Open the app at its public address (or `http://localhost:8765` while testing) and add it to the
+home screen. `make up PORT=9000` (or `BABY_PORT=9000`) changes the port; `BABY_DATA_DIR` moves
+the data directory.
 
-There is no login: anyone on the network who can reach the port can read and
-edit the log. Keep it on the home LAN.
+## Access and accounts
+
+Everything needs a Google sign-in. Each baby has its own log, and only the members of that baby
+can see or change it. Sign-up is open: any Google account with a verified email can sign in and
+create its own baby. All `/api` routes except `/api/health` need a session cookie.
+
+Every state-changing request (POST, PUT, PATCH, DELETE, including sign-out, invites and member
+changes) must send an `Origin` header equal to the origin of `BABY_PUBLIC_URL`, or
+`Sec-Fetch-Site: same-origin`. A request with neither is refused with 403. So `BABY_PUBLIC_URL`
+must be set to the exact origin the browser uses. `GET /api/health` is not affected.
+
+Secrets live only in a KeePassXC database. They are never written to `.env` or to the repo.
+The only value in `.env` (git-ignored; copy from `.env.example`) is not secret:
+
+| Variable | Meaning |
+|---|---|
+| `BABY_PUBLIC_URL` | the public origin, e.g. `https://baby.tmck.io`; used for the OAuth redirect and the CSRF origin check. It can also be set in the shell. |
+
+`make up` starts the app locally without Google. Sign-in then returns 503 from `/auth/login`
+because the client secret is missing. Use `make up-public` for real sign-in.
+
+### Google OAuth client
+
+1. In Google Cloud Console > APIs & Services > Credentials, create an **OAuth client ID** of
+   type **Web application**.
+2. Authorised JavaScript origin: `BABY_PUBLIC_URL`.
+3. Authorised redirect URI: `{BABY_PUBLIC_URL}/auth/callback`.
+4. Store the client ID and secret in KeePassXC (next section).
+
+### Secrets in KeePassXC (one-time setup)
+
+Needs `keepassxc-cli`. The database path is set only through the environment. It has no default.
+
+```sh
+export BABY_KEEPASS_DB=/path/to/vault.kdbx
+keepassxc-cli mkdir "$BABY_KEEPASS_DB" baby-tracker
+keepassxc-cli add -u '<google-client-id>' -p "$BABY_KEEPASS_DB" baby-tracker/google-oauth
+keepassxc-cli add -p "$BABY_KEEPASS_DB" baby-tracker/cloudflare-tunnel
+```
+
+Each `add -p` asks for the database password, then for the entry password.
+
+| Entry | UserName | Password |
+|---|---|---|
+| `baby-tracker/google-oauth` | Google client ID | Google client secret |
+| `baby-tracker/cloudflare-tunnel` | (unused) | Cloudflare Tunnel token |
+
+Other entry names can be set with `BABY_KEEPASS_GOOGLE_ENTRY` and `BABY_KEEPASS_TUNNEL_ENTRY`.
+
+### Public access (Cloudflare Tunnel)
+
+In the Cloudflare Zero Trust dashboard, create the tunnel, store its token in the
+`baby-tracker/cloudflare-tunnel` entry, and add a public hostname `baby.tmck.io` pointing to
+`http://tracker:8000`. The same container serves the frontend and the API.
+
+Then start the app and the tunnel:
+
+```sh
+export BABY_KEEPASS_DB=/path/to/vault.kdbx
+make up-public
+```
+
+`make up-public` runs `./start-public.sh`. It asks once for the database password. It reads the
+entries and gives the values only to the compose process. Compose runs with
+`-f docker-compose.yml -f docker-compose.public.yml --profile tunnel up --build -d --wait`.
+Inside the containers the secrets are files: `/run/secrets/google_client_secret` (the app reads
+it through `GOOGLE_CLIENT_SECRET_FILE`) and `/run/secrets/tunnel_token` (cloudflared reads it
+through `TUNNEL_TOKEN_FILE`, which needs cloudflared 2025.4.0 or newer).
+
+For automated tests only, `BABY_KEEPASS_ALLOW_STDIN=1` lets the script read the password from
+stdin instead of a terminal.
+
+### After a reboot
+
+**Verified.** The restart policy is `unless-stopped`. After `docker restart`, the secret file
+`/run/secrets/google_client_secret` was still present. A container restart does not need the
+KeePassXC password.
+
+**Not tested.** A Docker daemon restart or a machine reboot. Expected (not verified): the
+containers start again by themselves with the same secret, without the password. To apply new
+secret values, run `make up-public` again.
+
+**At rest.** With the Compose `environment:` secret source, the value is written into the
+container's own filesystem layer. It is not a tmpfs and not in the project folder. It is stored
+on disk under Docker's data root (usually `/var/lib/docker`, root-owned) while the container
+exists. `make down` removes the container and that copy. The value is not visible in
+`docker inspect` Env.
+
+**Note.** `./update.sh --up` starts the stack without the tunnel profile and without secrets.
+Use `make up-public` afterwards for public access.
+
+### Sharing a log
+
+**Settings > Members > Share this log** shows a QR code for `/join/<token>`. The link is valid
+for 10 minutes and works once. The person signs in with Google and joins that baby. There is one
+role: every member can read, write, invite, remove another member and leave. The last member
+cannot leave or be removed.
+
+### Migration
+
+Existing rows (from before accounts) are put under one baby named "Baby". The first sign-in by
+an admin (see below) becomes its first member, if the baby has no members yet. Until then the data
+is not visible to anyone.
+
+### Admins
+
+Admins are rows in the DuckDB table `admins` (emails are stored lower-case). Manage them with:
+
+```sh
+docker compose stop
+make admin CMD=add EMAIL=you@example.com     # CMD is add, remove or list
+docker compose up -d
+```
+
+This runs `python -m babytracker.admin <add|remove|list> <email>` in a container on the service
+data volume. DuckDB allows one writer, so the command fails with an error while the server is
+running. Stop the service first, run the command, then start it again.
 
 ## Using it
 
@@ -144,7 +259,23 @@ bash update.sh ~/baby-tracker-update.zip --up
 
 | Method | Path | |
 |---|---|---|
-| GET | `/api/health` | liveness |
+| GET | `/api/health` | liveness (no session needed) |
+| GET | `/auth/login?invite=` | start Google sign-in (PKCE); `invite` carries a join token through sign-in |
+| GET | `/auth/callback` | Google redirect target; sets the `baby_session` cookie |
+| POST | `/auth/logout` | end the session |
+| GET | `/api/me` | `{user, baby, babies}`: the signed-in user, the current baby (or null) and the babies they belong to |
+| POST | `/api/babies` | `{"name"}`: create a baby, join it and make it current |
+| PUT | `/api/session/baby` | `{"baby_id"}`: switch the current baby; 404 if not a member |
+| POST | `/api/invites` | `{token, url, expires_at}`: a 10 minute, single-use invite to the current baby |
+| GET | `/api/invites` | open invites for the current baby |
+| DELETE | `/api/invites/{id}` | revoke an unused invite |
+| GET | `/api/invites/{token}/preview` | `{baby_name, expires_at}`; 410 `invite_expired` / `invite_used`, 404 unknown |
+| POST | `/api/invites/{token}/accept` | join that baby and make it current |
+| GET | `/api/invites/{token}/qr.svg` | QR code of the join link (current baby's invites only) |
+| GET | `/api/members` | members of the current baby |
+| DELETE | `/api/members/{user_id}` | remove a member; 409 `last_member` |
+| POST | `/api/members/leave` | leave the current baby; 409 `last_member` |
+| GET | `/join/{token}` | the app page for accepting an invite |
 | GET | `/api/status` | in-progress sleep/feed/express (`active`) and the latest entry of each type (`last.breast` = latest finished breast feed) |
 | GET | `/api/breast-rate?at=&exclude_id=` | the rate an unweighed breast feed starting at `at` would be estimated from (`ml_per_min`/`feeds` null when too few weighed feeds; `feeds` alone null when the rate was set in Settings), plus `max_seconds`, `min_ml`, `default_ml`; `exclude_id` leaves out the feed being edited |
 | GET | `/api/settings/breast-estimate` | the Settings page: saved rows (`history`, newest first; `current` = the one in force now), `in_force` (source, rate, default, worked examples), the pooled sum (`pool`), the rule constants (`rule`), input `limits`, and every weighed breast feed (`weighed`, newest first) with `used` or the `reason` it is not |

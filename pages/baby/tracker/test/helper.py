@@ -2,11 +2,20 @@
 
 from __future__ import annotations
 
+import secrets
 from datetime import datetime, timedelta, timezone
 
 from fastapi.testclient import TestClient
 
+from babytracker import auth, db
+from babytracker.db import Store
+
 NOW = '2026-03-10T12:00:00Z'
+
+
+def origin() -> str:
+    'The Origin a same-site browser sends: that of BABY_PUBLIC_URL, else the test server'
+    return auth.settings().public_url or 'http://testserver'
 
 
 class Clock:
@@ -146,3 +155,20 @@ def error(client: TestClient, method: str, path: str, body: dict[str, object] | 
     'Status code and detail of a request that is expected to be refused'
     response = client.request(method, f'/api/{path}', json=body or {})
     return response.status_code, response.json()['detail']
+
+
+def sign_in(client: TestClient, store: Store, email: str = 'a@example.com', baby_name: str = 'A') -> dict[str, int]:
+    '''
+    Create a user, a baby they belong to and a session directly in the Store, then set the
+    session cookie on the client. Returns {'user_id', 'baby_id'}. The cookie is Secure, so it is
+    set on the jar directly: TestClient talks plain http.
+    '''
+    user  = store.upsert_user(f'sub-{email}', email, email.split('@')[0])
+    baby  = store.create_baby(baby_name)
+    user_id, baby_id = int(str(user['id'])), int(str(baby['id']))
+    store.add_member(user_id, baby_id)
+    token = secrets.token_urlsafe(32)
+    store.create_session(auth.sha256(token), user_id, baby_id, db.utcnow() + timedelta(days=1))
+    client.cookies.clear()
+    client.cookies.set(auth.COOKIE, token)
+    return {'user_id': user_id, 'baby_id': baby_id}

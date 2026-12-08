@@ -131,6 +131,82 @@ CREATE TABLE IF NOT EXISTS reminder_completions (
     completed_at TIMESTAMP NOT NULL,
     due_at       TIMESTAMP
 );
+
+-- Accounts and sharing. A baby owns its rows; users reach babies through memberships (one role:
+-- member). Only sha256 hashes of invite, session and login-state tokens are stored.
+-- baby_id stays nullable in the schema (DuckDB cannot SET NOT NULL on tables with a primary key):
+-- the Store always writes it, and backfills any legacy NULL rows at startup.
+CREATE SEQUENCE IF NOT EXISTS users_id;
+CREATE SEQUENCE IF NOT EXISTS babies_id;
+CREATE SEQUENCE IF NOT EXISTS invites_id;
+
+CREATE TABLE IF NOT EXISTS users (
+    id         BIGINT PRIMARY KEY DEFAULT nextval('users_id'),
+    sub        VARCHAR UNIQUE NOT NULL,
+    email      VARCHAR,
+    name       VARCHAR,
+    created_at TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS babies (
+    id         BIGINT PRIMARY KEY DEFAULT nextval('babies_id'),
+    name       VARCHAR NOT NULL,
+    created_at TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS memberships (
+    user_id    BIGINT,
+    baby_id    BIGINT,
+    created_at TIMESTAMP,
+    PRIMARY KEY (user_id, baby_id)
+);
+
+CREATE TABLE IF NOT EXISTS invites (
+    id         BIGINT PRIMARY KEY DEFAULT nextval('invites_id'),
+    token_hash VARCHAR UNIQUE NOT NULL,
+    baby_id    BIGINT NOT NULL,
+    created_by BIGINT NOT NULL,
+    created_at TIMESTAMP,
+    expires_at TIMESTAMP NOT NULL,
+    used_at    TIMESTAMP,
+    used_by    BIGINT,
+    revoked_at TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS sessions (
+    token_hash VARCHAR PRIMARY KEY,
+    user_id    BIGINT NOT NULL,
+    baby_id    BIGINT,
+    created_at TIMESTAMP,
+    expires_at TIMESTAMP NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS login_states (
+    state_hash    VARCHAR PRIMARY KEY,
+    code_verifier VARCHAR,
+    nonce         VARCHAR,
+    invite_token  VARCHAR,
+    created_at    TIMESTAMP,
+    expires_at    TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS admins (
+    email      VARCHAR PRIMARY KEY,
+    created_at TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS app_meta (
+    key   VARCHAR PRIMARY KEY,
+    value VARCHAR
+);
+
+ALTER TABLE sleeps          ADD COLUMN IF NOT EXISTS baby_id BIGINT;
+ALTER TABLE feeds           ADD COLUMN IF NOT EXISTS baby_id BIGINT;
+ALTER TABLE nappies         ADD COLUMN IF NOT EXISTS baby_id BIGINT;
+ALTER TABLE weights         ADD COLUMN IF NOT EXISTS baby_id BIGINT;
+ALTER TABLE expresses       ADD COLUMN IF NOT EXISTS baby_id BIGINT;
+ALTER TABLE breast_settings ADD COLUMN IF NOT EXISTS baby_id BIGINT;
+ALTER TABLE reminders       ADD COLUMN IF NOT EXISTS baby_id BIGINT;
 '''
 
 TIMED_TABLES   = ('sleeps', 'feeds', 'expresses')
@@ -141,6 +217,13 @@ IN_PROGRESS    = 'started_at IS NOT NULL AND ended_at IS NULL'
 SETTINGS_TABLE = 'breast_settings'
 REMINDERS      = 'reminders'
 COMPLETIONS    = 'reminder_completions'
+# Tables whose rows carry baby_id themselves (reminder_completions is reached through its reminder).
+BABY_TABLES    = TABLES + (SETTINGS_TABLE, REMINDERS)
+LEGACY_KEY     = 'legacy_baby_id'
+
+
+class LastMemberError(Exception):
+    'The last remaining member of a baby cannot leave or be removed'
 
 
 def utcnow() -> datetime:
@@ -170,6 +253,24 @@ class Store:
         self._conn = duckdb.connect(path)
         self._conn.execute(SCHEMA)
         self._conn.execute(MIGRATION)
+        self._backfill_legacy_baby()
+
+    def _backfill_legacy_baby(self) -> None:
+        'Give rows from before accounts (NULL baby_id) to one baby, created once. Safe to repeat.'
+        with self.lock:
+            orphaned = any(
+                self.query(f'SELECT 1 AS x FROM {t} WHERE baby_id IS NULL LIMIT 1') for t in BABY_TABLES
+            )
+            if not orphaned:
+                return
+            found = self.query('SELECT value FROM app_meta WHERE key = ?', [LEGACY_KEY])
+            if found:
+                baby_id = int(str(found[0]['value']))
+            else:
+                baby_id = int(str(self.create_baby('Baby')['id']))
+                self.query('INSERT INTO app_meta (key, value) VALUES (?, ?)', [LEGACY_KEY, str(baby_id)])
+            for table in BABY_TABLES:
+                self.query(f'UPDATE {table} SET baby_id = ? WHERE baby_id IS NULL', [baby_id])
 
     def close(self) -> None:
         with self.lock:
@@ -182,68 +283,90 @@ class Store:
             rows    = cursor.fetchall()
         return [{c: _from_db(v) for c, v in zip(columns, row)} for row in rows]
 
-    def insert(self, table: str, values: Row) -> Row:
+    def _owns_reminder(self, baby_id: int, reminder_id: int) -> bool:
+        return bool(self.query(f'SELECT 1 AS x FROM {REMINDERS} WHERE id = ? AND baby_id = ?', [reminder_id, baby_id]))
+
+    def insert(self, baby_id: int, table: str, values: Row) -> Row:
+        'Insert a row for this baby. A completion of a reminder this baby does not own raises LookupError.'
+        if table == COMPLETIONS:
+            if not self._owns_reminder(baby_id, int(str(values['reminder_id']))):
+                raise LookupError(f'reminder {values["reminder_id"]} not found')
+        else:
+            values = {**values, 'baby_id': baby_id}
         columns = ', '.join(values)
         marks   = ', '.join('?' for _ in values)
         return self.query(f'INSERT INTO {table} ({columns}) VALUES ({marks}) RETURNING *', list(values.values()))[0]
 
-    def update(self, table: str, row_id: int, values: Row) -> Row | None:
+    def _owned(self, baby_id: int, table: str) -> tuple[str, list[object]]:
+        'WHERE clause (on id) and its leading params restricting a table to one baby'
+        if table == COMPLETIONS:
+            return f'id = ? AND reminder_id IN (SELECT id FROM {REMINDERS} WHERE baby_id = ?)', [baby_id]
+        return 'id = ? AND baby_id = ?', [baby_id]
+
+    def update(self, baby_id: int, table: str, row_id: int, values: Row) -> Row | None:
         assignments = ', '.join(f'{c} = ?' for c in values)
-        rows        = self.query(f'UPDATE {table} SET {assignments} WHERE id = ? RETURNING *', [*values.values(), row_id])
+        where, _    = self._owned(baby_id, table)
+        rows        = self.query(f'UPDATE {table} SET {assignments} WHERE {where} RETURNING *', [*values.values(), row_id, baby_id])
         return rows[0] if rows else None
 
-    def delete(self, table: str, row_id: int) -> bool:
-        return bool(self.query(f'DELETE FROM {table} WHERE id = ? RETURNING id', [row_id]))
+    def delete(self, baby_id: int, table: str, row_id: int) -> bool:
+        where, _ = self._owned(baby_id, table)
+        return bool(self.query(f'DELETE FROM {table} WHERE {where} RETURNING id', [row_id, baby_id]))
 
-    def get(self, table: str, row_id: int) -> Row | None:
-        rows = self.query(f'SELECT * FROM {table} WHERE id = ?', [row_id])
+    def get(self, baby_id: int, table: str, row_id: int) -> Row | None:
+        where, _ = self._owned(baby_id, table)
+        rows     = self.query(f'SELECT * FROM {table} WHERE {where}', [row_id, baby_id])
         return rows[0] if rows else None
 
-    def in_progress(self, table: str) -> Row | None:
+    def in_progress(self, baby_id: int, table: str) -> Row | None:
         'The open (started, no end time) row of a timed table, if any'
-        rows = self.query(f'SELECT * FROM {table} WHERE {IN_PROGRESS} ORDER BY started_at DESC LIMIT 1')
+        rows = self.query(f'SELECT * FROM {table} WHERE baby_id = ? AND {IN_PROGRESS} ORDER BY started_at DESC LIMIT 1', [baby_id])
         return rows[0] if rows else None
 
-    def latest(self, table: str, column: str, where: str = 'true') -> Row | None:
-        rows = self.query(f'SELECT * FROM {table} WHERE {where} ORDER BY {column} DESC LIMIT 1')
+    def latest(self, baby_id: int, table: str, column: str, where: str = 'true') -> Row | None:
+        sql  = f'SELECT * FROM {table} WHERE baby_id = ? AND ({where}) ORDER BY {column} DESC LIMIT 1'
+        rows = self.query(sql, [baby_id])
         return rows[0] if rows else None
 
-    def overlapping(self, table: str, start: datetime, end: datetime) -> list[Row]:
+    def overlapping(self, baby_id: int, table: str, start: datetime, end: datetime) -> list[Row]:
         'Timed rows that overlap [start, end); in-progress rows count as still running'
-        sql = f'SELECT * FROM {table} WHERE started_at < ? AND (ended_at IS NULL OR ended_at > ?) ORDER BY started_at'
-        return self.query(sql, [end, start])
+        sql = f'SELECT * FROM {table} WHERE baby_id = ? AND started_at < ? AND (ended_at IS NULL OR ended_at > ?) ORDER BY started_at'
+        return self.query(sql, [baby_id, end, start])
 
-    def weighed_breast_feeds(self) -> list[Row]:
+    def weighed_breast_feeds(self, baby_id: int) -> list[Row]:
         'Finished breast feeds weighed before and after, whenever they were'
         where = "kind = 'breast' AND ended_at IS NOT NULL AND weight_before_g IS NOT NULL AND weight_after_g IS NOT NULL"
-        return self.query(f'SELECT * FROM feeds WHERE {where}')
+        return self.query(f'SELECT * FROM feeds WHERE baby_id = ? AND {where}', [baby_id])
 
-    def breast_settings(self) -> list[Row]:
-        'Every saved settings row, in the order they take effect (same moment: in the order saved)'
-        return self.query(f'SELECT * FROM {SETTINGS_TABLE} ORDER BY effective_from NULLS FIRST, id')
+    def breast_settings(self, baby_id: int) -> list[Row]:
+        'Every saved settings row of the baby, in the order they take effect (same moment: in the order saved)'
+        return self.query(f'SELECT * FROM {SETTINGS_TABLE} WHERE baby_id = ? ORDER BY effective_from NULLS FIRST, id', [baby_id])
 
-    def replace_breast_settings(self, values: Row | None) -> None:
-        'Drop the whole settings history, leaving the one given row (or none) in its place'
+    def replace_breast_settings(self, baby_id: int, values: Row | None) -> None:
+        'Drop the baby settings history, leaving the one given row (or none) in its place'
         with self.lock:
             self._conn.execute('BEGIN')
             try:
-                self.query(f'DELETE FROM {SETTINGS_TABLE}')
+                self.query(f'DELETE FROM {SETTINGS_TABLE} WHERE baby_id = ?', [baby_id])
                 if values is not None:
-                    self.insert(SETTINGS_TABLE, values)
+                    self.insert(baby_id, SETTINGS_TABLE, values)
                 self._conn.execute('COMMIT')
             except Exception:
                 self._conn.execute('ROLLBACK')
                 raise
 
-    def reminders(self) -> list[Row]:
-        return self.query(f'SELECT * FROM {REMINDERS} ORDER BY id')
+    def reminders(self, baby_id: int) -> list[Row]:
+        return self.query(f'SELECT * FROM {REMINDERS} WHERE baby_id = ? ORDER BY id', [baby_id])
 
-    def completions(self, reminder_id: int, limit: int) -> list[Row]:
-        'The ticks of one reminder, newest first'
-        sql = f'SELECT * FROM {COMPLETIONS} WHERE reminder_id = ? ORDER BY completed_at DESC, id DESC LIMIT ?'
-        return self.query(sql, [reminder_id, limit])
+    def completions(self, baby_id: int, reminder_id: int, limit: int) -> list[Row]:
+        'The ticks of one reminder of the baby, newest first'
+        sql = f'''
+            SELECT c.* FROM {COMPLETIONS} c JOIN {REMINDERS} r ON r.id = c.reminder_id
+            WHERE c.reminder_id = ? AND r.baby_id = ? ORDER BY c.completed_at DESC, c.id DESC LIMIT ?
+        '''
+        return self.query(sql, [reminder_id, baby_id, limit])
 
-    def reminder_progress(self) -> dict[object, Row]:
+    def reminder_progress(self, baby_id: int) -> dict[object, Row]:
         '''
         What the ticks of each reminder come to, by reminder id, in one query: the latest tick, and
         of the ticks since the schedule's anchor the latest and the furthest occurrence ticked.
@@ -255,36 +378,201 @@ class Store:
                    max(c.completed_at) FILTER (WHERE c.completed_at >= r.anchor_at)  AS counted_at,
                    max(c.due_at)       FILTER (WHERE c.completed_at >= r.anchor_at)  AS counted_due_at
             FROM {COMPLETIONS} c JOIN {REMINDERS} r ON r.id = c.reminder_id
+            WHERE r.baby_id = ?
             GROUP BY c.reminder_id
         '''
-        return {row['reminder_id']: row for row in self.query(sql)}
+        return {row['reminder_id']: row for row in self.query(sql, [baby_id])}
 
-    def delete_reminder(self, reminder_id: int) -> bool:
+    def delete_reminder(self, baby_id: int, reminder_id: int) -> bool:
         'Drop a reminder together with its ticks'
         with self.lock:
             self._conn.execute('BEGIN')
             try:
-                self.query(f'DELETE FROM {COMPLETIONS} WHERE reminder_id = ?', [reminder_id])
-                found = self.delete(REMINDERS, reminder_id)
+                found = self._owns_reminder(baby_id, reminder_id)
+                if found:
+                    self.query(f'DELETE FROM {COMPLETIONS} WHERE reminder_id = ?', [reminder_id])
+                    self.delete(baby_id, REMINDERS, reminder_id)
                 self._conn.execute('COMMIT')
             except Exception:
                 self._conn.execute('ROLLBACK')
                 raise
         return found
 
-    def between(self, table: str, start: datetime, end: datetime) -> list[Row]:
+    def between(self, baby_id: int, table: str, start: datetime, end: datetime) -> list[Row]:
         'Instant rows with start <= logged_at < end'
-        return self.query(f'SELECT * FROM {table} WHERE logged_at >= ? AND logged_at < ? ORDER BY logged_at', [start, end])
+        sql = f'SELECT * FROM {table} WHERE baby_id = ? AND logged_at >= ? AND logged_at < ? ORDER BY logged_at'
+        return self.query(sql, [baby_id, start, end])
 
-    def earliest_timestamp(self) -> datetime | None:
+    def earliest_timestamp(self, baby_id: int) -> datetime | None:
         sql = '''
             SELECT min(t) AS t FROM (
-                SELECT min(started_at) AS t FROM sleeps
-                UNION ALL SELECT min(started_at) FROM feeds
-                UNION ALL SELECT min(logged_at) FROM nappies
-                UNION ALL SELECT min(logged_at) FROM weights
-                UNION ALL SELECT min(logged_at) FROM expresses
+                SELECT min(started_at) AS t FROM sleeps WHERE baby_id = ?
+                UNION ALL SELECT min(started_at) FROM feeds WHERE baby_id = ?
+                UNION ALL SELECT min(logged_at) FROM nappies WHERE baby_id = ?
+                UNION ALL SELECT min(logged_at) FROM weights WHERE baby_id = ?
+                UNION ALL SELECT min(logged_at) FROM expresses WHERE baby_id = ?
             )
         '''
-        value = self.query(sql)[0]['t']
+        value = self.query(sql, [baby_id] * 5)[0]['t']
         return value if isinstance(value, datetime) else None
+
+    # ---- accounts ----
+
+    def upsert_user(self, sub: str, email: str | None, name: str | None) -> Row:
+        'Create the user for a Google subject, or refresh its email and name'
+        with self.lock:
+            found = self.query('SELECT id FROM users WHERE sub = ?', [sub])
+            if found:
+                return self.query('UPDATE users SET email = ?, name = ? WHERE sub = ? RETURNING *', [email, name, sub])[0]
+            sql = 'INSERT INTO users (sub, email, name, created_at) VALUES (?, ?, ?, ?) RETURNING *'
+            return self.query(sql, [sub, email, name, utcnow()])[0]
+
+    def create_baby(self, name: str) -> Row:
+        return self.query('INSERT INTO babies (name, created_at) VALUES (?, ?) RETURNING *', [name, utcnow()])[0]
+
+    def add_member(self, user_id: int, baby_id: int) -> None:
+        sql = 'INSERT INTO memberships (user_id, baby_id, created_at) VALUES (?, ?, ?) ON CONFLICT DO NOTHING'
+        self.query(sql, [user_id, baby_id, utcnow()])
+
+    def remove_member(self, user_id: int, baby_id: int) -> bool:
+        'Drop a membership. False when not a member; raises LastMemberError for the last member.'
+        with self.lock:
+            if not self.is_member(user_id, baby_id):
+                return False
+            count = self.query('SELECT count(*) AS n FROM memberships WHERE baby_id = ?', [baby_id])[0]['n']
+            if count == 1:
+                raise LastMemberError(f'baby {baby_id} would have no members')
+            self.query('DELETE FROM memberships WHERE user_id = ? AND baby_id = ?', [user_id, baby_id])
+            return True
+
+    def members(self, baby_id: int) -> list[Row]:
+        sql = '''
+            SELECT m.user_id, u.email, u.name, m.created_at
+            FROM memberships m JOIN users u ON u.id = m.user_id
+            WHERE m.baby_id = ? ORDER BY m.created_at, m.user_id
+        '''
+        return self.query(sql, [baby_id])
+
+    def memberships(self, user_id: int) -> list[Row]:
+        sql = '''
+            SELECT m.baby_id, b.name, m.created_at
+            FROM memberships m JOIN babies b ON b.id = m.baby_id
+            WHERE m.user_id = ? ORDER BY m.created_at, m.baby_id
+        '''
+        return self.query(sql, [user_id])
+
+    def is_member(self, user_id: int, baby_id: int) -> bool:
+        return bool(self.query('SELECT 1 AS x FROM memberships WHERE user_id = ? AND baby_id = ?', [user_id, baby_id]))
+
+    def create_invite(self, token_hash: str, baby_id: int, created_by: int, expires_at: datetime) -> Row:
+        sql = '''
+            INSERT INTO invites (token_hash, baby_id, created_by, created_at, expires_at)
+            VALUES (?, ?, ?, ?, ?) RETURNING *
+        '''
+        return self.query(sql, [token_hash, baby_id, created_by, utcnow(), expires_at])[0]
+
+    def invite_by_hash(self, token_hash: str) -> Row | None:
+        'The invite with its baby name, in any state (the caller judges used, revoked, expired)'
+        sql = '''
+            SELECT i.*, b.name AS baby_name FROM invites i JOIN babies b ON b.id = i.baby_id
+            WHERE i.token_hash = ?
+        '''
+        rows = self.query(sql, [token_hash])
+        return rows[0] if rows else None
+
+    def redeem_invite(self, token_hash: str, user_id: int, now: datetime) -> Row | None:
+        'Use an invite once and add the user to its baby, atomically. None when unusable.'
+        with self.lock:
+            self._conn.execute('BEGIN')
+            try:
+                sql = '''
+                    UPDATE invites SET used_at = ?, used_by = ?
+                    WHERE token_hash = ? AND used_at IS NULL AND revoked_at IS NULL AND expires_at > ?
+                    RETURNING *
+                '''
+                rows = self.query(sql, [now, user_id, token_hash, now])
+                if rows:
+                    self.add_member(user_id, int(str(rows[0]['baby_id'])))
+                self._conn.execute('COMMIT')
+            except Exception:
+                self._conn.execute('ROLLBACK')
+                raise
+        return rows[0] if rows else None
+
+    def revoke_invite(self, invite_id: int, baby_id: int) -> bool:
+        'Revoke an unused, unrevoked invite of this baby'
+        sql = '''
+            UPDATE invites SET revoked_at = ?
+            WHERE id = ? AND baby_id = ? AND used_at IS NULL AND revoked_at IS NULL RETURNING id
+        '''
+        return bool(self.query(sql, [utcnow(), invite_id, baby_id]))
+
+    def open_invites(self, baby_id: int, now: datetime) -> list[Row]:
+        sql = '''
+            SELECT * FROM invites
+            WHERE baby_id = ? AND used_at IS NULL AND revoked_at IS NULL AND expires_at > ?
+            ORDER BY created_at DESC, id DESC
+        '''
+        return self.query(sql, [baby_id, now])
+
+    def create_session(self, token_hash: str, user_id: int, baby_id: int | None, expires_at: datetime) -> None:
+        sql = 'INSERT INTO sessions (token_hash, user_id, baby_id, created_at, expires_at) VALUES (?, ?, ?, ?, ?)'
+        self.query(sql, [token_hash, user_id, baby_id, utcnow(), expires_at])
+
+    def session(self, token_hash: str, now: datetime) -> Row | None:
+        rows = self.query('SELECT * FROM sessions WHERE token_hash = ? AND expires_at > ?', [token_hash, now])
+        return rows[0] if rows else None
+
+    def set_session_baby(self, token_hash: str, baby_id: int | None) -> None:
+        self.query('UPDATE sessions SET baby_id = ? WHERE token_hash = ?', [baby_id, token_hash])
+
+    def delete_session(self, token_hash: str) -> None:
+        self.query('DELETE FROM sessions WHERE token_hash = ?', [token_hash])
+
+    def save_login_state(
+        self,
+        state_hash:    str,
+        code_verifier: str,
+        nonce:         str,
+        invite_token:  str | None,
+        expires_at:    datetime,
+    ) -> None:
+        sql = '''
+            INSERT INTO login_states (state_hash, code_verifier, nonce, invite_token, created_at, expires_at)
+            VALUES (?, ?, ?, ?, ?, ?)
+        '''
+        self.query(sql, [state_hash, code_verifier, nonce, invite_token, utcnow(), expires_at])
+
+    def pop_login_state(self, state_hash: str, now: datetime) -> Row | None:
+        'Single use: the state is deleted whether or not it has expired'
+        rows = self.query('DELETE FROM login_states WHERE state_hash = ? RETURNING *', [state_hash])
+        if not rows or rows[0]['expires_at'] <= now:  # type: ignore[operator]
+            return None
+        return rows[0]
+
+    def claim_legacy_baby(self, user_id: int) -> int | None:
+        'Make the user the first member of the pre-accounts baby, if it exists and has no members'
+        with self.lock:
+            found = self.query('SELECT value FROM app_meta WHERE key = ?', [LEGACY_KEY])
+            if not found:
+                return None
+            baby_id = int(str(found[0]['value']))
+            if self.query('SELECT 1 AS x FROM memberships WHERE baby_id = ? LIMIT 1', [baby_id]):
+                return None
+            self.add_member(user_id, baby_id)
+            return baby_id
+
+    def add_admin(self, email: str) -> None:
+        self.query(
+            'INSERT INTO admins (email, created_at) VALUES (?, ?) ON CONFLICT DO NOTHING',
+            [email.strip().lower(), utcnow()],
+        )
+
+    def remove_admin(self, email: str) -> bool:
+        return bool(self.query('DELETE FROM admins WHERE email = ? RETURNING email', [email.strip().lower()]))
+
+    def admins(self) -> list[Row]:
+        return self.query('SELECT email, created_at FROM admins ORDER BY email')
+
+    def is_admin(self, email: str) -> bool:
+        return bool(self.query('SELECT 1 AS x FROM admins WHERE email = ?', [email.strip().lower()]))

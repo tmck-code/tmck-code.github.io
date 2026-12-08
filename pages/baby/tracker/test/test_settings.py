@@ -1,12 +1,10 @@
 import duckdb
 import pytest
-from fastapi.testclient import TestClient
 
 from babytracker import rate
-from babytracker.api import create_app
 
 from test.helper import NOW, default_breast_row, feed_row, post, utc
-from test.test_migration import build_old_database, old_rows_as_served_now
+from test.test_migration import build_old_database, old_rows_as_served_now, open_app
 from test.test_migration import WINDOW as OLD_WINDOW
 from test.test_rate import feeds_in, log_three_weighed_feeds, rate_row, unweighed, weighed
 
@@ -330,7 +328,7 @@ class TestEverythingAgrees:
 class TestMigration:
     def test_old_database_gains_the_table_and_serves_the_same_numbers(self, db_path):
         build_old_database(db_path)
-        with TestClient(create_app(db_path)) as upgraded:
+        with open_app(db_path) as upgraded:
             result = (upgraded.get('/api/events', params=OLD_WINDOW).json(), upgraded.get(SETTINGS).json()['history'])
 
         expected = (old_rows_as_served_now(), [])
@@ -338,9 +336,9 @@ class TestMigration:
 
     def test_settings_saved_on_an_upgraded_database_survive_a_restart(self, db_path, clock):
         build_old_database(db_path)
-        with TestClient(create_app(db_path)) as upgraded:
+        with open_app(db_path) as upgraded:
             save(upgraded, 'all', default_ml=35)
-        with TestClient(create_app(db_path)) as reopened:
+        with open_app(db_path) as reopened:
             result = (history(reopened), intakes(reopened, OLD_WINDOW)[3])
 
         expected = ([(None, 35, None)], (35, 'default'))
@@ -348,7 +346,7 @@ class TestMigration:
 
     def test_table_is_created_empty(self, db_path):
         build_old_database(db_path)
-        with TestClient(create_app(db_path)):
+        with open_app(db_path):
             pass
         with duckdb.connect(db_path) as conn:
             result = conn.execute('SELECT count(*) FROM breast_settings').fetchall()

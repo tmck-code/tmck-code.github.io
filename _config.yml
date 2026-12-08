@@ -42,6 +42,7 @@ exclude:
   - .playwright-mcp
   - tmck-code-design-system
   - tmck-code-new-ui-poc
+  - pages/baby/tracker
 
 # Keep GitHub-flavoured heading anchors stable: many articles hand-write TOCs
 # against kramdown's default id generation.

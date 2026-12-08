@@ -1,6 +1,7 @@
 // Baby log: the shell, the Today view, and the data loading for Over time. Settings is in settings.js.
 
 import { api } from './api.js';
+import { renderAccount } from './account.js';
 import { renderTrends } from './charts.js';
 import { entryStart, entryTitle, liveAttrs, logRow, nappyTitle } from './entries.js';
 import { TYPES, openEntry, openStartExpress, openStartFeed, openTypePicker } from './forms.js';
@@ -130,6 +131,7 @@ async function loadTrends() {
 
 // Settings draws itself (settings.js); a feed edited from its list refreshes like any other save.
 async function loadSettingsView() {
+  renderAccount($('account'));
   const apply = await loadSettings($('settings'), { onDone: done });
   return () => { syncStopwatch(); apply(); };
 }

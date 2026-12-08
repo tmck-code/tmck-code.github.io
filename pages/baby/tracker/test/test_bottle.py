@@ -1,12 +1,10 @@
 import duckdb
 import pytest
-from fastapi.testclient import TestClient
 
-from babytracker.api import create_app
 from babytracker.db import Store
 
 from test.helper import NOW, default_breast_row, empty_summary, error, feed_row, post, utc
-from test.test_migration import WINDOW, build_old_database, old_rows_as_served_now
+from test.test_migration import WINDOW, build_old_database, old_rows_as_served_now, open_app
 
 DAY = {'start': utc('00:00'), 'end': utc('00:00', day=11)}
 
@@ -197,7 +195,7 @@ class TestBottleAmountIsNotIntake:
         feeds = [bottle(amount_ml=60), {**bottle(amount_ml=45), 'started_at': utc('10:00'), 'ended_at': utc('10:10')}]
         for feed in feeds:
             post(client, 'feeds', {**feed, 'bottle_ml': 150})
-        with TestClient(create_app(str(tmp_path / 'plain.duckdb'))) as plain:
+        with open_app(str(tmp_path / 'plain.duckdb')) as plain:
             for feed in feeds:
                 post(plain, 'feeds', feed)
             expected = plain.get('/api/summary', params=DAY).json()
@@ -218,7 +216,7 @@ class TestBottleAmountIsNotIntake:
 class TestBottleMigration:
     def test_old_rows_read_back_with_none(self, db_path):
         build_old_database(db_path)
-        with TestClient(create_app(db_path)) as upgraded:
+        with open_app(db_path) as upgraded:
             feeds = upgraded.get('/api/events', params=WINDOW).json()['feeds']
         result = [feed['bottle_ml'] for feed in feeds]
 
@@ -237,7 +235,7 @@ class TestBottleMigration:
 
     def test_old_summary_is_unchanged(self, db_path, clock):
         build_old_database(db_path)
-        with TestClient(create_app(db_path)) as upgraded:
+        with open_app(db_path) as upgraded:
             totals = upgraded.get('/api/summary', params=WINDOW).json()
         result = (totals['intake_ml'], totals['estimated_ml'], totals['feed_count'])
 
@@ -246,7 +244,7 @@ class TestBottleMigration:
 
     def test_old_bottle_feed_saved_unchanged_reads_the_same(self, db_path, clock):
         build_old_database(db_path)
-        with TestClient(create_app(db_path)) as upgraded:
+        with open_app(db_path) as upgraded:
             body   = {'kind': 'bottle', 'started_at': utc('03:10'), 'ended_at': utc('03:30'), 'amount_ml': 80, 'bottle_ml': None, 'notes': ''}
             result = upgraded.put('/api/feeds/1', json=body).json()
 
@@ -255,7 +253,7 @@ class TestBottleMigration:
 
     def test_old_bottle_feed_can_take_an_amount_in_the_bottle(self, db_path, clock):
         build_old_database(db_path)
-        with TestClient(create_app(db_path)) as upgraded:
+        with open_app(db_path) as upgraded:
             body   = {'kind': 'bottle', 'started_at': utc('03:10'), 'ended_at': utc('03:30'), 'amount_ml': 80, 'bottle_ml': 100}
             result = upgraded.put('/api/feeds/1', json=body).json()
 

@@ -8,16 +8,17 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Baby log">
   <title>Baby log</title>
-  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
-  <link rel="icon" href="img/favicon-32.png" sizes="32x32" type="image/png">
-  <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
-  <link rel="stylesheet" href="css/style.css">
-  <link rel="stylesheet" href="css/sheet.css">
-  <link rel="stylesheet" href="css/trends.css">
-  <link rel="stylesheet" href="css/zoom.css">
-  <link rel="stylesheet" href="css/stopwatch.css">
-  <link rel="stylesheet" href="css/settings.css">
-  <link rel="stylesheet" href="css/reminders.css">
+  <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/img/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/sheet.css">
+  <link rel="stylesheet" href="/css/trends.css">
+  <link rel="stylesheet" href="/css/zoom.css">
+  <link rel="stylesheet" href="/css/stopwatch.css">
+  <link rel="stylesheet" href="/css/settings.css">
+  <link rel="stylesheet" href="/css/reminders.css">
+  <link rel="stylesheet" href="/css/account.css">
   <script>
     // Theme before first paint: a saved choice wins, then the OS setting, then dark.
     (function () {
@@ -79,7 +80,7 @@
 
   <header class="top">
     <div class="wrap top-row">
-      <div class="brand"><img class="brand-mark" src="img/icon-192.png" width="44" height="44" alt="Baby log"><span class="brand-name" aria-hidden="true">Baby log</span></div>
+      <div class="brand"><img class="brand-mark" src="/img/icon-192.png" width="44" height="44" alt="Baby log"><span class="brand-name" aria-hidden="true">Baby log</span></div>
       <!-- Today and Over time: a tab bar along the bottom on phones, a segment in the header on wider screens. -->
       <nav class="seg nav-view" aria-label="Views">
         <button type="button" class="seg-opt" data-view="today" aria-pressed="true" aria-label="Today" title="Today"><svg class="ico" width="24" height="24" aria-hidden="true"><use href="#i-home"/></svg><span class="nav-badge" id="reminders-badge" aria-hidden="true" hidden></span></button>
@@ -177,6 +178,7 @@
           <button type="button" class="seg-opt" data-theme-choice="system" aria-pressed="false" aria-label="Match device" title="Match device"><svg class="ico" width="24" height="24" aria-hidden="true"><use href="#i-monitor"/></svg></button>
         </div>
       </section>
+      <section id="account" class="panel account" aria-labelledby="account-title"></section>
       <section id="reminders-settings" class="panel rem-settings" aria-labelledby="rem-settings-title" hidden></section>
       <div id="settings"></div>
     </div>
@@ -185,7 +187,9 @@
   <div id="stopwatch" class="stopwatch" hidden></div>
   <dialog id="sheet" aria-labelledby="sheet-title"></dialog>
   <div id="toast" popover="manual" role="status"></div>
+  <!-- Sign-in, name-your-baby and join screens (boot.js). Covers the app until the session is ready. -->
+  <div id="gate" class="gate" hidden></div>
 
-  <script type="module" src="js/app.js"></script>
+  <script type="module" src="/js/boot.js"></script>
 </body>
 </html>

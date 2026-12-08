@@ -39,6 +39,12 @@
     The il Tutto Quinn nursery recliner in Eggshell, Latté, Vanilla Bouclé and
     Pure Grey, lined up photo-for-photo with a wipe slider, fabric swatches on a
     changeable surround, and a shortlist you can share.
+- name: baby-tracker
+  title: Baby log
+  url: https://baby.tmck.io
+  blurb: >-
+    A private tracker for a newborn's feeds, sleeps, nappies, weigh-ins and
+    reminders, with Google sign-in and QR-code sharing between parents.
 - name: space-planner
   title: Space Planner
   url: https://tmck-code.github.io/pages/space-planner/index.html

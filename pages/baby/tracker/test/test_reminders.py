@@ -4,18 +4,28 @@ from datetime import date, datetime, time, timezone
 from zoneinfo import ZoneInfo
 
 import duckdb
+import pytest
 from fastapi.testclient import TestClient
 
-from babytracker.api import create_app
 from babytracker.reminders import Cadence, Plan, Progress, plan, restart_anchor
 
-from test.helper import NOW, error, post, utc
-from test.test_migration import WINDOW, build_old_database, old_rows_as_served_now
+from test.helper import NOW, error, post, sign_in, utc
+from test.test_migration import WINDOW, build_old_database, old_rows_as_served_now, open_app
 
 LONDON = 'Europe/London'
 DAILY  = {'title': 'Vitamin D droplet', 'every': 1, 'unit': 'days', 'tz': LONDON}
 BATH   = {'title': 'Bath', 'every': 2, 'unit': 'days', 'at': '08:00', 'tz': LONDON}
 MEDS   = {'title': 'Drops', 'every': 4, 'unit': 'hours', 'tz': LONDON}
+NEVER  = datetime(2100, 1, 1, tzinfo=timezone.utc)
+
+
+@pytest.fixture
+def client(anon_client):
+    'Signed in as in conftest, but the session outlives tests that move the clock days ahead'
+    store = anon_client.app.state.store
+    sign_in(anon_client, store)
+    store.query('UPDATE sessions SET expires_at = ?', [NEVER])
+    return anon_client
 
 
 def at(text: str) -> datetime:
@@ -548,7 +558,7 @@ class TestReminderApi:
         assert result == expected
 
     def test_ticks_of_a_deleted_reminder_are_gone_from_the_database(self, db_path, clock):
-        with TestClient(create_app(db_path)) as client:
+        with open_app(db_path) as client:
             post(client, 'reminders', BATH)
             post(client, 'reminders/1/complete')
             client.delete('/api/reminders/1')
@@ -751,7 +761,7 @@ class TestReminderValidation:
 class TestReminderMigration:
     def test_old_database_gains_reminders_and_keeps_its_rows(self, db_path, clock):
         build_old_database(db_path)
-        with TestClient(create_app(db_path)) as upgraded:
+        with open_app(db_path) as upgraded:
             empty   = listed(upgraded)
             created = post(upgraded, 'reminders', DAILY)['id']
             events  = upgraded.get('/api/events', params=WINDOW).json()
@@ -761,10 +771,10 @@ class TestReminderMigration:
         assert result == expected
 
     def test_reminders_survive_a_restart(self, db_path, clock):
-        with TestClient(create_app(db_path)) as first:
+        with open_app(db_path) as first:
             post(first, 'reminders', BATH)
             post(first, 'reminders/1/complete')
-        with TestClient(create_app(db_path)) as reopened:
+        with open_app(db_path) as reopened:
             result = standing(reopened)
 
         expected = [('Bath', 'done', utc('08:00', day=13))]
