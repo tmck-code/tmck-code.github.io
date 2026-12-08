@@ -35,4 +35,4 @@ update:
 # Manage admins; the service must be stopped (DuckDB allows one process on the file).
 #   make admin CMD=add EMAIL=me@example.com   (CMD: add | remove | list)
 admin:
-	docker compose run --rm --no-deps tracker python -m babytracker.admin $(CMD) $(EMAIL)
+	docker compose run --build --rm --no-deps tracker python -m babytracker.admin $(CMD) $(EMAIL)

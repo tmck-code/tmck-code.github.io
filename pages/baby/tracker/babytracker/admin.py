@@ -12,6 +12,7 @@ from babytracker.api import DB_PATH_ENV, DEFAULT_DB_PATH
 from babytracker.db import Store
 
 LOCKED = 'cannot open the database (is the service running?). Stop the service first, then retry.'
+DETAIL = 'Reason given by DuckDB: '
 
 
 def parse(argv: list[str] | None) -> argparse.Namespace:
@@ -46,8 +47,10 @@ def main(argv: list[str] | None = None) -> int:
     path = os.environ.get(DB_PATH_ENV, DEFAULT_DB_PATH)
     try:
         store = Store(path)
-    except duckdb.IOException:
+    except duckdb.IOException as exc:
+        # A lock and a permission problem raise the same exception type; show DuckDB's own text.
         print(f'error: {LOCKED}', file=sys.stderr)
+        print(f'{DETAIL}{str(exc).splitlines()[0]}', file=sys.stderr)
         return 2
     try:
         return run(store, args.command, args.email)
