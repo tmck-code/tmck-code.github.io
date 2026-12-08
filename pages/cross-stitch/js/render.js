@@ -38,7 +38,7 @@ function stylesFor(palette) {
     return {
       rgb: entry.rgb,
       top: css(r, g, b),
-      bottom: css(r * 0.76, g * 0.76, b * 0.76),
+      bottom: css(r * 0.82, g * 0.82, b * 0.82),
       sheen: css(r + (255 - r) * 0.3, g + (255 - g) * 0.3, b + (255 - b) * 0.3),
       tint: css(...tint),
       tintRgb: tint.map(Math.round),
@@ -171,8 +171,8 @@ export class Preview {
         if (z < BLOCK_ZOOM) {
           this.drawBlocks(pattern, styles, order, false);
         } else {
-          if (z >= HOLE_ZOOM) this.drawHoles(fabric, range);
           this.drawStitches(pattern, styles, range, order, scene.topLeg);
+          if (z >= HOLE_ZOOM) this.drawHoles(fabric, range);
         }
         if (order) this.drawCurrentThread(order);
       }
@@ -197,7 +197,7 @@ export class Preview {
       const p = cells[i];
       if (p < 0) continue;
       const rgb = tinted ? styles[p].tintRgb : styles[p].rgb;
-      let alpha = tinted ? 255 : 240;
+      let alpha = 255;
       if (order) alpha = order.topAt[i] < n ? 240 : order.bottomAt[i] < n ? 150 : 45;
       const o = i * 4;
       data[o] = rgb[0];
@@ -240,6 +240,7 @@ export class Preview {
     const count = styles.length;
     const bottoms = new Array(count).fill(null);
     const tops = new Array(count).fill(null);
+    const bases = new Array(count).fill(null);
     const ghosts = new Array(count).fill(null);
     const n = order ? order.position : 0;
     const flip = topLeg === '/'; // default: bottom leg is "/", top leg is "\"
@@ -260,6 +261,8 @@ export class Preview {
         const hasBottom = !order || order.bottomAt[i] < n;
         const hasTop = !order || order.topAt[i] < n;
         if (hasBottom) {
+          // Two strands cover the fabric almost fully, so the thread colour fills the cell under the legs.
+          (bases[p] || (bases[p] = new Path2D())).rect(px, py, z, z);
           const path = bottoms[p] || (bottoms[p] = new Path2D());
           if (flip) {
             path.moveTo(left, upper);
@@ -286,6 +289,11 @@ export class Preview {
     }
 
     ctx.save();
+    for (let p = 0; p < count; p++) {
+      if (!bases[p]) continue;
+      ctx.fillStyle = styles[p].top;
+      ctx.fill(bases[p]);
+    }
     ctx.globalAlpha = 0.5;
     for (let p = 0; p < count; p++) {
       if (!ghosts[p]) continue;
@@ -307,7 +315,7 @@ export class Preview {
     }
     if (z >= SHEEN_ZOOM) {
       ctx.lineWidth = z * 0.07;
-      ctx.globalAlpha = 0.55;
+      ctx.globalAlpha = 0.4;
       for (let p = 0; p < count; p++) {
         if (!tops[p]) continue;
         ctx.strokeStyle = styles[p].sheen;

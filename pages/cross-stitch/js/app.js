@@ -7,7 +7,7 @@
 //   4 PLAN      pattern + stitching settings        -> plan, estimates, progress, order
 
 import { DMC } from './dmc.js';
-import { hexToRgb, rgbToLab, nearestDmc, deltaE2000 } from './color.js';
+import { hexToRgb, rgbToLab, deltaE2000 } from './color.js';
 import { quantize } from './quantize.js';
 import { emptyEdits, applyEdits, countStitches } from './pattern.js';
 import { planStitchPath, planEvents, progressTable } from './planner.js';
@@ -16,6 +16,7 @@ import { assignSymbols } from './symbols.js';
 import { buildInstructionsHtml, formatCount } from './instructions.js';
 import { loadImageFile, loadImageUrl, rasterise } from './raster.js';
 import { Preview } from './render.js';
+import { createChooser, parseQuery } from './chooser.js';
 
 const STORAGE_KEY = 'cross-stitch-maker:v1';
 const STAGE = { RASTER: 1, QUANTIZE: 2, EDITS: 3, PLAN: 4, NONE: 9 };
@@ -29,10 +30,13 @@ const DEFAULTS = {
   fit: 'contain',
   shape: 'rectangle',
   background: 'transparent',
+  backgroundColour: '#ffffff',
   tolerance: 8,
   maxColours: 8,
+  matching: 'closest',
   edges: 'crisp',
   dither: false,
+  tidySmallShapes: true,
   minCluster: 2,
   fabricId: 'aida-14',
   fabricColour: '#f7f6f1',
@@ -64,7 +68,8 @@ const LIMITS = {
 const CHOICES = {
   fit: ['contain', 'cover'],
   shape: ['rectangle', 'ellipse'],
-  background: ['transparent', 'auto'],
+  background: ['transparent', 'auto', 'colour'],
+  matching: ['closest', 'vivid'],
   edges: ['crisp', 'smooth'],
   start: ['centre', 'top-left'],
   topLeg: ['\\', '/'],
@@ -81,10 +86,13 @@ const STAGE_OF = {
   fit: STAGE.RASTER,
   shape: STAGE.QUANTIZE,
   background: STAGE.QUANTIZE,
+  backgroundColour: STAGE.QUANTIZE,
   tolerance: STAGE.QUANTIZE,
   maxColours: STAGE.QUANTIZE,
+  matching: STAGE.QUANTIZE,
   edges: STAGE.QUANTIZE,
   dither: STAGE.QUANTIZE,
+  tidySmallShapes: STAGE.QUANTIZE,
   minCluster: STAGE.QUANTIZE,
   fabricId: STAGE.PLAN,
   strands: STAGE.PLAN,
@@ -150,14 +158,12 @@ const dom = {
   editsList: $('edits-list'),
   clearPaints: $('clear-paints'),
   picker: $('picker'),
-  pickerForm: $('picker-form'),
+  pickerClose: $('picker-close'),
+  pickerChooser: $('picker-chooser'),
+  backgroundColour: $('background-colour'),
+  backgroundPick: $('background-pick'),
   pickerTitle: $('picker-title'),
   pickerCurrent: $('picker-current'),
-  pickerSearchField: $('picker-search-field'),
-  pickerSearch: $('picker-search'),
-  pickerNote: $('picker-note'),
-  pickerList: $('picker-list'),
-  pickerNone: $('picker-none'),
 };
 
 const settings = loadSettings();
@@ -178,6 +184,7 @@ const state = {
   hover: null,
   paintOn: false,
   paintCode: null, // DMC code, or null for "unstitch"
+  paintExtras: [], // DMC codes chosen with "Another thread…" for the paint tool
   needFit: true,
   playing: false,
   exportUrl: null,
@@ -254,7 +261,7 @@ function sanitise(key, value) {
     return clamp(n, lo, hi);
   }
   if (CHOICES[key]) return CHOICES[key].includes(value) ? value : undefined;
-  if (key === 'fabricColour') {
+  if (key === 'fabricColour' || key === 'backgroundColour') {
     return typeof value === 'string' && /^#[0-9a-f]{6}$/i.test(value) ? value.toLowerCase() : undefined;
   }
   if (typeof DEFAULTS[key] === 'boolean') return typeof value === 'boolean' ? value : undefined;
@@ -298,8 +305,10 @@ function syncControls() {
   for (const out of document.querySelectorAll('[data-out]')) {
     out.textContent = String(settings[out.dataset.out]);
   }
-  $('tolerance').disabled = settings.background !== 'auto';
+  $('tolerance').disabled = settings.background === 'transparent';
+  dom.backgroundColour.disabled = settings.background !== 'colour';
   $('dither').disabled = settings.edges !== 'smooth';
+  $('tidy-small-shapes').disabled = settings.edges !== 'crisp';
   const preset = FABRIC_COLOURS.find(([, hex]) => hex === settings.fabricColour);
   dom.fabricPreset.value = preset ? preset[1] : 'custom';
 }
@@ -421,10 +430,13 @@ function quantizeOptions() {
   return {
     shape: settings.shape,
     background: settings.background,
+    backgroundColour: settings.backgroundColour,
     tolerance: settings.tolerance,
     maxColours: settings.maxColours,
+    matching: settings.matching,
     edges: settings.edges,
     dither: settings.edges === 'smooth' && settings.dither,
+    tidySmallShapes: settings.edges === 'crisp' && settings.tidySmallShapes,
     minCluster: settings.minCluster,
   };
 }
@@ -778,14 +790,23 @@ function updateEdits() {
     : 'Clear painted cells';
 }
 
+const PAINT_OTHER = '__other';
+
 function updatePaintSelect() {
   const pattern = state.pattern;
+  const inPalette = new Set(pattern.palette.map((p) => p.code));
   const options = [el('option', { value: '', text: 'Unstitch (bare fabric)' })];
   for (const entry of pattern.palette) {
     options.push(el('option', { value: entry.code, text: `${entry.symbol}  ${entry.code} ${entry.name}` }));
   }
+  // Threads chosen with "Another thread…" that are not in the pattern yet.
+  for (const code of state.paintExtras) {
+    if (!inPalette.has(code)) options.push(el('option', { value: code, text: threadLabel(code) }));
+  }
+  options.push(el('option', { value: PAINT_OTHER, text: 'Another thread…' }));
   dom.paintColour.replaceChildren(...options);
-  const stillThere = state.paintCode === null || pattern.palette.some((p) => p.code === state.paintCode);
+  const stillThere = state.paintCode === null || inPalette.has(state.paintCode)
+    || state.paintExtras.includes(state.paintCode);
   if (!stillThere || (state.paintCode === null && !state.paintTouched)) {
     state.paintCode = pattern.palette.length ? pattern.palette[0].code : null;
   }
@@ -813,56 +834,73 @@ function replaceColour(code, target) {
   invalidate(STAGE.EDITS, 0);
 }
 
-let pickerSource = null;
+// The thread chooser dialog. It is used to replace a thread, to merge a thread into another
+// thread of the pattern, and to choose a thread for the paint tool.
+let pickerMode = null; // 'replace' | 'merge' | 'paint'
+let pickerSource = null; // the DMC code that is replaced or merged
+let chooser = null;
+
+function onChooserConfirm(code) {
+  const mode = pickerMode;
+  const source = pickerSource;
+  if (mode === null) return;
+  if (mode === 'paint') {
+    if (!state.paintExtras.includes(code)) state.paintExtras.push(code);
+    state.paintCode = code;
+    state.paintTouched = true;
+    dom.picker.close();
+    return;
+  }
+  dom.picker.close();
+  replaceColour(source, code);
+}
 
 function openPicker(mode, code) {
   const pattern = state.pattern;
-  const entry = pattern.palette.find((p) => p.code === code);
-  if (!entry) return;
-  pickerSource = code;
+  if (!pattern) return;
   const inPattern = new Set(pattern.palette.map((p) => p.code));
-  dom.pickerTitle.textContent = mode === 'merge' ? 'Merge into another thread' : 'Replace a thread';
-  dom.pickerCurrent.replaceChildren(chip(entry, true), `DMC ${entry.code} ${entry.name}`);
-  dom.pickerSearchField.hidden = mode === 'merge';
-  dom.pickerSearch.value = '';
-  dom.pickerNote.textContent = mode === 'merge'
-    ? 'Choose the thread that takes over these stitches. The closest colour is first.'
-    : 'The closest colours are first. A thread that is already in the pattern takes over these stitches.';
-
-  // A code that is swapped away cannot be a target. Undo that swap first.
-  const blocked = new Set([code, ...state.edits.swaps.keys()]);
-  const candidates = nearestDmc(entry.lab, DMC.length, blocked)
-    .filter((d) => mode !== 'merge' || inPattern.has(d.code));
-  const items = candidates.map((d) => {
-    const rgb = hexToRgb(d.hex);
-    return el('li', { 'data-search': `${d.code} ${d.name}`.toLowerCase() },
-      el('button', { type: 'button', 'data-code': d.code },
-        el('span', { class: 'chip chip-small', style: `background:rgb(${rgb[0]},${rgb[1]},${rgb[2]})`, 'aria-hidden': 'true' }),
-        el('span', { class: 'code', text: d.code }),
-        el('span', { class: 'name', text: d.name }),
-        mode === 'replace' && inPattern.has(d.code) ? el('span', { class: 'tag', text: 'in the pattern' }) : null));
-  });
-  dom.pickerList.replaceChildren(...items);
-  dom.pickerNone.hidden = items.length > 0;
-  dom.pickerNone.textContent = mode === 'merge' ? 'There is no other thread to merge into.' : 'No thread matches this search.';
-  dom.picker.showModal();
-  if (mode === 'merge') {
-    const first = dom.pickerList.querySelector('button');
-    if (first) first.focus();
+  let entry = null;
+  let candidates = DMC;
+  if (mode === 'paint') {
+    entry = state.paintCode === null ? null : lookup(state.paintCode);
   } else {
-    dom.pickerSearch.focus();
+    entry = pattern.palette.find((p) => p.code === code);
+    if (!entry) return;
+    // A code that is swapped away cannot be a target. Undo that swap first.
+    // Replace also lists the current thread, so that the wheel shows where it is.
+    // Choosing it changes nothing.
+    const blocked = new Set(state.edits.swaps.keys());
+    if (mode === 'merge') blocked.add(code);
+    else blocked.delete(code);
+    candidates = DMC.filter((d) => !blocked.has(d.code) && (mode !== 'merge' || inPattern.has(d.code)));
   }
-}
-
-function filterPicker() {
-  const words = dom.pickerSearch.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
-  let shown = 0;
-  for (const item of dom.pickerList.children) {
-    const match = words.every((word) => item.dataset.search.includes(word));
-    item.hidden = !match;
-    if (match) shown++;
+  if (!chooser) {
+    chooser = createChooser(document, { onConfirm: onChooserConfirm, eyeDropper: window.EyeDropper || null });
+    dom.pickerChooser.replaceChildren(chooser.element);
   }
-  dom.pickerNone.hidden = shown > 0;
+  pickerMode = mode;
+  pickerSource = mode === 'paint' ? null : code;
+  dom.pickerTitle.textContent = mode === 'merge' ? 'Merge into another thread'
+    : mode === 'paint' ? 'Choose a thread to paint with' : 'Replace a thread';
+  if (mode === 'paint') {
+    dom.pickerCurrent.replaceChildren('The thread is added to the pattern when you paint the first cell with it.');
+  } else {
+    dom.pickerCurrent.replaceChildren(chip(entry, true), `DMC ${entry.code} ${entry.name}`);
+  }
+  chooser.open({
+    candidates,
+    inPattern,
+    current: mode === 'replace' ? code : null,
+    reference: entry ? { hex: entry.hex } : null,
+    referenceLabel: mode === 'paint' ? 'Paint colour now' : 'Current thread',
+    showSearch: mode !== 'merge',
+    note: mode === 'merge'
+      ? 'Choose the thread that takes over these stitches. The closest colour is first.'
+      : mode === 'paint' ? 'The closest colours are first.'
+      : 'The closest colours are first. A thread that is already in the pattern takes over these stitches.',
+  });
+  dom.picker.showModal();
+  chooser.focus();
 }
 
 // ---------- Paint tool ----------
@@ -1288,6 +1326,10 @@ function bindControls() {
 
   dom.paintToggle.addEventListener('click', () => setPaintOn(!state.paintOn));
   dom.paintColour.addEventListener('change', () => {
+    if (dom.paintColour.value === PAINT_OTHER) {
+      openPicker('paint'); // the select is set again when the dialog closes
+      return;
+    }
     state.paintCode = dom.paintColour.value === '' ? null : dom.paintColour.value;
     state.paintTouched = true;
   });
@@ -1303,24 +1345,29 @@ function bindControls() {
     setPosition(Number(dom.orderSlider.value));
   });
 
-  // Colour picker dialog.
-  dom.pickerSearch.addEventListener('input', filterPicker);
-  dom.pickerSearch.addEventListener('keydown', (event) => {
-    if (event.key !== 'Enter') return;
-    event.preventDefault(); // Enter must not close the dialog
-    const first = dom.pickerList.querySelector('li:not([hidden]) button');
-    if (first) first.focus();
-  });
-  dom.pickerList.addEventListener('click', (event) => {
-    const button = event.target.closest('button[data-code]');
-    if (!button || pickerSource === null) return;
-    const source = pickerSource;
-    dom.picker.close();
-    replaceColour(source, button.dataset.code);
-  });
+  // Thread chooser dialog.
+  dom.pickerClose.addEventListener('click', () => dom.picker.close());
   dom.picker.addEventListener('close', () => {
+    const mode = pickerMode;
+    pickerMode = null;
     pickerSource = null;
+    if (mode === 'paint' && state.pattern) updatePaintSelect();
   });
+
+  // Pick the background colour from the screen, where the browser can do that.
+  if (typeof window.EyeDropper === 'function') {
+    dom.backgroundPick.hidden = false;
+    dom.backgroundPick.addEventListener('click', async () => {
+      try {
+        const picked = parseQuery((await new window.EyeDropper().open()).sRGBHex);
+        if (picked.kind !== 'colour') return;
+        setSetting('backgroundColour', picked.hex);
+        setSetting('background', 'colour');
+      } catch {
+        // The user pressed Escape. Nothing changes.
+      }
+    });
+  }
 
   if (typeof ResizeObserver === 'function') {
     new ResizeObserver(() => {
