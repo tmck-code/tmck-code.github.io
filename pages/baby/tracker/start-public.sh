@@ -16,6 +16,16 @@ db=${BABY_KEEPASS_DB:-}
 [[ -f $db ]] || die "KeePass database not found: $db"
 command -v keepassxc-cli >/dev/null || die 'keepassxc-cli not found'
 
+# The public stack has no correct behaviour without its public origin: the
+# Google redirect address and the Origin check are both derived from it.
+public_url=${BABY_PUBLIC_URL:-}
+if [[ -z $public_url && -f .env ]]; then
+  public_url=$(sed -n 's/^BABY_PUBLIC_URL=//p' .env | tail -n 1 | tr -d '"'"'")
+fi
+[[ -n $public_url ]] || die 'BABY_PUBLIC_URL is not set (put BABY_PUBLIC_URL=https://your.host in .env)'
+[[ $public_url == https://* && $public_url != */ ]] \
+  || die "BABY_PUBLIC_URL must start with https:// and have no trailing slash: $public_url"
+
 client_id_entry=${BABY_KEEPASS_CLIENT_ID_ENTRY:-BABY_TRACKER_GOOGLE_CLIENT_ID}
 client_secret_entry=${BABY_KEEPASS_CLIENT_SECRET_ENTRY:-BABY_TRACKER_GOOGLE_CLIENT_SECRET}
 tunnel_entry=${BABY_KEEPASS_TUNNEL_ENTRY:-BABY_TRACKER_CLOUDFLARE_TUNNEL_TOKEN}
