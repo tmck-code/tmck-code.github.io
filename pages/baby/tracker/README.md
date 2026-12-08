@@ -52,24 +52,27 @@ Needs `keepassxc-cli`. The database path is set only through the environment. It
 
 ```sh
 export BABY_KEEPASS_DB=/path/to/vault.kdbx
-keepassxc-cli mkdir "$BABY_KEEPASS_DB" baby-tracker
-keepassxc-cli add -u '<google-client-id>' -p "$BABY_KEEPASS_DB" baby-tracker/google-oauth
-keepassxc-cli add -p "$BABY_KEEPASS_DB" baby-tracker/cloudflare-tunnel
+keepassxc-cli add -p "$BABY_KEEPASS_DB" BABY_TRACKER_GOOGLE_CLIENT_ID
+keepassxc-cli add -p "$BABY_KEEPASS_DB" BABY_TRACKER_GOOGLE_CLIENT_SECRET
+keepassxc-cli add -p "$BABY_KEEPASS_DB" BABY_TRACKER_CLOUDFLARE_TUNNEL_TOKEN
 ```
 
 Each `add -p` asks for the database password, then for the entry password.
 
-| Entry | UserName | Password |
-|---|---|---|
-| `baby-tracker/google-oauth` | Google client ID | Google client secret |
-| `baby-tracker/cloudflare-tunnel` | (unused) | Cloudflare Tunnel token |
+Each value is stored in the entry's Password field.
 
-Other entry names can be set with `BABY_KEEPASS_GOOGLE_ENTRY` and `BABY_KEEPASS_TUNNEL_ENTRY`.
+| Entry (top level) | Password field holds | Exported as | Override variable |
+|---|---|---|---|
+| `BABY_TRACKER_GOOGLE_CLIENT_ID` | Google client ID | `GOOGLE_CLIENT_ID` | `BABY_KEEPASS_CLIENT_ID_ENTRY` |
+| `BABY_TRACKER_GOOGLE_CLIENT_SECRET` | Google client secret | `GOOGLE_CLIENT_SECRET` | `BABY_KEEPASS_CLIENT_SECRET_ENTRY` |
+| `BABY_TRACKER_CLOUDFLARE_TUNNEL_TOKEN` | Cloudflare Tunnel token | `TUNNEL_TOKEN` | `BABY_KEEPASS_TUNNEL_ENTRY` |
+
+Other entry names can be set with the override variables in the table.
 
 ### Public access (Cloudflare Tunnel)
 
 In the Cloudflare Zero Trust dashboard, create the tunnel, store its token in the
-`baby-tracker/cloudflare-tunnel` entry, and add a public hostname `baby.tmck.io` pointing to
+`BABY_TRACKER_CLOUDFLARE_TUNNEL_TOKEN` entry, and add a public hostname `baby.tmck.io` pointing to
 `http://tracker:8000`. The same container serves the frontend and the API.
 
 Then start the app and the tunnel:

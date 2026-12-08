@@ -1,7 +1,11 @@
 #!/usr/bin/env bash
 # Start the public stack (app + Cloudflare tunnel) with secrets read from KeePassXC.
 #   BABY_KEEPASS_DB=/path/to/vault.kdbx ./start-public.sh [extra compose up args]
-# Optional: BABY_KEEPASS_GOOGLE_ENTRY, BABY_KEEPASS_TUNNEL_ENTRY.
+# Three top-level entries, each value in the Password field:
+#   BABY_TRACKER_GOOGLE_CLIENT_ID, BABY_TRACKER_GOOGLE_CLIENT_SECRET,
+#   BABY_TRACKER_CLOUDFLARE_TUNNEL_TOKEN
+# Optional entry-name overrides: BABY_KEEPASS_CLIENT_ID_ENTRY,
+# BABY_KEEPASS_CLIENT_SECRET_ENTRY, BABY_KEEPASS_TUNNEL_ENTRY.
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")"
 
@@ -12,8 +16,9 @@ db=${BABY_KEEPASS_DB:-}
 [[ -f $db ]] || die "KeePass database not found: $db"
 command -v keepassxc-cli >/dev/null || die 'keepassxc-cli not found'
 
-google_entry=${BABY_KEEPASS_GOOGLE_ENTRY:-baby-tracker/google-oauth}
-tunnel_entry=${BABY_KEEPASS_TUNNEL_ENTRY:-baby-tracker/cloudflare-tunnel}
+client_id_entry=${BABY_KEEPASS_CLIENT_ID_ENTRY:-BABY_TRACKER_GOOGLE_CLIENT_ID}
+client_secret_entry=${BABY_KEEPASS_CLIENT_SECRET_ENTRY:-BABY_TRACKER_GOOGLE_CLIENT_SECRET}
+tunnel_entry=${BABY_KEEPASS_TUNNEL_ENTRY:-BABY_TRACKER_CLOUDFLARE_TUNNEL_TOKEN}
 
 [[ -t 0 ]] || [[ -n ${BABY_KEEPASS_ALLOW_STDIN:-} ]] || die 'a terminal is required to ask for the database password'
 read -rsp 'KeePass database password: ' db_pass
@@ -29,8 +34,8 @@ fetch() {
   printf '%s' "$value"
 }
 
-GOOGLE_CLIENT_ID=$(fetch "$google_entry" UserName)
-GOOGLE_CLIENT_SECRET=$(fetch "$google_entry" Password)
+GOOGLE_CLIENT_ID=$(fetch "$client_id_entry" Password)
+GOOGLE_CLIENT_SECRET=$(fetch "$client_secret_entry" Password)
 TUNNEL_TOKEN=$(fetch "$tunnel_entry" Password)
 unset db_pass
 export GOOGLE_CLIENT_ID GOOGLE_CLIENT_SECRET TUNNEL_TOKEN
