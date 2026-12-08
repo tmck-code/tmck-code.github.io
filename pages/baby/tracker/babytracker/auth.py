@@ -231,10 +231,13 @@ def login(store: StoreDep, invite: str | None = None) -> RedirectResponse:
 
 @auth_router.get('/callback')
 def callback(store: StoreDep, code: str | None = None, state: str | None = None) -> RedirectResponse:
+    # Every failure below is logged with its reason and no secret, code or token.
     if not code or not state:
+        log.warning('sign-in callback without code or state')
         return login_redirect('/', 'login_failed')
     saved = store.pop_login_state(sha256(state), db.utcnow())
     if saved is None:
+        log.warning('sign-in callback with an unknown or expired state')
         return login_redirect('/', 'login_failed')
     cfg = settings()
     if not cfg.client_secret:
@@ -243,7 +246,12 @@ def callback(store: StoreDep, code: str | None = None, state: str | None = None)
     try:
         id_token = exchange_code(code, str(saved['code_verifier']), cfg)
         claims   = verify_id_token(id_token, str(saved['nonce']), cfg)
-    except (httpx.HTTPError, jwt.PyJWTError, ValueError, KeyError):
+    except httpx.HTTPStatusError as exc:
+        # Google's body names the cause (invalid_client, invalid_grant, redirect_uri_mismatch).
+        log.warning('sign-in failed: token exchange returned %s: %s', exc.response.status_code, exc.response.text[:200])
+        return login_redirect('/', 'login_failed')
+    except (httpx.HTTPError, jwt.PyJWTError, ValueError, KeyError) as exc:
+        log.warning('sign-in failed: %s: %s', type(exc).__name__, exc)
         return login_redirect('/', 'login_failed')
     email = str(claims.get('email', '')).lower()
     name = claims.get('name')

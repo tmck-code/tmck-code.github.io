@@ -15,12 +15,13 @@ RUN --mount=type=cache,target=/root/.cache/uv \
     --mount=type=bind,source=pyproject.toml,target=pyproject.toml \
     uv sync --locked --no-dev
 
-# Runtime base: clean debian, runtime libs only (tzdata backs zoneinfo for /api/daily).
+# Runtime base: clean debian, runtime libs only (tzdata backs zoneinfo for /api/daily;
+# ca-certificates is the trust store for stdlib TLS, which PyJWT uses to fetch Google's signing keys).
 FROM debian:trixie-slim AS os-builder
 RUN rm -f /etc/apt/apt.conf.d/docker-clean
 RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
     --mount=type=cache,target=/var/lib/apt,sharing=locked \
-    apt-get update && apt-get install -y --no-install-recommends tzdata \
+    apt-get update && apt-get install -y --no-install-recommends tzdata ca-certificates \
     && rm -rf /tmp/* /var/tmp/*
 
 FROM os-builder AS app
