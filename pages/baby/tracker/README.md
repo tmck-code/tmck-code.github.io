@@ -114,7 +114,7 @@ Use `make up-public` afterwards for public access.
 ### Sharing a log
 
 **Settings > Members > Share this log** shows a QR code for `/join/<token>`. The link is valid
-for 10 minutes and works once. The person signs in with Google and joins that baby. There is one
+for 24 hours and works once. The person signs in with Google and joins that baby. There is one
 role: every member can read, write, invite, remove another member and leave. The last member
 cannot leave or be removed.
 
@@ -269,7 +269,7 @@ bash update.sh ~/baby-tracker-update.zip --up
 | GET | `/api/me` | `{user, baby, babies}`: the signed-in user, the current baby (or null) and the babies they belong to |
 | POST | `/api/babies` | `{"name"}`: create a baby, join it and make it current |
 | PUT | `/api/session/baby` | `{"baby_id"}`: switch the current baby; 404 if not a member |
-| POST | `/api/invites` | `{token, url, expires_at}`: a 10 minute, single-use invite to the current baby |
+| POST | `/api/invites` | `{token, url, expires_at}`: a 24 hour, single-use invite to the current baby |
 | GET | `/api/invites` | open invites for the current baby |
 | DELETE | `/api/invites/{id}` | revoke an unused invite |
 | GET | `/api/invites/{token}/preview` | `{baby_name, expires_at}`; 410 `invite_expired` / `invite_used`, 404 unknown |

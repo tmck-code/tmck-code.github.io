@@ -45,5 +45,8 @@ body.gating > header, body.gating > main { visibility: hidden; }
 .share-body p { margin: 0; }
 .share-qr { width: min(100%, 240px); background: #fff; padding: 8px; border-radius: var(--r-tile); line-height: 0; }
 .share-qr svg { width: 100%; height: auto; display: block; }
-.share-url { width: 100%; font-size: var(--fs-small); }
+.share-url { flex: 1 1 12rem; min-width: 0; font-size: var(--fs-small); }
+.share-link { display: flex; flex-wrap: wrap; gap: 8px; width: 100%; }
+.share-link .btn { flex: 0 0 auto; }
+.share-copied { min-height: 1.2em; font-size: var(--fs-small); }
 .share-count { font-size: var(--fs-heading); font-weight: 700; font-variant-numeric: tabular-nums; }

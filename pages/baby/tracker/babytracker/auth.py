@@ -24,7 +24,7 @@ from babytracker.db import LastMemberError, Row, Store
 
 COOKIE         = 'baby_session'
 SESSION_DAYS   = 30
-INVITE_MINUTES = 10
+INVITE_HOURS = 24
 LOGIN_MINUTES  = 10
 GOOGLE_AUTH    = 'https://accounts.google.com/o/oauth2/v2/auth'
 GOOGLE_TOKEN   = 'https://oauth2.googleapis.com/token'
@@ -329,7 +329,7 @@ def invite_json(row: Row) -> dict[str, object]:
 @accounts_router.post('/invites', status_code=201)
 def create_invite(ctx: BabyCtx, store: StoreDep) -> dict[str, object]:
     token   = secrets.token_urlsafe(32)
-    expires = db.utcnow() + timedelta(minutes=INVITE_MINUTES)
+    expires = db.utcnow() + timedelta(hours=INVITE_HOURS)
     row     = store.create_invite(sha256(token), ctx.baby_id, ctx.user_id, expires)
     url     = f'{settings().public_url}/join/{token}'
     svg     = segno.make(url, error='m').svg_inline(scale=6, border=2, omitsize=True)

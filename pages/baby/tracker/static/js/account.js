@@ -89,7 +89,8 @@ function inviteList(invites, act, redraw) {
   if (!invites.length) return el('div');
   const list = el('ul', { class: 'acc-list', 'aria-label': 'Open invites' });
   for (const invite of invites) {
-    const time = new Date(invite.expires_at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+    // An invite lasts a day, so the time alone does not say which day it ends.
+    const time = new Date(invite.expires_at).toLocaleString([], { weekday: 'short', hour: 'numeric', minute: '2-digit' });
     list.append(el('li', { class: 'acc-row' }, [
       el('div', { class: 'acc-who' }, [
         el('div', { class: 'acc-name' }, 'Open invite'),
@@ -132,21 +133,49 @@ function openShare(onClose) {
   const error = el('p', { class: 'acc-error', role: 'alert', hidden: true });
   const fresh = button('New code', 'btn btn-primary', () => create(), { hidden: true });
   const close = button('Close', 'btn btn-secondary', () => dialog.close());
+  const copy = button('Copy link', 'btn btn-secondary', () => copyLink(), { disabled: true });
+  const copied = el('p', { class: 'share-copied muted', 'aria-live': 'polite' });
+  const intro = el('p', { class: 'muted' });
   let timer = null;
+  let copiedTimer = null;
   let expires = 0;
 
   const tick = () => {
     const left = Math.max(0, Math.round((expires - Date.now()) / 1000));
     if (left > 0) {
-      countdown.textContent = `Expires in ${pad(Math.floor(left / 60))}:${pad(left % 60)}`;
+      if (left >= 3600) {
+        countdown.textContent = `Expires in ${Math.floor(left / 3600)} h ${pad(Math.floor((left % 3600) / 60))} min`;
+      } else if (left >= 60) {
+        countdown.textContent = `Expires in ${Math.ceil(left / 60)} min`;
+      } else {
+        countdown.textContent = `Expires in 0:${pad(left)}`;
+      }
       return;
     }
     clearInterval(timer);
     countdown.textContent = 'Expired';
     qr.hidden = true;
     fresh.hidden = false;
+    copy.disabled = true;
     fresh.focus();
   };
+
+  async function copyLink() {
+    if (!url.value || Date.now() >= expires) return;
+    let ok = false;
+    try {
+      await navigator.clipboard.writeText(url.value);
+      ok = true;
+    } catch (e) { /* clipboard unavailable or denied: fall back to selecting */ }
+    if (!ok) {
+      url.focus();
+      url.select();
+      return;
+    }
+    copied.textContent = 'Copied';
+    clearTimeout(copiedTimer);
+    copiedTimer = setTimeout(() => { copied.textContent = ''; }, 1500);
+  }
 
   async function create() {
     fresh.disabled = true;
@@ -158,6 +187,10 @@ function openShare(onClose) {
       url.value = invite.url;
       expires = new Date(invite.expires_at).getTime();
       fresh.hidden = true;
+      copy.disabled = false;
+      const hours = Math.max(1, Math.round((expires - Date.now()) / 3600000));
+      intro.textContent = 'Scan the code, or send the link. Whoever opens it while signed in can join as a member. '
+        + `It works once, within ${hours} ${hours === 1 ? 'hour' : 'hours'}.`;
       clearInterval(timer);
       timer = setInterval(tick, 1000);
       tick();
@@ -170,8 +203,10 @@ function openShare(onClose) {
 
   dialog.append(el('div', { class: 'share-body' }, [
     el('h2', { id: 'share-title' }, 'Share this log'),
-    el('p', { class: 'muted' }, 'Scan the code, or send the link. Whoever opens it while signed in can join as a member. It works once.'),
-    qr, url, countdown, error,
+    intro,
+    qr,
+    el('div', { class: 'share-link' }, [url, copy]),
+    copied, countdown, error,
     el('div', { class: 'acc-actions' }, [fresh, close]),
   ]));
   dialog.addEventListener('close', () => { clearInterval(timer); dialog.remove(); onClose(); });

@@ -3,6 +3,7 @@
 import pytest
 
 from babytracker import db
+from babytracker.auth import INVITE_HOURS
 
 from test.helper import utc
 
@@ -79,9 +80,9 @@ class TestAccept:
         second = accept(make_client('g2@example.com'), token)
         assert (second.status_code, second.json()['detail']) == (410, 'invite_used')
 
-    def test_expires_after_ten_minutes(self, client, make_client, clock):
+    def test_expires_after_invite_hours(self, client, make_client, clock):
         _, token = invite(client)
-        clock.advance(minutes=10, seconds=1)
+        clock.advance(minutes=INVITE_HOURS * 60, seconds=1)
         guest    = make_client('g@example.com')
         response = accept(guest, token)
         assert (response.status_code, response.json()['detail']) == (410, 'invite_expired')
@@ -89,7 +90,7 @@ class TestAccept:
 
     def test_still_valid_just_before_expiry(self, client, make_client, clock):
         _, token = invite(client)
-        clock.advance(minutes=9, seconds=59)
+        clock.advance(minutes=INVITE_HOURS * 60 - 1, seconds=59)
         assert accept(make_client('g@example.com'), token).status_code == 200
 
     def test_revoked(self, client, make_client):
