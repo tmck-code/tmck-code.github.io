@@ -97,12 +97,26 @@
           <label><input type="radio" name="edges" value="crisp" data-setting="edges"> <span>Crisp, for logos</span></label>
           <label><input type="radio" name="edges" value="smooth" data-setting="edges"> <span>Smooth, for photos</span></label>
         </fieldset>
+        <label class="check"><input type="checkbox" id="tidy-small-shapes" data-setting="tidySmallShapes"> <span>Tidy small round shapes (crisp edges only)</span></label>
         <label class="check"><input type="checkbox" id="dither" data-setting="dither"> <span>Mix colours with dithering (smooth edges only)</span></label>
+
+        <fieldset class="choice">
+          <legend>Thread matching</legend>
+          <label><input type="radio" name="matching" value="closest" data-setting="matching"> <span>Closest thread</span></label>
+          <label><input type="radio" name="matching" value="vivid" data-setting="matching"> <span>Keep colours vivid</span></label>
+          <p class="hint">DMC has gaps. The closest thread can be greyer than your image. "Keep colours vivid" prefers a thread that is as strong in colour, even if its hue is a little different.</p>
+        </fieldset>
 
         <fieldset class="choice">
           <legend>Background</legend>
           <label><input type="radio" name="background" value="transparent" data-setting="background"> <span>Keep it. Only transparent areas are left bare</span></label>
           <label><input type="radio" name="background" value="auto" data-setting="background"> <span>Remove the colour found in the corners</span></label>
+          <label><input type="radio" name="background" value="colour" data-setting="background"> <span>A colour I choose</span></label>
+          <div class="colour-row">
+            <label class="visually-hidden" for="background-colour">Background colour to remove</label>
+            <input type="color" id="background-colour" data-setting="backgroundColour">
+            <button type="button" class="btn" id="background-pick" hidden>Pick from screen</button>
+          </div>
         </fieldset>
         <div class="field">
           <label for="tolerance">Background match range <output for="tolerance" data-out="tolerance"></output></label>
@@ -298,20 +312,14 @@
 </main>
 
 <dialog class="picker" id="picker" aria-labelledby="picker-title">
-  <form method="dialog" id="picker-form">
+  <div class="picker-body">
     <div class="picker-head">
       <h2 id="picker-title">Replace a thread</h2>
-      <button type="submit" class="btn btn-small" value="cancel">Close</button>
+      <button type="button" class="btn btn-small" id="picker-close">Close</button>
     </div>
     <p class="picker-current" id="picker-current"></p>
-    <div class="field" id="picker-search-field">
-      <label for="picker-search">Search by DMC code or name</label>
-      <input type="search" id="picker-search" autocomplete="off">
-    </div>
-    <p class="hint" id="picker-note"></p>
-    <ul class="picker-list" id="picker-list"></ul>
-    <p class="hint" id="picker-none" hidden>No thread matches this search.</p>
-  </form>
+    <div id="picker-chooser"></div>
+  </div>
 </dialog>
 
 </body>
