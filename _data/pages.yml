@@ -84,9 +84,10 @@
     pipeline, the React interface and the Docker build, in 24 diagrams.
 - name: au-breach-wave
   title: 'Media vs reality in Australia’s breach wave'
-  url: https://tmck-code.github.io/pages/au-breach-wave/index.html
+  url: https://blog.tmck.io/pages/au-breach-wave.html
   blurb: >-
     An evidence review of 24 Australian data incidents disclosed between 25
     November and 11 December 2026: what the news coverage implied against what
-    companies have confirmed, with a myth-versus-evidence table, charts and a
+    companies have confirmed, and the $2.18 billion Australians lost to scams
+    in 2025 as the real risk. A myth-versus-evidence table, charts and a
     searchable incident list.
