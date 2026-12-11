@@ -198,6 +198,7 @@ Where the built deck differs from the spec above, the deck is what shipped.
 - **Slides 9 to 11.** Provenance reads “Invented example: no source”. These slides carry no statistics. The content area is centred vertically.
 - **Page quick view.** The page’s quick view is refused because it breaks the checks.
 - **Replay and motion tokens.** `--long-ease` and `--long-delay` are the licensed long band for the scam reveals.
+- **Replay and panel fixes (2026-12-11).** Replay control on slides 9 to 11 is hidden (not removed from layout) under reduced motion and the stop control. Slides 7 and 8 panels widened to 1728 du so they end above the bottom line. Detail in the slides spec build deviations.
 
 ## Open at stage 7 (unresolved, owner decisions)
 

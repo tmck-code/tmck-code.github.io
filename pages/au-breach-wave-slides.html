@@ -2166,6 +2166,10 @@ if(p)p.textContent='This browser is missing '+m.join(', ')+". The deck cannot pr
    container by switching animation off for one style flush. */
 (function(){
   "use strict";
+  /* Space and Enter belong to the focused button, never to the pager. Arrow keys still page. */
+  window.addEventListener('keydown', function(e){
+    if ((e.key === ' ' || e.key === 'Enter') && e.target.closest && e.target.closest('.d-replay')) e.stopPropagation();
+  }, true);
   document.addEventListener('click', function(e){
     var b = e.target.closest && e.target.closest('.d-replay');
     var p = b && b.closest('.d-play');
@@ -2412,9 +2416,9 @@ if(p)p.textContent='This browser is missing '+m.join(', ')+". The deck cannot pr
   color:var(--ink-soft);font-family:var(--font-mono);font-size:var(--fs-mono);
   letter-spacing:var(--track-mono);text-transform:uppercase}
 .d-replay:hover{border-color:var(--accent);color:var(--ink)}
-@media (prefers-reduced-motion:reduce){.d-play .d-step{animation:none;translate:none;opacity:1}.d-replay{display:none}}
+@media (prefers-reduced-motion:reduce){.d-play .d-step{animation:none;translate:none;opacity:1}.d-replay{visibility:hidden}}
 :root[data-motion="off"] .d-play .d-step{animation:none;translate:none;opacity:1}
-:root[data-motion="off"] .d-replay{display:none}
+:root[data-motion="off"] .d-replay{visibility:hidden}
 @media print{.d-play .d-step{animation:none!important;translate:none!important;opacity:1!important}.d-replay{display:none}}
 .doc .d-play .d-step{animation:none;translate:none;opacity:1}
 .doc .d-replay{display:none}
@@ -2431,7 +2435,8 @@ if(p)p.textContent='This browser is missing '+m.join(', ')+". The deck cannot pr
 .d-bubs{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-3);width:100%}
 .d-bub{border:var(--hair) solid var(--ui-line);border-radius:var(--radius);padding:var(--sp-3);display:grid;gap:var(--sp-2);align-content:start}
 .d-bub .d-k{width:auto}
-#p12{width:calc(1728*var(--du));max-width:none}
+#p7,#p8,#p12{width:calc(1728*var(--du));max-width:none}
+#p7 .d-bars{width:calc(900*var(--du))}
 .d-link{font-family:var(--font-mono);font-size:var(--fs-mono);overflow-wrap:anywhere}
 .d-domain{position:relative;display:inline-block}
 .d-ringm{position:absolute;inset:calc(-5*var(--du));border:calc(3*var(--du)) solid var(--neg);border-radius:var(--radius)}

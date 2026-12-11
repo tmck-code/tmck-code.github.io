@@ -264,6 +264,9 @@ The built deck is the source of truth where it differs from the slide text above
 - **Slide 11.** The warning panel is to the right of the bubbles. The ring is its own step (step 2). Steps: genuine bubble 0, look-alike 1, ring 2, warning 3. Bubble labels are mono small caps. Headline “Only the link is different”.
 - **Slide 12.** Headline “One habit stops all three scams”. The chips became a converging SVG diagram (DS-123). Panel wording expands ASD. The foot line is plain text (DS-001). The panel’s last row is labelled “Support”.
 
+- **Replay fix (2026-12-11).** Slides 9 to 11 carry the Replay control (`button.d-replay` under the card or diagram, inside `.d-mail-main`). It restarts the reveal from step 0 by adding `.d-rst` (animation none) for one style flush in the `d-motion` script. It is hidden with `visibility:hidden` under reduced motion and the Motion stop control, so the layout does not shift, and `display:none` in print and the reading view. Space and Enter on it are stopped before the pager (capture listener); arrow keys still page. Interactive elements for slides 9 to 11 list it. Verified with a seeking probe, because the `render.py` instruments pin motion off and so hide the button.
+- **Slides 7 and 8 panel width (2026-12-11).** `#p7` and `#p8` now use the same 1728 du width as `#p12` (`#p7,#p8,#p12`), and the slide 7 bar chart is held at 900 du. The panels shrink to 510 px (slide 7, was 647 px and covered the bottom line) and 340 px (slide 8, was 550 px and touched it). No figure or row removed. Candidate to report to htmldeck: the default 940 du panel width cannot hold a six-line terms row above a two-line bottom line.
+
 ## Review findings (stage 7, round 1, 2026-12-11)
 
 | # | Slide | Finding | Action | Status |
