@@ -248,6 +248,7 @@ The built deck is the source of truth where it differs from the slide text above
 - **Page quick view.** Refused, because it breaks the checks.
 - **Sources field.** Slides 9, 10 and 11 read “Invented example: no source”, not “none” (`component.py` requires one provenance per slide).
 - **Counter.** The on-screen counter reads one lower from slide 2; the contents page and aria labels use file positions.
+- Slide 2 (owner feedback after delivery): the two columns showed identical cards. The left column now shows the four story names only, under a bracket labelled “Sounded like one attack”. The right column adds what each story was, in the source page’s wording: 24 separate events with no single source; an outage on 9 Dec, nothing stolen; research papers on 30 Nov, a separate story; a general briefing on 10 Dec, not about these incidents.
 
 **Per slide.**
 
@@ -263,6 +264,9 @@ The built deck is the source of truth where it differs from the slide text above
 - **Slide 10.** Lanes use text labels (no phone, laptop or handset icons in the sprite). The gate appears with the “Please read me the code” card as one step. The “Example Person” amber mark is amber text with no “from a breach” tag.
 - **Slide 11.** The warning panel is to the right of the bubbles. The ring is its own step (step 2). Steps: genuine bubble 0, look-alike 1, ring 2, warning 3. Bubble labels are mono small caps. Headline “Only the link is different”.
 - **Slide 12.** Headline “One habit stops all three scams”. The chips became a converging SVG diagram (DS-123). Panel wording expands ASD. The foot line is plain text (DS-001). The panel’s last row is labelled “Support”.
+
+- **Replay fix (2026-12-11).** Slides 9 to 11 carry the Replay control (`button.d-replay` under the card or diagram, inside `.d-mail-main`). It restarts the reveal from step 0 by adding `.d-rst` (animation none) for one style flush in the `d-motion` script. It is hidden with `visibility:hidden` under reduced motion and the Motion stop control, so the layout does not shift, and `display:none` in print and the reading view. Space and Enter on it are stopped before the pager (capture listener); arrow keys still page. Interactive elements for slides 9 to 11 list it. Verified with a seeking probe, because the `render.py` instruments pin motion off and so hide the button.
+- **Slides 7 and 8 panel width (2026-12-11).** `#p7` and `#p8` now use the same 1728 du width as `#p12` (`#p7,#p8,#p12`), and the slide 7 bar chart is held at 900 du. The panels shrink to 510 px (slide 7, was 647 px and covered the bottom line) and 340 px (slide 8, was 550 px and touched it). No figure or row removed. Candidate to report to htmldeck: the default 940 du panel width cannot hold a six-line terms row above a two-line bottom line.
 
 ## Review findings (stage 7, round 1, 2026-12-11)
 
