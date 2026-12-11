@@ -248,6 +248,7 @@ The built deck is the source of truth where it differs from the slide text above
 - **Page quick view.** Refused, because it breaks the checks.
 - **Sources field.** Slides 9, 10 and 11 read “Invented example: no source”, not “none” (`component.py` requires one provenance per slide).
 - **Counter.** The on-screen counter reads one lower from slide 2; the contents page and aria labels use file positions.
+- Slide 2 (owner feedback after delivery): the two columns showed identical cards. The left column now shows the four story names only, under a bracket labelled “Sounded like one attack”. The right column adds what each story was, in the source page’s wording: 24 separate events with no single source; an outage on 9 Dec, nothing stolen; research papers on 30 Nov, a separate story; a general briefing on 10 Dec, not about these incidents.
 
 **Per slide.**
 
