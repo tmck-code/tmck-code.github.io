@@ -37,6 +37,8 @@ exclude:
   - create_article.py
   - LICENSE
   - .scratch
+  - pages/au-breach-wave-slides.foundation.md
+  - pages/au-breach-wave-slides.slides.md
   - .claude
   - .obsidian
   - .playwright-mcp
