@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Media vs reality in Australia’s breach wave</title>
+<meta name="claude:search" content="A plain-English evidence review of 24 Australian data incidents disclosed between 25 November and 11 December 2026. It compares the impression left by news coverage with what companies have confirmed, explains terms such as DDoS and social engineering, and ends with practical advice. One page with a myth-versus-evidence table, bar charts and a searchable incident list. Also a breach tracker or media fact-check.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&amp;family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&amp;family=JetBrains+Mono:wght@400;500;700&amp;display=swap">
+<style>
+/* tmck-code design system: dark-first night canvas tinted toward moss, steel neutrals, amber as the one accent, red for alerts. Space Grotesk heads, IBM Plex Sans body, JetBrains Mono for labels and numbers. Flat fills with 1px borders, 10px card radius. */
+:root{--paper:#101410;--raised:#171c17;--ink:#f7f6f2;--ink2:#c1c2c4;--rule:#3a463a;--ok:#93b981;--claim:#f6921e;--claimfill:#f6921e;--alarm:#ff5a4d;--neutral:#a6a8ab;--link:#a8c79a;--accent:#f6921e;--ok-soft:rgb(147 185 129/.13);--claim-soft:rgb(246 146 30/.13);--alarm-soft:rgb(255 90 77/.13);--font:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;--display:"Space Grotesk",system-ui,sans-serif;--mono:"JetBrains Mono","SF Mono",ui-monospace,Menlo,Consolas,monospace;color-scheme:dark}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--paper:#f7f6f2;--raised:#ffffff;--ink:#391211;--ink2:#4a3f3d;--rule:#cbc8ba;--ok:#47693a;--claim:#a85a0c;--claimfill:#d97a12;--alarm:#a3121a;--neutral:#747577;--link:#47693a;--accent:#a85a0c;--ok-soft:rgb(133 172 114/.2);--claim-soft:rgb(246 146 30/.16);--alarm-soft:rgb(235 28 36/.1);color-scheme:light}}
+:root[data-theme="light"]{--paper:#f7f6f2;--raised:#ffffff;--ink:#391211;--ink2:#4a3f3d;--rule:#cbc8ba;--ok:#47693a;--claim:#a85a0c;--claimfill:#d97a12;--alarm:#a3121a;--neutral:#747577;--link:#47693a;--accent:#a85a0c;--ok-soft:rgb(133 172 114/.2);--claim-soft:rgb(246 146 30/.16);--alarm-soft:rgb(235 28 36/.1);color-scheme:light}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 1rem/1.55 var(--font);-webkit-font-smoothing:antialiased}
+main,header,footer{max-width:800px;margin:0 auto;padding:0 20px}
+h1,h2,h3{margin:0;line-height:1.12;text-wrap:balance;font-family:var(--display);letter-spacing:-.02em}
+h2{font-size:1.75rem;font-weight:700;margin-bottom:6px}
+h3{font-size:1.05rem;font-weight:700;margin:22px 0 8px}
+p{margin:0 0 10px}ul,ol{margin:0 0 10px;padding-left:1.15em}li{margin-bottom:5px}li>ul{margin:5px 0 0}
+a{color:var(--link);text-underline-offset:3px}a:hover{color:var(--accent)}:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+section{position:relative;padding:34px 0;border-top:1px solid var(--rule)}
+.kicker,.step,th,.filters label,.inc dt{font-family:var(--mono);font-weight:500;letter-spacing:.09em;text-transform:uppercase}
+.step{font-size:.8rem;color:var(--accent);margin-bottom:6px}
+.lead{color:var(--ink2);margin-bottom:16px}.fine{font-size:.85rem;color:var(--ink2)}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.93rem}th,td{text-align:left;vertical-align:top;padding:8px 12px 8px 0;border-bottom:1px solid var(--rule)}th{font-size:.78rem;color:var(--ink2)}
+td ul{margin:4px 0 0;padding-left:1.1em}td li{margin-bottom:3px}
+.concern td:first-child{font-weight:700}
+.al{color:var(--alarm);font-weight:700}
+.card{background:var(--raised);border:1px solid var(--rule);border-radius:10px;padding:16px 18px}
+.callout{margin:18px 0;padding:14px 18px;border:1px solid var(--ok);border-radius:10px;background:var(--ok-soft)}
+.callout p{margin:0}.callout ul{margin:6px 0 0}.callout p+p,.callout ul+p{margin-top:6px}
+.callout .cl-l{font-family:var(--mono);font-size:.72rem;font-weight:500;letter-spacing:.09em;text-transform:uppercase;color:var(--ok);margin-bottom:5px}
+.callout.warn{border-color:var(--claim);background:var(--claim-soft)}.callout.warn .cl-l{color:var(--claim)}
+.callout.alert{border-color:var(--alarm);background:var(--alarm-soft)}.callout.alert .cl-l{color:var(--alarm)}
+.hint{border-bottom:1px dotted var(--accent);cursor:help}
+.hint .tip{position:absolute;left:0;margin-top:1.7em;z-index:5;max-width:min(400px,100%);padding:9px 12px;background:var(--raised);border:1px solid var(--accent);border-radius:8px;font:400 .86rem/1.45 var(--font);letter-spacing:0;text-transform:none;color:var(--ink);opacity:0;pointer-events:none}
+.hint:hover .tip,.hint:focus .tip{opacity:1}
+header{padding-top:40px;padding-bottom:22px}
+.kicker{font-size:.8rem;color:var(--ink2);margin:0}
+h1{font-size:clamp(2.1rem,7vw,3.6rem);font-weight:700;margin:16px 0 0}
+.dek{font-size:1.15rem;max-width:60ch;margin-top:14px}
+.brand{display:flex;align-items:center;gap:14px}.brand img{width:56px;height:56px}
+#media{border-top:0}
+.side{padding:0 20px 8px;max-width:800px;margin:0 auto}
+.toc{list-style:none;padding:0;margin:0;border-top:1px solid var(--rule)}
+.toc li{margin:0;border-bottom:1px solid var(--rule)}.toc a{display:block;padding:10px 0;font-family:var(--display);font-weight:600;text-decoration:none;color:var(--ink)}.toc a:hover{color:var(--accent)}
+@media (min-width:860px){.shell{display:grid;justify-content:center;grid-template-columns:200px minmax(0,800px)}
+header{grid-column:2;grid-row:1}main{grid-column:2;grid-row:2}footer{grid-column:2;grid-row:3}
+.side{max-width:none;margin:0;grid-column:1;grid-row:1/span 3;position:sticky;top:0;align-self:start;max-height:100vh;overflow-y:auto;padding:44px 0 20px 20px}
+.toc{border-top:0}.toc li{border-bottom:0}.toc a{font-size:.9rem;font-weight:500;padding:7px 10px;color:var(--ink2);line-height:1.3}
+.toc a.on{color:var(--accent);box-shadow:inset 3px 0 0 var(--accent)}}
+.fig{margin:16px 0;padding:16px 18px;background:var(--raised);border:1px solid var(--rule);border-radius:10px}.fig figcaption{font-weight:700;margin-bottom:10px}
+.bars{display:grid;gap:9px;margin:6px 0 4px}.bar{display:grid;grid-template-columns:minmax(120px,210px) 1fr;gap:12px;align-items:center;font-size:.93rem}
+.bar .trk{display:flex;align-items:center;gap:8px}.bar .seg{height:20px;display:inline-block;flex:none}.bar .n{font-family:var(--mono);font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.seg.c{background:var(--ok)}.seg.a{background:var(--claimfill)}.seg.i{background:repeating-linear-gradient(135deg,var(--ok) 0 4px,transparent 4px 7px);outline:1px solid var(--ok);outline-offset:-1px}.seg.b{background:transparent;outline:1.5px dashed var(--ink2);outline-offset:-1px}.seg.k{background:var(--neutral)}
+.sw{width:14px;height:10px;display:inline-block}
+.flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;counter-reset:s;list-style:none;padding:0}
+.flow li{counter-increment:s;border-top:3px solid var(--ink);padding-top:8px;font-size:.93rem;margin:0}.flow li::before{content:counter(s);display:block;font-family:var(--mono);font-weight:700;font-size:1.4rem;line-height:1}
+.rank{list-style:none;padding:0;counter-reset:r}.rank li{counter-increment:r;display:grid;grid-template-columns:2.2em 1fr;gap:4px 8px;padding:10px 0;border-bottom:1px solid var(--rule);margin:0}
+.rank li::before{content:counter(r);font-family:var(--mono);font-weight:700;font-size:1.5rem;line-height:1.1;color:var(--ok)}.rank b{display:block}.rank div>span{color:var(--ink2);font-size:.93rem}
+.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin:12px 0}
+.filters label{display:block;font-size:.78rem;color:var(--ink2);margin-bottom:3px}
+.filters input,.filters select{width:100%;font:inherit;padding:9px 10px;background:var(--raised);color:var(--ink);border:1px solid var(--rule);border-radius:6px}
+.inc{border-bottom:1px solid var(--rule)}.inc summary{cursor:pointer;padding:11px 0;display:grid;grid-template-columns:18px minmax(0,1.3fr) minmax(0,1.2fr) minmax(0,1.2fr);gap:10px;align-items:baseline;list-style:none}
+.inc summary::-webkit-details-marker{display:none}.inc summary b{font-family:var(--display);font-weight:700}.inc summary span{font-size:.88rem;color:var(--ink2)}
+.inc[open] summary{border-bottom:1px dashed var(--rule)}.inc dl{margin:10px 0 14px 28px;display:grid;grid-template-columns:minmax(80px,110px) 1fr;gap:6px 12px;font-size:.92rem}
+.inc dt{font-size:.78rem;color:var(--ink2);padding-top:2px}.inc dd{margin:0;overflow-wrap:anywhere}
+.hi{color:var(--alarm);font-weight:700}
+.gloss{margin:0;display:grid;grid-template-columns:minmax(110px,170px) 1fr;gap:6px 14px;font-size:.93rem}.gloss dt{font-weight:700}.gloss dd{margin:0;color:var(--ink2)}
+@media (max-width:560px){.inc summary{grid-template-columns:18px 1fr}.inc summary span{grid-column:2}.inc dl{margin-left:0;grid-template-columns:1fr}.bar{grid-template-columns:1fr}.bar .trk{flex-wrap:wrap}.gloss{grid-template-columns:1fr}.gloss dd{margin-bottom:6px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="shell">
+<header id="top">
+  <div class="brand"><img src="assets/logo-mark.svg" alt="tmck-code robot mark"><p class="kicker">Australia · 2026-12-11</p></div>
+  <h1>Media vs reality in Australia’s breach wave</h1>
+  <p class="dek">A plain-English guide to two weeks of hacking headlines. Several separate stories were reported together, which makes them look like one big attack. They are not.</p>
+</header>
+<nav class="side" aria-label="Sections">
+  <ul class="toc">
+    <li><a href="#media">How the news tangles this up</a></li>
+    <li><a href="#what">What actually happened</a></li>
+    <li><a href="#size">How much data</a></li>
+    <li><a href="#how">How they got in</a></li>
+    <li><a href="#ai">AI and quantum computing</a></li>
+    <li><a href="#advice">What to do</a></li>
+    <li><a href="#incidents">All 24 incidents</a></li>
+    <li><a href="#gaps">Still not known</a></li>
+    <li><a href="#words">Plain words</a></li>
+  </ul>
+</nav>
+
+<main>
+
+<section id="media" aria-labelledby="h-media">
+  <p class="step">Start here</p>
+  <h2 id="h-media">How the news tangles this up</h2>
+  <p class="lead">Over about two weeks, four unrelated stories ran in the same bulletins and under the same headlines.</p>
+  <ul>
+    <li>Break-ins at companies</li>
+    <li>A bank outage</li>
+    <li>Research about encryption</li>
+    <li>A regulators’ meeting about AI and quantum computing</li>
+  </ul>
+  <p><b>Heard one after another, they sound like a single giant attack. The evidence does not show that.</b></p>
+  <p class="fine">Words with a <span class="hint" tabindex="0">dotted underline<span class="tip">Like this. The technical detail is kept here, out of the way.</span></span> have more detail behind them. Hover, or tap on a phone.</p>
+  <div class="scroll"><table class="concern">
+    <tr><th>The impression you may have</th><th>What the evidence shows</th></tr>
+    <tr><td>“One huge, coordinated hacking wave”</td><td><b>24 separate events, not one campaign.</b><ul><li>One headline counted more than 25 organisations hit in 10 days.</li><li>This review finds nine break-ins, four leaks at an outside supplier, one outage, and ten where it is unclear what happened.</li><li>Five of those ten rest only on a criminal’s say-so.</li><li>The minister said the incidents had no single source.</li></ul></td></tr>
+    <tr><td>“NAB was hacked too”</td><td><b>It was an outage. Nothing was stolen.</b><ul><li>NAB’s website and app were flooded with junk traffic until they fell over.</li><li>Australian banks have been hit this way for at least twenty years.</li><li>The bulletins ran it alongside the data breaches as if it were the same thing.</li></ul></td></tr>
+    <tr><td>“Millions of people’s data was stolen”</td><td><b>Only four companies have confirmed a number.</b><ul><li>Australia Post: about 5 million customers</li><li>Bunnings: about 70,000</li><li>Boost Juice: about 15,000</li><li>Crown: about 10,000</li></ul><ul><li>The “14 million” for Woolworths is the size of the database, not a count of people affected.</li><li>Most other figures are the criminals’ own claims. None has been independently checked.</li></ul></td></tr>
+    <tr><td>“AI is behind it”</td><td><b>Nobody has linked any of these incidents to AI.</b><ul><li>Where the way in is known, it is old and simple: tricking a staff member, one staff login, a weakness in a website, or a supplier.</li></ul></td></tr>
+    <tr><td>“Hackers have cracked encryption”</td><td><b>No. That was a separate story.</b><ul><li>No company says its encryption was broken.</li><li>The cryptography news was a set of research papers published on 30 Nov. It happened to land in the same fortnight.</li></ul></td></tr>
+    <tr><td>“Regulators called an emergency meeting about the hacks”</td><td><b>The meeting was not about these incidents.</b><ul><li>The 10 Dec briefing covered AI and quantum computing risks to banks, super funds and insurers in general.</li><li>It continued a series of meetings from June and July.</li><li>Reported in the same stories as the breaches, it sounded like a response to them.</li></ul></td></tr>
+  </table></div>
+  <aside class="callout"><p class="cl-l">Why this matters to you</p><p>The mix-up points worry at the wrong things.</p><ul><li>Nothing here suggests super-powered AI or broken encryption.</li><li>The real risk for most people is ordinary: a scam call or text that uses leaked details to sound genuine.</li></ul><p><a href="#advice">What to do about that</a></p></aside>
+</section>
+
+<section id="what" aria-labelledby="h-what">
+  <p class="step">1 · What happened</p>
+  <h2 id="h-what">What actually happened</h2>
+  <p class="lead">24 organisations, grouped by what each one says happened.</p>
+  <figure class="fig"><figcaption>Organisations by kind of event</figcaption><div class="bars" id="typebars"></div></figure>
+  <ul>
+    <li><b>Nine break-ins</b> are confirmed by the company. Only Monash IVF confirms that data was copied.</li>
+    <li><b>Four supplier breaches.</b> Boost Juice, Crown, Flight Centre and Village Roadshow each say an outside provider held the data. No shared supplier has been shown.</li>
+    <li><b>Ten are unclear.</b> Five companies confirm an incident without saying how data left. Five rest on an attacker’s listing.</li>
+    <li><b>One outage.</b> NAB’s internet banking and app were down from about 4pm on 9 Dec and restored overnight.<ul><li>NAB says it was a <span class="hint" tabindex="0">DDoS<span class="tip">Distributed denial of service: a flood of junk traffic that knocks a website or app over. Nothing is stolen.</span></span> (a flood of junk traffic).</li><li>It says no accounts or data were compromised, and it was “not a cyber hack to steal data”.</li></ul></li>
+    <li><b>Two happened before the fortnight.</b> Coles (16 Nov, no evidence data was compromised) and Village Roadshow’s supplier (22 Nov).</li>
+  </ul>
+  <h3>Most serious confirmed incidents</h3>
+  <div class="scroll"><table class="concern">
+    <tr><td>Monash IVF</td><td>The only one to confirm data was copied.<ul><li>Health and treatment information, Medicare numbers and other government identifiers.</li><li>Bank details for 53 patients.</li><li>A criminal group has listed the data and threatens to publish it on Sun 13 Dec (the group’s claim).</li></ul><span class="al">Highest sensitivity in the set.</span></td></tr>
+    <tr><td>Woolworths</td><td>A customer database is involved.<ul><li>Included: names, dates of birth, addresses, emails, phones and Everyday Rewards numbers.</li><li>Not affected: cards, bank details and passwords.</li><li>Online shopping was shut down, and was still down on 10 Dec.</li><li>A second incident was confirmed on 8 Dec.</li></ul></td></tr>
+    <tr><td>Australia Post</td><td>An attacker reached two <span class="hint" tabindex="0">test systems<span class="tip">“Test environments”: copies of systems used for trying out changes. These ones held real customer and staff data.</span></span> holding customer and staff data. Banking, cards, tax file numbers and identity documents were not involved.</td></tr>
+    <tr><td>Flight Centre</td><td>Mostly names and travel details in a supplier’s booking system. A very small percentage include passport details.</td></tr>
+    <tr><td>4WD Supacentre</td><td>Payment details may have been captured at checkout between 30 Nov and 9 Dec.</td></tr>
+  </table></div>
+</section>
+
+<section id="size" aria-labelledby="h-size">
+  <p class="step">2 · How much data</p>
+  <h2 id="h-size">How much data was involved</h2>
+  <p class="lead">Four counts are confirmed by the company. The rest are the attackers’ own numbers.</p>
+  <aside class="callout warn"><p class="cl-l">Not verified</p><p>No attacker sample has been independently checked.</p></aside>
+  <figure class="fig"><figcaption>Records per organisation, confirmed and claimed</figcaption><div class="bars" id="recbars"></div>
+  <p class="fine" style="margin-top:10px"><span class="seg c sw"></span> confirmed by company &nbsp; <span class="seg a sw"></span> claimed by attacker or seller</p>
+  <p class="fine"><span class="hint" tabindex="0">Bars are squashed<span class="tip">A logarithmic scale: each step along the bar is ten times bigger than the last.</span></span> so small and very large numbers fit on one chart. Compare the numbers, not the bar lengths.</p></figure>
+  <ul>
+    <li><b>Woolworths has no confirmed count.</b><ul><li>About 14 million is the size of the database.</li><li>10.3 million is a seller’s claim.</li></ul></li>
+    <li><b>The health figures come from one new criminal group,</b> 2027 Dataleaks. Several providers confirm an incident. None confirms the group’s numbers.</li>
+    <li><b>No count is disclosed</b> for Monash IVF, Flight Centre, Village Roadshow, 4WD Supacentre or the hotel group.</li>
+  </ul>
+</section>
+
+<section id="how" aria-labelledby="h-how">
+  <p class="step">3 · How they got in</p>
+  <h2 id="h-how">How the attackers got in</h2>
+  <p class="lead">Mostly unknown, and low-tech where known. Only 7 of 24 ways in are confirmed, and four of those are “it was our supplier”.</p>
+  <figure class="fig"><figcaption>Likely way in, and how sure we can be</figcaption><div class="bars" id="entrybars"></div>
+  <p class="fine" style="margin-top:10px"><span class="seg c sw"></span> confirmed by company &nbsp; <span class="seg i sw"></span> hinted at by the company &nbsp; <span class="seg b sw"></span> educated guess only</p></figure>
+  <ul>
+    <li><b>“Tricked staff or stolen logins” is mostly a guess.</b> Only Monash IVF confirms it. For 8 of the 11, the only basis is expert opinion about the health-sector attacks.</li>
+    <li><b>One confirmed software flaw.</b> Bunnings says a weakness in its account system was used.</li>
+    <li><b>Six are unknown on purpose,</b> including Woolworths and Australia Post. Woolworths cites a criminal investigation.</li>
+  </ul>
+  <h3>None of these methods is new</h3>
+  <aside class="callout"><p class="cl-l">Social engineering</p><p>This means tricking a person, for example phoning a help desk and pretending to be staff. It needs no technical skill and is as old as hacking.</p><ul><li><b>Qantas, 2025:</b> a caller posing as IT help. 5.7 million customers.</li><li><b>MGM’s casinos, 2023:</b> teenagers phoning help desks for password resets.</li><li><b>Medibank, 2022:</b> one contractor’s stolen login. 9.7 million people.</li><li>In 9 of 21 major Australian incidents reviewed since 1989, the way in was a person or a password.</li></ul></aside>
+  <aside class="callout"><p class="cl-l">DDoS</p><p>This means flooding a website or app with junk traffic until it stops responding. It takes a service offline and takes no data. It is among the oldest and most common online attacks.</p><ul><li><b>NAB, 2006:</b> hit by one, and said it was not the first time.</li><li><b>Commonwealth Bank, 2016:</b> police later charged a youth.</li><li><b>Census, 2016:</b> the online form was offline for almost 43 hours. No data was lost.</li></ul></aside>
+  <aside class="callout warn"><p class="cl-l">What the coverage left out</p><p>The 10 December bulletins presented the NAB outage as part of a hacking wave, alongside AI and quantum.</p><p>None of the four reviewed explained that outages like this have a twenty-year history, or that the usual follow-up is scam calls and fake emails that use the outage as their story.</p></aside>
+</section>
+
+<section id="ai" aria-labelledby="h-ai">
+  <p class="step">4 · AI and quantum</p>
+  <h2 id="h-ai">AI and quantum computing</h2>
+  <p class="lead">Nobody has publicly linked any of these incidents to AI, quantum computing or broken encryption.</p>
+  <aside class="callout warn"><p class="cl-l">Three separate stories, told as one</p><p>AI and quantum computing came into the coverage through two stories that have nothing to do with the breaches.</p>
+  <ul>
+    <li><b>The cryptography news.</b> Four <span class="hint" tabindex="0">research papers<span class="tip">On lattice cryptography, the maths behind newer encryption designed to resist quantum computers.</span></span> about encryption, published by AI company Anthropic on 30 Nov. No breached company says its encryption was broken.</li>
+    <li><b>The regulators’ meeting.</b> On 10 Dec the financial regulators briefed banks, super funds and insurers alongside ASD, the government’s cyber agency.<ul><li>The subject was AI and quantum risk in general.</li><li>It followed meetings in June and July and a joint paper on 27 Aug.</li><li>It was not about, or tied to, any incident on this page.</li></ul></li>
+    <li><b>The breaches themselves.</b> Different companies, different causes, mostly low-tech.</li>
+  </ul>
+  <p>Reported side by side, they leave the impression that AI or quantum computers caused the breaches, or that regulators met because of them. No source found supports either.</p></aside>
+  <h3>Does AI help attackers?</h3>
+  <ul>
+    <li>Security companies and ASD agree that AI reduces the skill needed to try.</li>
+    <li>ASD says it “does not introduce novel tactics or techniques”.</li>
+    <li>The UK’s cyber agency rates a fully automated advanced attack “unlikely to 2027”.</li>
+  </ul>
+  <h3>Can quantum computers break encryption?</h3>
+  <ul>
+    <li>No computer able to break <span class="hint" tabindex="0">today’s standard encryption<span class="tip">RSA and elliptic-curve cryptography, which protect most banking, shopping and messaging.</span></span> has been demonstrated.</li>
+    <li>Experts say to upgrade encryption early because data copied today could be unscrambled years from now. It is a long-term worry, not something that happened this fortnight.</li>
+  </ul>
+</section>
+
+<section id="advice" aria-labelledby="h-adv">
+  <p class="step">5 · What to do</p>
+  <h2 id="h-adv">What to do</h2>
+  <p class="lead">No customer password would have prevented these leaks. They came through companies, their suppliers or staff accounts.</p>
+  <p>What you do matters for what comes next: scams that use the leaked details.</p>
+  <ol class="flow"><li>A company is breached and data is copied.</li><li>The list is sold or shared.</li><li>A caller knows your name and a recent purchase, so the call sounds real.</li><li>The caller asks for a code, a transfer or control of your computer.</li></ol>
+  <ol class="rank">
+    <li><div><b>Expect scams that use your leaked details</b><span>Never give a one-time code to anyone.<br>Call back on the number on the bank’s website.</span></div></li>
+    <li><div><b>A different password for every site, in a password manager</b><span>Criminals try leaked passwords on other sites.<br>The built-in Google or Apple manager is fine.</span></div></li>
+    <li><div><b>Protect the accounts that matter most</b><span>Banks and your Google or Apple account: long, unique passphrases.<br>Use <span class="hint" tabindex="0">passkeys<span class="tip">A newer way to log in that uses your phone or computer’s fingerprint, face or PIN instead of a password.</span></span> where offered.</span></div></li>
+    <li><div><b>Authenticator app or passkey, not SMS codes</b><span>ASD ranks SMS and email codes as the least secure kind of second login step.</span></div></li>
+    <li><div><b>Pay through a phone wallet, PayPal or a virtual card</b><span>The shop gets a stand-in number instead of your real card number. 4WD Supacentre is the local example of why.</span></div></li>
+    <li><div><b>Give less data</b><span>Skip loyalty sign-ups and phone numbers for receipts.</span></div></li>
+    <li><div><b>Assume your name, address, email and phone are already public</b><span>Act when ID documents, health or financial data leak.</span></div></li>
+  </ol>
+  <p class="fine" style="margin-top:10px">Items 1 and 2 are the best supported. Items 3 to 7 follow ASD principles without a primary source for every detail.</p>
+</section>
+
+<section id="incidents" aria-labelledby="h-inc">
+  <p class="step">6 · Reference</p>
+  <h2 id="h-inc">All 24 incidents</h2>
+  <p class="lead">Select a row for what data was involved and where the information comes from.</p>
+  <form class="filters" role="search" id="ff">
+    <div><label for="q">Search</label><input id="q" type="search" autocomplete="off" placeholder="For example: loyalty, Medicare"></div>
+    <div><label for="ft">Type</label><select id="ft"><option value="">All types</option></select></div>
+  </form>
+  <p class="fine" id="count" role="status" aria-live="polite"></p>
+  <div id="rows"></div>
+</section>
+
+<section id="gaps" aria-labelledby="h-gaps">
+  <p class="step">7 · Unknowns</p>
+  <h2 id="h-gaps">What is still not known</h2>
+  <ul>
+    <li>How the attackers got in, for most of the 24.</li>
+    <li>When each break-in began. Only 5 of 24 have said.</li>
+    <li>Whether data was taken in the second Woolworths incident.</li>
+    <li>Whether the unnamed provider behind Boost Juice and Crown is the same one.</li>
+    <li>Whether the criminals’ data is new, old or recompiled. No sample is verified.</li>
+    <li>The hotel group’s name. Captions say “Adena”; probably Adina, unconfirmed.</li>
+  </ul>
+  <h3>Limits of this review</h3>
+  <ul>
+    <li>Most sources are news reports that relay company statements.</li>
+    <li>Several company statements and ASX filings could not be read directly.</li>
+    <li>Figures may change as companies update their statements.</li>
+  </ul>
+  <details style="margin-top:16px"><summary style="cursor:pointer;font-weight:700">Main sources for the coverage and background</summary><ul class="fine" id="srclist" style="overflow-wrap:anywhere;margin-top:10px"></ul></details>
+</section>
+
+<section id="words" aria-labelledby="h-words">
+  <p class="step">8 · Glossary</p>
+  <h2 id="h-words">Plain words for the jargon</h2>
+  <dl class="gloss card" style="margin-top:14px">
+    <dt>Data breach</dt><dd>Someone got at information they should not have. It does not always mean the data was copied or published.</dd>
+    <dt>DDoS</dt><dd>Flooding a website or app with junk traffic so it stops working. Nothing is stolen. It is like jamming a phone line, not breaking into the building.</dd>
+    <dt>Social engineering</dt><dd>Tricking a person, for example phoning a help desk and pretending to be a staff member who forgot their password.</dd>
+    <dt>Phishing</dt><dd>A fake email or text that tricks you into handing over a password or clicking a harmful link.</dd>
+    <dt>Supplier breach</dt><dd>The company you dealt with was not broken into. Another business that held your data on its behalf was.</dd>
+    <dt>Second login step</dt><dd>A code from an app, or similar, on top of your password. Also called MFA or 2FA.</dd>
+    <dt>“Claimed”</dt><dd>The criminals say so, and nobody independent has checked. Criminals have reasons to exaggerate.</dd>
+    <dt>ASD, APRA, ASIC</dt><dd>ASD is the federal government’s cyber security agency. APRA and ASIC are the financial regulators.</dd>
+  </dl>
+</section>
+</main>
+
+<footer style="padding-top:18px;padding-bottom:40px;border-top:1px solid var(--rule)"><p class="fine">tmck-code · Status as of 2026-12-11. Condensed from the full writeup; no facts added.</p></footer>
+</div>
+
+<script>
+const $=(i)=>document.getElementById(i);
+const el=(t,a={},...k)=>{const n=document.createElement(t);for(const[x,v]of Object.entries(a)){if(v!=null)n.setAttribute(x,v)}for(const c of k.flat()){if(c!=null)n.append(c)}return n};
+const S=(t,a={})=>{const n=document.createElementNS("http://www.w3.org/2000/svg",t);for(const[x,v]of Object.entries(a))n.setAttribute(x,v);return n};
+const fmt=(n)=>n.toLocaleString("en-AU");
+const T={copied:"Break-in, data copied",breakin:"Break-in, copying not confirmed",supplier:"Supplier breach",unclear:"Unclear what happened",outage:"Outage (traffic flood)"};
+const EN={people:"Tricked staff or stolen logins",unknown:"Not known",supplier:"Through a supplier",flaw:"Software flaw",ddos:"Traffic flood (DDoS)"};
+const EB={c:"",i:" (hinted at)",b:" (educated guess only)"};
+const DL="https://breachnews.com/breaches/2027-dataleaks-australian-healthcare-leak-claims/",CD="https://www.cyberdaily.au/security/",YT="https://www.youtube.com/watch?v=A_R4ufUQsSU";
+const claimOnly="An attacker’s claim only. The company has not confirmed the details.";
+// n name, t type, en way in, eb basis, rc confirmed count, rk claimed count, hi high sensitivity, co claim only, d data, w attacker claim, u sources
+const E=[
+{n:"Monash IVF",t:"copied",en:"people",eb:"c",rk:18395,hi:1,d:"Health and treatment information, names, contact details, dates of birth, Medicare numbers and other government identifiers. Bank details for 53 patients. Eggs, sperm and embryos unaffected.",w:"2027 Dataleaks claims 18,395 client IDs and threatens to publish at 9am Sun 13 Dec. The company does not confirm the figure.",u:["https://monashivf.com/statement-from-monash-ivf/","https://www.itnews.com.au/news/monash-ivf-says-hackers-used-social-engineering-to-copy-patient-data-630868"]},
+{n:"Flight Centre",t:"supplier",en:"supplier",eb:"c",hi:1,d:"Mostly names and basic travel details, in a supplier’s booking system. A very small percentage include passport details, email, phone or date of birth. No card or bank details. Count not disclosed.",u:["https://www.sbs.com.au/news/article/flight-centre-data-breach-passport-information-exposed/hcftztmc4","https://www.itnews.com.au/news/flight-centre-probes-data-breach-of-third-party-booking-system-630641"]},
+{n:"4WD Supacentre",t:"breakin",en:"flaw",eb:"i",hi:1,d:"Names, addresses, emails, phones and payment card details may have been captured at checkout between 30 Nov and 9 Dec. Count not disclosed.",u:[YT,"https://www.4wdsupacentre.com.au/"]},
+{n:"Woolworths",t:"unclear",en:"unknown",eb:"b",rk:10300000,d:"Names, dates of birth, addresses, emails, phones and Everyday Rewards numbers. Cards, bank details and passwords not affected. A second incident was confirmed on 8 Dec.",w:"A seller called KrimCo claims 10.3 million records. Woolworths has not verified the sample and says no ransom demand was received.",u:["https://woolworthsgroup.com.au/au/en/cyber-incident.html","https://www.abc.net.au/news/2026-12-07/woolworths-hack-customer-data-on-dark-web/107468870"]},
+{n:"Australia Post",t:"breakin",en:"unknown",eb:"b",rc:5000000,d:"About 5 million customers (names, addresses, phones, emails) and about 335,000 current and former staff. Banking, cards, tax file numbers and identity documents not involved.",u:["https://www.itnews.com.au/news/australia-post-reveals-threat-actor-hit-two-test-environments-631031","https://www.abc.net.au/news/2026-12-08/australia-post-hack-exposes-data-of-5-million-australians/107477284"]},
+{n:"Village Roadshow",t:"supplier",en:"supplier",eb:"c",d:"Names, emails and phones; for some guests date of birth, address and ticket barcodes. Held by the ticketing supplier accesso. Count not disclosed.",u:["https://www.ausleisure.com.au/news/village-roadshow-theme-parks-confirms-customer-data-exposure-in-accesso-cyber-security-incident"]},
+{n:"Boost Juice",t:"supplier",en:"supplier",eb:"c",rc:15000,d:"Names, dates of birth, gender, mobile numbers, emails and postcodes, held by a loyalty program provider. No financial information or passwords.",u:[],sn:"ABC live blog, 10 Dec"},
+{n:"Bunnings",t:"breakin",en:"flaw",eb:"c",rc:70000,d:"Names, emails and some phone numbers. Passwords, dates of birth and card details not accessed.",u:["https://www.bunnings.com.au/media-centre/media-releases/2026/notice-regarding-bunnings-data-breach","https://www.sbs.com.au/news/article/bunnings-hit-by-cyber-attack-with-70-000-customer-and-supplier-details-accessed/5fs3sa7bq"]},
+{n:"Hotel group (name unconfirmed)",t:"breakin",en:"unknown",eb:"b",d:"Guest names, contact details, stay dates and booking references may have been accessed. No card, bank or identity documents. Count not disclosed.",u:[YT]},
+{n:"Crown Resorts",t:"supplier",en:"supplier",eb:"c",rc:10000,d:"Information collected for Crown Rewards sign-ups or card reprints, held by an outside provider. Exact fields not disclosed.",u:["https://www.crownresorts.com.au/media-centre/announcements/security-incident-update"]},
+{n:"Dan Murphy’s",t:"unclear",en:"unknown",eb:"b",d:"My Dan’s loyalty members. Fields not disclosed. The company says fewer than 0.5% of members. No payment details or passwords reported.",u:[CD+"14535-teetotalled-dan-murphy-s-confirms-data-breach-impacting-thousands-of-customers"]},
+{n:"McPherson’s",t:"unclear",en:"unknown",eb:"b",d:"The company has not said whether any data was taken.",u:[YT]},
+{n:"Megaport",t:"breakin",en:"people",eb:"i",d:"20 servers accessed, 5 compromised. No personal-data count.",u:["https://www.marketindex.com.au/asx/mp1/announcements/cyber-security-incident-2A1716111"]},
+{n:"Cabrini Health",t:"breakin",en:"people",eb:"i",rk:178500,d:"Mainly administrative and business information, through one staff account. Some limited patient information was reported later.",w:"2027 Dataleaks claims 178,500+ hospital visit logs. Cabrini has not confirmed any figure.",u:["https://www.cabrini.com.au/update-on-cyber-security-incident/",DL]},
+{n:"Regis Healthcare",t:"unclear",en:"people",eb:"b",rk:13303,d:"Some limited employee, resident and visitor data. No clinical information, identity documents or bank details.",w:"2027 Dataleaks claims 13,303 employee IDs.",u:[CD+"14553-exclusive-estia-health-regis-healthcare-investigating-data-breaches-as-cyber-extortionist-lists-8-aussie-healthcare-providers"]},
+{n:"Albury Wodonga Health",t:"breakin",en:"people",eb:"b",rk:162755,d:"The company has not confirmed data types or numbers.",w:"2027 Dataleaks claims 162,755 pathology rows.",u:[DL]},
+{n:"Estia Health",t:"breakin",en:"people",eb:"b",rk:15000,d:"The company has not confirmed data types or numbers.",w:"2027 Dataleaks claims about 15,000 files (single media source).",u:[CD+"14553-exclusive-estia-health-regis-healthcare-investigating-data-breaches-as-cyber-extortionist-lists-8-aussie-healthcare-providers"]},
+{n:"4Cyte Pathology",t:"unclear",en:"people",eb:"b",rk:46700,co:1,d:"The company is checking the claims. It says no patient pathology results were accessed as far as it knows, and some employee records may be affected.",w:"2027 Dataleaks claims 46,700+ lab entries.",u:[CD+"14556-exclusive-4cyte-pathology-investigating-data-breach-hacker-claims-lab-data-exposed"]},
+{n:"LaTrobe CHS",t:"unclear",en:"people",eb:"b",rk:1605,co:1,d:claimOnly,w:"2027 Dataleaks claims 1,605 employee IDs.",u:[DL]},
+{n:"ForHealth Group",t:"unclear",en:"people",eb:"b",rk:111664,co:1,d:claimOnly,w:"2027 Dataleaks claims 111,664 centre and patient ID pairs.",u:[DL]},
+{n:"Mind Australia",t:"unclear",en:"people",eb:"b",rk:9522,co:1,d:claimOnly,w:"2027 Dataleaks claims 9,522 contact IDs.",u:[DL]},
+{n:"Everlight Radiology",t:"unclear",en:"people",eb:"b",rk:4812,co:1,d:"An attacker’s claim only. No company statement found.",w:"2027 Dataleaks claims 4,812 identifiers.",u:[DL]},
+{n:"Coles",t:"unclear",en:"unknown",eb:"b",d:"Disclosed 16 Nov, before the fortnight. The company found no evidence that any data was compromised.",u:["https://www.abc.net.au/news/2026-11-16/coles-investigates-cybersecurity-breach-but-little-detail/107390824"]},
+{n:"NAB",t:"outage",en:"ddos",eb:"c",d:"No data taken. Internet banking and the app were down from about 4pm on 9 Dec and restored overnight.",u:["https://www.forbes.com.au/news/innovation/nab-outages-no-data-breach-ddos-attack/"]},
+];
+const SOURCES=[
+["TV bulletins reviewed, 9 to 10 Dec","https://www.youtube.com/watch?v=A_R4ufUQsSU"],["TV bulletin","https://www.youtube.com/watch?v=Y6DnGGMK3Lo"],["TV bulletin","https://www.youtube.com/watch?v=UO08XQ8Npp8"],["TV bulletin","https://www.youtube.com/watch?v=BWfqMC5GHfk"],
+["“More than 25 organisations hit” headline","https://techau.com.au/australias-worst-cyber-month-on-record-more-than-25-organisations-hit-in-just-10-days/"],
+["ABC on the regulators’ briefing","https://www.abc.net.au/news/2026-12-10/banks-super-funds-insurers-emergency-briefing-cyber-attacks/107483090"],
+["APRA and ASIC statement on AI","https://www.apra.gov.au/news-and-publications/apra-and-asic-warn-frontier-ai-awareness-must-turn-action"],
+["UK cyber agency on AI and attacks","https://www.ncsc.gov.uk/report/impact-ai-cyber-threat-now-2027"],
+["NAB DDoS, 2006","https://www.itnews.com.au/news/nab-hit-by-dos-attack-66923"],
+["Commonwealth Bank DDoS, 2016","https://www.commbank.com.au/guidance/newsroom/CBA-security-keeps-customers-safe-201608.html"],
+["Census DDoS, 2016","https://aph.gov.au/Parliamentary_Business/Committees/Senate/Economics/2016Census/Report/c06"],
+["Qantas breach, 2025","https://www.bitdefender.com/en-au/blog/hotforsecurity/qantas-data-breach-vishing-scam"],
+["Medibank breach, 2022","https://www.bleepingcomputer.com/news/security/scathing-report-on-medibank-cyberattack-highlights-unenforced-mfa/amp/"],
+["MGM Resorts, 2023","https://news.risky.biz/lapsus-from-flash-in-the-pan-to-raging-65c0eb42a0e6da001a37dfbe/"],
+["ASD personal cyber security handbook","https://www.cyber.gov.au/sites/default/files/2026-10/Personal%20cyber%20security%20handbook.pdf"],
+];
+
+function bars(host,rows,scale){
+  const max=Math.max(...rows.map(r=>r.n)),w=scale||((v)=>v/max*72);
+  host.replaceChildren(...rows.map(r=>el("div",{class:"bar"},el("span",{},r.label),
+    el("span",{class:"trk"},...r.segs.filter(s=>s[1]).map(s=>el("span",{class:"seg "+s[0],style:`width:${Math.max(w(s[1]),1.5)}%`,title:s[2]||""})),el("span",{class:"n"},r.text||String(r.n)),r.note?el("span",{class:"fine"},r.note):null))));
+}
+const ct=(f)=>E.filter(f).length;
+bars($("typebars"),[["unclear","5 confirmed incidents, 5 attacker claims"],["breakin"],["supplier"],["copied","Monash IVF"],["outage","NAB"]].map(([k,note])=>({label:T[k],n:ct(e=>e.t===k),segs:[["k",ct(e=>e.t===k)]],note})));
+bars($("entrybars"),["people","unknown","supplier","flaw","ddos"].map(k=>{
+  const g=E.filter(e=>e.en===k),c=(b)=>g.filter(e=>e.eb===b).length;
+  return {label:EN[k],n:g.length,segs:[["c",c("c"),"Confirmed"],["i",c("i"),"Hinted at"],["b",c("b"),"Educated guess only"]]};
+}));
+bars($("recbars"),E.filter(e=>e.rc||e.rk).map(e=>({label:e.n,n:e.rc||e.rk,text:fmt(e.rc||e.rk),segs:[[e.rc?"c":"a",e.rc||e.rk,e.rc?"Confirmed":"Claimed"]]})).sort((a,b)=>b.n-a.n),(v)=>(Math.log10(v)-3)/(7.1-3)*62);
+
+// Incident rows
+const glyph=(e)=>{const s=S("svg",{width:14,height:14,viewBox:"0 0 12 12","aria-hidden":"true"});s.append(e.co?S("path",{d:"M6 .5 11.5 6 6 11.5 .5 6Z",fill:"var(--claimfill)"}):S("circle",{cx:6,cy:6,r:5,fill:"var(--ok)"}));return s};
+const host=(u)=>{try{return new URL(u).hostname.replace(/^www\./,"")}catch{return u}};
+function row(e){
+  const rec=e.rc?`${fmt(e.rc)} confirmed`:e.rk?`${fmt(e.rk)} claimed`:"count not disclosed";
+  const dd=(k,v)=>v?[el("dt",{},k),el("dd",{},v)]:[];
+  const src=el("dd",{},...e.u.flatMap((u,i)=>[i?", ":"",el("a",{href:u},host(u))]),e.sn||"");
+  return el("details",{class:"inc"},
+    el("summary",{},glyph(e),el("b",{},e.n,e.hi?el("span",{class:"hi"}," · High sensitivity"):null),el("span",{},T[e.t]),el("span",{},`${EN[e.en]}${EB[e.eb]} · ${rec}`)),
+    el("dl",{},...dd("Data",e.d),...dd("Attacker claim",e.w),el("dt",{},"Sources"),src));
+}
+Object.entries(T).forEach(([k,v])=>$("ft").append(el("option",{value:k},v)));
+function draw(){
+  const q=$("q").value.trim().toLowerCase(),t=$("ft").value;
+  const list=E.filter(e=>(!t||e.t===t)&&(!q||[e.n,e.d,e.w,T[e.t],EN[e.en]].join(" ").toLowerCase().includes(q)));
+  $("rows").replaceChildren(...list.map(row));
+  $("count").textContent=list.length===E.length?`Showing all ${E.length}. A diamond marks an attacker’s claim only.`:`Showing ${list.length} of ${E.length}. Clear the search or filter to see all.`;
+}
+$("ff").addEventListener("submit",(ev)=>ev.preventDefault());["q","ft"].forEach(i=>$(i).addEventListener("input",draw));draw();
+$("srclist").replaceChildren(...SOURCES.map(([t,u])=>el("li",{},t+": ",el("a",{href:u},host(u)))));
+
+// Side navigator: mark the section in view. A clicked link stays marked until the reader scrolls by hand.
+(function(){
+  const links=[...document.querySelectorAll(".toc a")],secs=links.map(a=>document.getElementById(a.getAttribute("href").slice(1)));
+  let lock=null,tick=false;
+  const mark=(s)=>links.forEach((a,i)=>a.classList.toggle("on",secs[i]===s));
+  const current=()=>{let c=null;for(const s of secs){if(s&&s.getBoundingClientRect().top<=140)c=s}
+    if(innerHeight+scrollY>=document.documentElement.scrollHeight-4)c=secs[secs.length-1];return c};
+  const update=()=>{tick=false;mark(lock||current())};
+  addEventListener("scroll",()=>{if(!tick){tick=true;requestAnimationFrame(update)}},{passive:true});
+  links.forEach((a,i)=>a.addEventListener("click",()=>{lock=secs[i];mark(lock)}));
+  ["wheel","touchmove","keydown","mousedown"].forEach(ev=>addEventListener(ev,(e)=>{if(e.type==="mousedown"&&e.target.closest(".toc"))return;if(lock){lock=null;requestAnimationFrame(update)}},{passive:true}));
+  update();
+})();
+</script>
+</body>
+</html>
