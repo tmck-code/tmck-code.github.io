@@ -1,7 +1,11 @@
-# The interactive one-off apps under pages/.
+# The interactive one-off apps under pages/ (static, served by GitHub Pages).
 # `name` doubles as the card eyebrow and the thumbnail filename:
 # assets/img/pages/<name>.png — a styled placeholder renders when it is absent.
+# `group` is a `key` from _data/page_groups.yml; pages.html lists each group
+# under its own heading. An entry with no or an unknown group falls under "Other".
+# Hosted (non-GitHub-Pages) apps live in _data/apps.yml instead.
 - name: au-card-reforms
+  group: explainers
   title: Why a bank just opened a travel agency
   url: https://tmck-code.github.io/pages/au-card-reforms/index.html
   blurb: >-
@@ -9,12 +13,14 @@
     Optus precedent, read through the lens of who gets the data. A serif-set
     explainer in three cases.
 - name: bingo
+  group: explainers
   title: Bingo, by the numbers
   url: https://tmck-code.github.io/pages/bingo/index.html
   blurb: >-
     Two ways to read the same room — the cold mathematics of the odds, and a day
     spent inside the hall watching where the money goes.
 - name: cross-stitch
+  group: tools
   title: Cross-stitch pattern maker
   url: https://tmck-code.github.io/pages/cross-stitch/index.html
   blurb: >-
@@ -22,24 +28,28 @@
     number of DMC colours, swap threads, then print a chart with a planned
     stitching order.
 - name: nillumbik-gold
+  group: explainers
   title: Gold in Nillumbik
   url: https://tmck-code.github.io/pages/nillumbik-gold/index.html
   blurb: >-
     Discoveries, mines, rumours and theories about gold in Eltham, Diamond Creek,
     Warrandyte and Kangaroo Ground — an interactive map, timeline and chronicle.
 - name: opal-pendants
+  group: shortlists
   title: Opal Pendants — Australian Shortlist
   url: https://tmck-code.github.io/pages/opal-pendants/index.html
   blurb: >-
     Dark multicolour opal pendants (AUD $1,000–$7,000 focus) with no diamonds from Australian sellers,
     split into in-stock pieces to buy, sold-out or stoned ones to enquire about, and loose stones to set.
 - name: pikachu-stitch-companion
+  group: tools
   title: Glowing Pikachu · Stitch Companion
   url: https://tmck-code.github.io/pages/pikachu-stitch-companion/pikachu-stitch-companion.html
   blurb: >-
     An interactive cross-stitch pattern companion — colour isolation, carry audits,
     block-by-block progress across 6,088 stitches.
 - name: quinn-chair
+  group: shortlists
   title: Quinn Electric Recliner, Four Fabrics Compared
   url: https://tmck-code.github.io/pages/baby/quinn-chair/index.html
   blurb: >-
@@ -47,28 +57,33 @@
     Pure Grey, lined up photo-for-photo with a wipe slider, fabric swatches on a
     changeable surround, and a shortlist you can share.
 - name: space-planner
+  group: tools
   title: Space Planner
   url: https://tmck-code.github.io/pages/space-planner/index.html
   blurb: >-
     Set your space footprint, add shelving units, then drag them into place. Plan,
     front, side and 3D views.
 - name: yas
+  group: projects
   title: YAS! — Yet Another Statusline
   url: https://tmck-code.github.io/pages/yas.html
   blurb: >-
     The official landing page for yet-another-statusline — a statusline for Claude
     Code inspired by terminal monitor programs.
 - name: ksf-surf-maps
+  group: explainers
   title: 'KSF Surf Maps: Data Visualisation'
   url: https://tmck-code.github.io/pages/ksf-surf-maps/index.html
   blurb: Charts and insights for surf maps on KSF servers.
 - name: security-keys
+  group: shortlists
   title: 'Hardware Keys for KeePassXC'
   url: https://tmck-code.github.io/pages/security-keys/index.html
   blurb: >-
     Yubico, Nitrokey, OnlyKey and the FIDO-only field compared for unlocking a
     KeePassXC database: ecosystem, hardware, warranty and security history.
 - name: dj-controllers
+  group: shortlists
   title: 'DJ Controllers for Linux'
   url: https://tmck-code.github.io/pages/dj-controllers/index.html
   blurb: >-
@@ -76,6 +91,7 @@
     Linux and Mixxx support, with prices, functions, size, weight, inputs and
     outputs side by side.
 - name: moonth-tenders
+  group: projects
   title: 'How Moonth Tenders works'
   url: https://tmck-code.github.io/pages/moonth-tenders/index.html
   blurb: >-
@@ -83,6 +99,7 @@
     notices: the scrapers, the versioned data model, two APIs, the alert
     pipeline, the React interface and the Docker build, in 24 diagrams.
 - name: au-breach-wave
+  group: explainers
   title: 'Media vs reality in Australia’s breach wave'
   url: https://blog.tmck.io/pages/au-breach-wave.html
   blurb: >-

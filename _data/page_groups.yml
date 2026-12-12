@@ -1,0 +1,14 @@
+# Ordered groups for the "Single Page Apps" section of pages.html.
+# `key` matches the `group` field of entries in _data/pages.yml.
+- key: explainers
+  title: Explainers and research
+  blurb: Long reads, evidence reviews and data visualisations.
+- key: shortlists
+  title: Shopping shortlists
+  blurb: Products compared side by side before buying.
+- key: tools
+  title: Making and planning tools
+  blurb: Things you use to plan or make something.
+- key: projects
+  title: Project write-ups
+  blurb: Pages about software I've built.
