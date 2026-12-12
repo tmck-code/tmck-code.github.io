@@ -1,0 +1,11 @@
+# Hosted apps that are not served by GitHub Pages. Shown in the "Apps" section
+# of pages.html. `name` is also the thumbnail filename: assets/img/pages/<name>.png
+- name: baby-log
+  title: Baby log
+  url: https://baby.tmck.io
+  source: https://github.com/tmck-code/baby-tracker
+  access: Self-hosted. Sign in with Google.
+  blurb: >-
+    Tracks a newborn's feeds (bottle or breast), sleeps, nappies, expressing and
+    weigh-ins. Charts show each over time, with a target line for expected weight
+    gain. Shared between carers by invite.

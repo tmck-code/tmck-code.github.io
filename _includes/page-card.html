@@ -1,0 +1,23 @@
+{%- comment -%}One card in the pages grid. Params: p (an entry from _data/pages.yml).{%- endcomment -%}
+{%- assign p = include.p -%}
+{%- assign thumb = '/assets/img/pages/' | append: p.name | append: '.png' -%}
+{%- assign has_thumb = site.static_files | where: "path", thumb | size -%}
+<a class="page-card-link" href="{{ p.url }}" target="_blank" rel="noopener">
+  <div class="card is-interactive">
+    {%- if has_thumb > 0 %}
+    <div class="page-card__thumb"><img src="{{ thumb }}" alt="Screenshot of {{ p.title }}" loading="lazy"><span class="page-card__chip">{{ p.name }}</span></div>
+    {%- else %}
+    <div class="page-card__thumb page-card__thumb--placeholder"><span class="page-card__chip">{{ p.name }}</span></div>
+    {%- endif %}
+    <div class="page-card__row">
+      <div>
+        <h4 class="page-card__title">{{ p.title }}</h4>
+        <p class="page-card__blurb">{{ p.blurb }}</p>
+        {%- if p.soon %}
+        <div style="margin-top:var(--space-3)"><span class="tag">moving to pages/ soon</span></div>
+        {%- endif %}
+      </div>
+      <span class="page-card__arrow">{% include icon.html name="arrow-up-right" size=16 %}</span>
+    </div>
+  </div>
+</a>
