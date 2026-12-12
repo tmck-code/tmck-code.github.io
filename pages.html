@@ -2,37 +2,71 @@
 layout: default
 title: Pages
 nav: pages
-description: Interactive things that live in pages/ — not posts, not repos, just things you can open and use.
+description: Apps and single-page tools I have built, from a hosted baby log to static explainers served from pages/.
 ---
 <div class="container">
   <h1 class="page-title">Pages</h1>
-  <p class="page-lead pages-lead">Interactive things that live in <code class="pages-lead__path">pages/</code> — not posts, not repos, just things you can open and use.</p>
+  <p class="page-lead pages-lead">A hosted app, then the static single-page apps that live in <code class="pages-lead__path">pages/</code>. Things you can open and use.</p>
 
-  <div class="grid-2 pages-grid">
-    {%- for p in site.data.pages %}
-    {%- assign thumb = '/assets/img/pages/' | append: p.name | append: '.png' -%}
-    {%- assign has_thumb = site.static_files | where: "path", thumb | size -%}
-    <a class="page-card-link" href="{{ p.url }}" target="_blank" rel="noopener">
-      <div class="card is-interactive">
-        {%- if has_thumb > 0 %}
-        <div class="page-card__thumb"><img src="{{ thumb }}" alt="Screenshot of {{ p.title }}" loading="lazy"><span class="page-card__chip">{{ p.name }}</span></div>
-        {%- else %}
-        <div class="page-card__thumb page-card__thumb--placeholder"><span class="page-card__chip">{{ p.name }}</span></div>
+  <h2 class="pages-section__title">Apps</h2>
+  {%- for a in site.data.apps %}
+  {%- assign thumb = '/assets/img/pages/' | append: a.name | append: '.png' -%}
+  {%- assign has_thumb = site.static_files | where: "path", thumb | size -%}
+  {%- assign host = a.url | remove: 'https://' | remove: 'http://' | split: '/' | first %}
+  <article class="card app-card">
+    <div class="app-card__thumb">
+      {%- if has_thumb > 0 %}
+      <img src="{{ thumb }}" alt="Illustration of {{ a.title }}: a week of sleeps, feeds and nappies, and a weight chart" loading="lazy">
+      {%- endif %}
+    </div>
+    <div class="app-card__body">
+      <h3 class="app-card__title">{{ a.title }}</h3>
+      <p class="app-card__blurb">{{ a.blurb }}</p>
+      {%- if a.access %}
+      <p class="app-card__access">{{ a.access }}</p>
+      {%- endif %}
+      <div class="app-card__links">
+        <a class="app-card__link app-card__link--primary" href="{{ a.url }}" target="_blank" rel="noopener">Open {{ host }}<span class="app-card__icon">{% include icon.html name="arrow-up-right" size=16 %}</span></a>
+        {%- if a.source %}
+        <a class="app-card__link" href="{{ a.source }}" target="_blank" rel="noopener">Source on GitHub<span class="app-card__icon">{% include icon.html name="github" size=16 %}</span></a>
         {%- endif %}
-        <div class="page-card__row">
-          <div>
-            <h3 class="page-card__title">{{ p.title }}</h3>
-            <p class="page-card__blurb">{{ p.blurb }}</p>
-            {%- if p.soon %}
-            <div style="margin-top:var(--space-3)"><span class="tag">moving to pages/ soon</span></div>
-            {%- endif %}
-          </div>
-          <span class="page-card__arrow">{% include icon.html name="arrow-up-right" size=16 %}</span>
-        </div>
       </div>
-    </a>
+    </div>
+  </article>
+  {%- endfor %}
+
+  <h2 class="pages-section__title">Single Page Apps (SPAs)</h2>
+  <p class="pages-section__lead">Static pages served by GitHub Pages from <code class="pages-lead__path">pages/</code>.</p>
+
+  {%- for g in site.data.page_groups %}
+  {%- assign members = site.data.pages | where: "group", g.key %}
+  {%- if members.size > 0 %}
+  <h3 class="pages-group__title">{{ g.title }}</h3>
+  <p class="pages-group__blurb">{{ g.blurb }}</p>
+  <div class="grid-2 pages-grid">
+    {%- for p in members %}
+    {% include page-card.html p=p %}
     {%- endfor %}
   </div>
+  {%- endif %}
+  {%- endfor %}
+
+  {%- assign known = site.data.page_groups | map: "key" | join: "," | prepend: "," | append: "," %}
+  {%- capture other %}
+    {%- for p in site.data.pages %}
+    {%- assign needle = p.group | prepend: "," | append: "," %}
+    {%- unless p.group and known contains needle %}
+    {% include page-card.html p=p %}
+    {%- endunless %}
+    {%- endfor %}
+  {%- endcapture %}
+  {%- assign other_trim = other | strip %}
+  {%- if other_trim != "" %}
+  <h3 class="pages-group__title">Other</h3>
+  <div class="grid-2 pages-grid">
+    {{ other_trim }}
+  </div>
+  {%- endif %}
 
   <p class="pages-source">source: <a href="https://github.com/tmck-code/tmck-code.github.io/tree/main/pages" target="_blank" rel="noopener">github.com/tmck-code/tmck-code.github.io/pages</a></p>
 </div>

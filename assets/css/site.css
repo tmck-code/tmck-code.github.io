@@ -1078,6 +1078,117 @@
 }
 .pages-source a { color: var(--moss-400); }
 
+/* Section and group headings. Card titles are h4 and keep the .page-card__title look. */
+.pages-section__title {
+  font: var(--type-h2);
+  color: var(--text-primary);
+  margin: var(--space-12) 0 var(--space-4);
+}
+.pages-section__lead {
+  font: var(--type-body-sm);
+  color: var(--text-muted);
+  margin: 0 0 var(--space-2);
+}
+.pages-section__lead code { font: var(--type-code); color: var(--amber-500); }
+.pages-group__title {
+  font: var(--type-h3);
+  color: var(--text-primary);
+  margin: var(--space-8) 0 var(--space-2);
+}
+.pages-group__blurb {
+  font: var(--type-body-sm);
+  color: var(--text-muted);
+  margin: 0;
+}
+.pages-group__blurb + .pages-grid,
+.pages-section__lead + .pages-group__title { margin-top: var(--space-4); }
+
+/* App feature card: one wide card, thumbnail left, text right. */
+.app-card {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  gap: 0;
+  padding: 0;
+  overflow: hidden;
+  border-color: var(--amber-500);
+  box-shadow: 0 6px 0 -2px var(--amber-500);
+}
+.app-card__thumb {
+  aspect-ratio: 16 / 10;
+  background: var(--bg-inset);
+  border-right: 1px solid var(--border-default);
+  overflow: hidden;
+}
+.app-card__thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+}
+.app-card__body {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--space-3);
+  padding: var(--space-6) var(--space-8);
+}
+.app-card__title {
+  font: var(--type-h2);
+  color: var(--text-primary);
+  margin: 0;
+}
+.app-card__blurb {
+  font: var(--type-body);
+  color: var(--text-secondary);
+  margin: 0;
+}
+.app-card__access {
+  font: var(--type-code);
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+  margin: 0;
+}
+.app-card__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3) var(--space-5);
+  margin-top: var(--space-2);
+}
+.app-card__link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--control-height-md);
+  font-weight: var(--weight-semibold);
+  color: var(--text-secondary);
+  text-decoration: none;
+  border-radius: var(--radius-sm);
+}
+.app-card__link--primary {
+  padding: 0 var(--space-4);
+  background: var(--amber-500);
+  color: #111;
+}
+.app-card__link:hover { color: var(--amber-500); text-decoration: underline; }
+.app-card__link--primary:hover { color: #111; background: var(--amber-400); text-decoration: none; }
+.app-card__link:focus-visible { outline: none; box-shadow: var(--ring-focus); }
+.app-card__icon { display: inline-flex; }
+
+@media (max-width: 760px) {
+  .app-card { grid-template-columns: minmax(0, 1fr); }
+  .app-card__thumb { border-right: 0; border-bottom: 1px solid var(--border-default); }
+  .app-card__body { padding: var(--space-5); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .page-card-link .card,
+  .page-card__thumb img { transition: none; }
+  .page-card-link:hover .card,
+  .page-card-link:focus-visible .card { transform: none; }
+  .page-card-link:hover .page-card__thumb img,
+  .page-card-link:focus-visible .page-card__thumb img { transform: none; }
+}
+
 /* ── Post (article) page ────────────────────────────────────────────────── */
 
 .post {

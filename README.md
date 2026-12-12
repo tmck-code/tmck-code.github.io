@@ -14,7 +14,9 @@ built with Jekyll and a small **local theme** that lives in this repo. No
 | `assets/css/site.css` | all component styles, built on the tokens |
 | `assets/js/site.js` | behaviour: theme toggle (persisted in `localStorage['theme']`), copy-to-clipboard + toasts, clock, list filtering/tabs, command palette, GitHub star/fork enrichment |
 | `assets/img/` | logo/avatar SVGs, icon sprite, hex texture |
-| `_data/pages.yml` | cards for the interactive one-offs under `pages/` (shown on `pages.html`) |
+| `_data/pages.yml` | cards for the static single-page apps under `pages/` (shown on `pages.html`); each has a `group` key |
+| `_data/page_groups.yml` | ordered groups (`key`, `title`, `blurb`) that `pages.html` sorts `pages.yml` entries into |
+| `_data/apps.yml` | hosted apps outside GitHub Pages, shown as feature cards at the top of `pages.html` |
 | `_data/repos.yml` | pinned repos for `projects.html` (static star/fork fallbacks) |
 | `index.html`, `posts.html`, `projects.html`, `pages.html`, `about.html` | the top-level pages |
 | `feed.xml` | Atom feed of listed articles (`/feed.xml`), templated over the same `article-list.html` query |
