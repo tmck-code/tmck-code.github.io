@@ -77,7 +77,13 @@ header{grid-column:2;grid-row:1}main{grid-column:2;grid-row:2}footer{grid-column
 .pcard b{font-family:var(--display);font-size:1.15rem}.pcard span:last-child{color:var(--ink2);font-size:.93rem}
 .pcard .ptag{font-family:var(--mono);font-size:.75rem;letter-spacing:.09em;text-transform:uppercase;color:var(--accent)}
 .pcard:hover,.pcard[aria-pressed="true"]{border-color:var(--accent);background:var(--claim-soft)}
-body:not([data-path]) main,body:not([data-path]) .side{display:none}
+html{scrollbar-gutter:stable}
+body:not([data-path]) main{display:none}
+body:not([data-path]) .side{visibility:hidden}
+main{transition:opacity .16s ease}main.out{opacity:0}
+.toc li{transition:opacity .25s ease}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+section.enter{animation:rise .42s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--i,0)*70ms)}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -419,18 +425,31 @@ $("srclist").replaceChildren(...SOURCES.map(([t,u])=>el("li",{},t+": ",el("a",{h
 // Path picker: show only the sections of the chosen path. ?path= keeps the choice in the URL; a #section link picks its path.
 (function(){
   const cards=[...document.querySelectorAll(".pcard")],secs=[...document.querySelectorAll("main section[data-paths]")];
-  const links=[...document.querySelectorAll(".toc a")];
+  const links=[...document.querySelectorAll(".toc a")],main=document.querySelector("main"),picker=document.querySelector(".paths");
   const valid=cards.map(c=>c.dataset.path);
-  const show=(p,push)=>{
+  const still=matchMedia("(prefers-reduced-motion:reduce)");
+  const apply=(p,animate)=>{
     document.body.dataset.path=p;
     cards.forEach(c=>c.setAttribute("aria-pressed",String(c.dataset.path===p)));
-    secs.forEach(s=>{s.hidden=!s.dataset.paths.split(" ").includes(p)});
+    let i=0;
+    secs.forEach(s=>{s.hidden=!s.dataset.paths.split(" ").includes(p);s.classList.remove("enter");
+      if(!s.hidden&&animate){void s.offsetWidth;s.style.setProperty("--i",i++);s.classList.add("enter")}});
     links.forEach(a=>{const t=document.getElementById(a.getAttribute("href").slice(1));a.parentElement.hidden=!!(t&&t.hidden)});
-    const first=secs.find(s=>!s.hidden);if(first)first.style.borderTop="0";secs.filter(s=>s!==first).forEach(s=>s.style.borderTop="");
-    if(push){const u=new URL(location);u.searchParams.set("path",p);u.hash="";history.pushState({path:p},"",u)}
+    const first=secs.find(s=>!s.hidden);secs.forEach(s=>s.style.borderTop=s===first?"0":"");
     dispatchEvent(new Event("scroll"));
   };
-  cards.forEach(c=>c.addEventListener("click",()=>{show(c.dataset.path,true);document.querySelector(".paths").scrollIntoView({block:"start"})}));
+  const choose=(p)=>{
+    if(document.body.dataset.path===p)return;
+    const u=new URL(location);u.searchParams.set("path",p);u.hash="";history.pushState({path:p},"",u);
+    if(still.matches){apply(p,false);return}
+    // Bring the cards back into view only if the reader is below them; never jump down.
+    const top=picker.getBoundingClientRect().top;
+    if(top<0)scrollTo({top:scrollY+top-16,behavior:"smooth"});
+    if(!document.body.dataset.path){apply(p,true);return}
+    main.classList.add("out");
+    setTimeout(()=>{apply(p,true);main.classList.remove("out")},170);
+  };
+  cards.forEach(c=>c.addEventListener("click",()=>choose(c.dataset.path)));
   const fromUrl=()=>{
     const q=new URLSearchParams(location.search).get("path");
     if(valid.includes(q))return q;
@@ -438,7 +457,7 @@ $("srclist").replaceChildren(...SOURCES.map(([t,u])=>el("li",{},t+": ",el("a",{h
     const sec=t&&t.closest("section[data-paths]");
     return sec?sec.dataset.paths.split(" ")[0]:null;
   };
-  const init=()=>{const p=fromUrl();if(p)show(p,false);else{delete document.body.dataset.path;cards.forEach(c=>c.setAttribute("aria-pressed","false"))}};
+  const init=()=>{const p=fromUrl();if(p)apply(p,false);else{delete document.body.dataset.path;cards.forEach(c=>c.setAttribute("aria-pressed","false"))}};
   addEventListener("popstate",init);
   init();
   if(location.hash){const t=document.getElementById(location.hash.slice(1));if(t&&!t.closest("[hidden]"))t.scrollIntoView()}
