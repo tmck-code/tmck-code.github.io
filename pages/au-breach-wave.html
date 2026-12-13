@@ -77,6 +77,12 @@ header{grid-column:2;grid-row:1}main{grid-column:2;grid-row:2}footer{grid-column
 .pcard b{font-family:var(--display);font-size:1.15rem}.pcard span:last-child{color:var(--ink2);font-size:.93rem}
 .pcard .ptag{font-family:var(--mono);font-size:.75rem;letter-spacing:.09em;text-transform:uppercase;color:var(--accent)}
 .pcard:hover,.pcard[aria-pressed="true"]{border-color:var(--accent);background:var(--claim-soft)}
+.glossary{margin-top:18px;background:var(--raised);border:1px solid var(--rule);border-radius:10px}
+.glossary summary{cursor:pointer;list-style:none;padding:12px 16px;font-family:var(--display);font-weight:700;display:flex;justify-content:space-between;align-items:center}
+.glossary summary::-webkit-details-marker{display:none}
+.glossary summary::after{content:"+";font-family:var(--mono);color:var(--accent);font-size:1.2rem;line-height:1;transition:transform .2s ease}
+.glossary[open] summary::after{transform:rotate(45deg)}
+.glossary .gloss{padding:4px 16px 16px;border-top:1px solid var(--rule);padding-top:12px}
 html{scrollbar-gutter:stable}
 body:not([data-path]) main{display:none}
 body:not([data-path]) .side{visibility:hidden}
@@ -93,6 +99,19 @@ section.enter{animation:rise .42s cubic-bezier(.2,.7,.2,1) both;animation-delay:
   <div class="brand"><img src="au-breach-wave/assets/logo-mark.svg" alt="tmck-code robot mark"><p class="kicker">Australia · 2026-12-11</p></div>
   <h1>Media vs reality in Australia’s breach wave</h1>
   <p class="dek">A plain-English guide to two weeks of hacking headlines. Several separate stories were reported together, which makes them look like one big attack. They are not.</p>
+  <details class="glossary">
+    <summary>Plain words for the jargon</summary>
+    <dl class="gloss">
+      <dt>Data breach</dt><dd>Someone got at information they should not have. It does not always mean the data was copied or published.</dd>
+      <dt>DDoS</dt><dd>Flooding a website or app with junk traffic so it stops working. Nothing is stolen. It is like jamming a phone line, not breaking into the building.</dd>
+      <dt>Social engineering</dt><dd>Tricking a person, for example phoning a help desk and pretending to be a staff member who forgot their password.</dd>
+      <dt>Phishing</dt><dd>A fake email or text that tricks you into handing over a password or clicking a harmful link.</dd>
+      <dt>Supplier breach</dt><dd>The company you dealt with was not broken into. Another business that held your data on its behalf was.</dd>
+      <dt>Second login step</dt><dd>A code from an app, or similar, on top of your password. Also called MFA or 2FA.</dd>
+      <dt>“Claimed”</dt><dd>The criminals say so, and nobody independent has checked. Criminals have reasons to exaggerate.</dd>
+      <dt>ASD, APRA, ASIC</dt><dd>ASD is the federal government’s cyber security agency. APRA and ASIC are the financial regulators.</dd>
+    </dl>
+  </details>
   <nav class="paths" aria-label="Choose a section">
     <p class="kicker">Choose where to start</p>
     <div class="pgrid">
@@ -112,8 +131,6 @@ section.enter{animation:rise .42s cubic-bezier(.2,.7,.2,1) both;animation-delay:
     <li><a href="#scams">The real cost: scams</a></li>
     <li><a href="#advice">What to do</a></li>
     <li><a href="#incidents">All 24 incidents</a></li>
-    <li><a href="#gaps">Still not known</a></li>
-    <li><a href="#words">Plain words</a></li>
   </ul>
 </nav>
 
@@ -284,40 +301,6 @@ section.enter{animation:rise .42s cubic-bezier(.2,.7,.2,1) both;animation-delay:
   <div id="rows"></div>
 </section>
 
-<section id="gaps" data-paths="media" aria-labelledby="h-gaps">
-  <p class="step">8 · Unknowns</p>
-  <h2 id="h-gaps">What is still not known</h2>
-  <ul>
-    <li>How the attackers got in, for most of the 24.</li>
-    <li>When each break-in began. Only 5 of 24 have said.</li>
-    <li>Whether data was taken in the second Woolworths incident.</li>
-    <li>Whether the unnamed provider behind Boost Juice and Crown is the same one.</li>
-    <li>Whether the criminals’ data is new, old or recompiled. No sample is verified.</li>
-    <li>The hotel group’s name. Captions say “Adena”; probably Adina, unconfirmed.</li>
-  </ul>
-  <h3>Limits of this review</h3>
-  <ul>
-    <li>Most sources are news reports that relay company statements.</li>
-    <li>Several company statements and ASX filings could not be read directly.</li>
-    <li>Figures may change as companies update their statements.</li>
-  </ul>
-  <details style="margin-top:16px"><summary style="cursor:pointer;font-weight:700">Main sources for the coverage and background</summary><ul class="fine" id="srclist" style="overflow-wrap:anywhere;margin-top:10px"></ul></details>
-</section>
-
-<section id="words" data-paths="media ai act" aria-labelledby="h-words">
-  <p class="step">9 · Glossary</p>
-  <h2 id="h-words">Plain words for the jargon</h2>
-  <dl class="gloss card" style="margin-top:14px">
-    <dt>Data breach</dt><dd>Someone got at information they should not have. It does not always mean the data was copied or published.</dd>
-    <dt>DDoS</dt><dd>Flooding a website or app with junk traffic so it stops working. Nothing is stolen. It is like jamming a phone line, not breaking into the building.</dd>
-    <dt>Social engineering</dt><dd>Tricking a person, for example phoning a help desk and pretending to be a staff member who forgot their password.</dd>
-    <dt>Phishing</dt><dd>A fake email or text that tricks you into handing over a password or clicking a harmful link.</dd>
-    <dt>Supplier breach</dt><dd>The company you dealt with was not broken into. Another business that held your data on its behalf was.</dd>
-    <dt>Second login step</dt><dd>A code from an app, or similar, on top of your password. Also called MFA or 2FA.</dd>
-    <dt>“Claimed”</dt><dd>The criminals say so, and nobody independent has checked. Criminals have reasons to exaggerate.</dd>
-    <dt>ASD, APRA, ASIC</dt><dd>ASD is the federal government’s cyber security agency. APRA and ASIC are the financial regulators.</dd>
-  </dl>
-</section>
 </main>
 
 <footer style="padding-top:18px;padding-bottom:40px;border-top:1px solid var(--rule)"><p class="fine">tmck-code · Status as of 2026-12-11. Condensed from the full writeup. The scam-loss section was added afterwards from the National Anti-Scam Centre and OAIC figures it cites.</p></footer>
