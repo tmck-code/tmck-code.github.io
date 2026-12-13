@@ -72,6 +72,13 @@ header{grid-column:2;grid-row:1}main{grid-column:2;grid-row:2}footer{grid-column
 .gloss{margin:0;display:grid;grid-template-columns:minmax(110px,170px) 1fr;gap:6px 14px;font-size:.93rem}.gloss dt{font-weight:700}.gloss dd{margin:0;color:var(--ink2)}
 @media (max-width:560px){.inc summary{grid-template-columns:18px 1fr}.inc summary span{grid-column:2}.inc dl{margin-left:0;grid-template-columns:1fr}.bar{grid-template-columns:1fr}.bar .trk{flex-wrap:wrap}.gloss{grid-template-columns:1fr}.gloss dd{margin-bottom:6px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.paths{margin-top:26px}.pgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:8px}
+.pcard{display:grid;gap:6px;align-content:start;text-align:left;font:inherit;color:var(--ink);background:var(--raised);border:1px solid var(--rule);border-left:6px solid var(--accent);border-radius:10px;padding:14px 16px;cursor:pointer}
+.pcard b{font-family:var(--display);font-size:1.15rem}.pcard span:last-child{color:var(--ink2);font-size:.93rem}
+.pcard .ptag{font-family:var(--mono);font-size:.75rem;letter-spacing:.09em;text-transform:uppercase;color:var(--accent)}
+.pcard:hover,.pcard[aria-pressed="true"]{border-color:var(--accent);background:var(--claim-soft)}
+body:not([data-path]) main,body:not([data-path]) .side{display:none}
+[hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -80,7 +87,14 @@ header{grid-column:2;grid-row:1}main{grid-column:2;grid-row:2}footer{grid-column
   <div class="brand"><img src="au-breach-wave/assets/logo-mark.svg" alt="tmck-code robot mark"><p class="kicker">Australia · 2026-12-11</p></div>
   <h1>Media vs reality in Australia’s breach wave</h1>
   <p class="dek">A plain-English guide to two weeks of hacking headlines. Several separate stories were reported together, which makes them look like one big attack. They are not.</p>
-  <p class="dek"><a href="au-breach-wave-slides.html">View this page as slides →</a></p>
+  <nav class="paths" aria-label="Choose a section">
+    <p class="kicker">Choose where to start</p>
+    <div class="pgrid">
+      <button type="button" class="pcard" data-path="media" aria-pressed="false"><span class="ptag">Media</span><b>Stories in the media</b><span>24 incidents, what is confirmed, how much data and how they got in.</span></button>
+      <button type="button" class="pcard" data-path="ai" aria-pressed="false"><span class="ptag">AI</span><b>Role of AI</b><span>What AI and quantum computing did and did not do here.</span></button>
+      <button type="button" class="pcard" data-path="act" aria-pressed="false"><span class="ptag">Act</span><b>What should I do?</b><span>The real cost is scams. Steps for logins, devices and your data.</span></button>
+    </div>
+  </nav>
 </header>
 <nav class="side" aria-label="Sections">
   <ul class="toc">
@@ -99,7 +113,7 @@ header{grid-column:2;grid-row:1}main{grid-column:2;grid-row:2}footer{grid-column
 
 <main>
 
-<section id="media" aria-labelledby="h-media">
+<section id="media" data-paths="media" aria-labelledby="h-media">
   <p class="step">Start here</p>
   <h2 id="h-media">How the news tangles this up</h2>
   <p class="lead">Over about two weeks, four unrelated stories ran in the same bulletins and under the same headlines.</p>
@@ -123,7 +137,7 @@ header{grid-column:2;grid-row:1}main{grid-column:2;grid-row:2}footer{grid-column
   <aside class="callout"><p class="cl-l">Why this matters to you</p><p>The mix-up points worry at the wrong things.</p><ul><li>Nothing here suggests super-powered AI or broken encryption.</li><li>The real risk for most people is ordinary: a scam call or text that uses leaked details to sound genuine.</li></ul><p><a href="#scams">What scams cost Australians last year</a> · <a href="#advice">What to do about that</a></p></aside>
 </section>
 
-<section id="what" aria-labelledby="h-what">
+<section id="what" data-paths="media" aria-labelledby="h-what">
   <p class="step">1 · What happened</p>
   <h2 id="h-what">What actually happened</h2>
   <p class="lead">24 organisations, grouped by what each one says happened.</p>
@@ -145,7 +159,7 @@ header{grid-column:2;grid-row:1}main{grid-column:2;grid-row:2}footer{grid-column
   </table></div>
 </section>
 
-<section id="size" aria-labelledby="h-size">
+<section id="size" data-paths="media" aria-labelledby="h-size">
   <p class="step">2 · How much data</p>
   <h2 id="h-size">How much data was involved</h2>
   <p class="lead">Four counts are confirmed by the company. The rest are the attackers’ own numbers.</p>
@@ -160,7 +174,7 @@ header{grid-column:2;grid-row:1}main{grid-column:2;grid-row:2}footer{grid-column
   </ul>
 </section>
 
-<section id="how" aria-labelledby="h-how">
+<section id="how" data-paths="media" aria-labelledby="h-how">
   <p class="step">3 · How they got in</p>
   <h2 id="h-how">How the attackers got in</h2>
   <p class="lead">Mostly unknown, and low-tech where known. Only 7 of 24 ways in are confirmed, and four of those are “it was our supplier”.</p>
@@ -177,7 +191,7 @@ header{grid-column:2;grid-row:1}main{grid-column:2;grid-row:2}footer{grid-column
   <aside class="callout warn"><p class="cl-l">What the coverage left out</p><p>The 10 December bulletins presented the NAB outage as part of a hacking wave, alongside AI and quantum.</p><p>None of the four reviewed explained that outages like this have a twenty-year history, or that the usual follow-up is scam calls and fake emails that use the outage as their story.</p></aside>
 </section>
 
-<section id="ai" aria-labelledby="h-ai">
+<section id="ai" data-paths="ai" aria-labelledby="h-ai">
   <p class="step">4 · AI and quantum</p>
   <h2 id="h-ai">AI and quantum computing</h2>
   <p class="lead">Nobody has publicly linked any of these incidents to AI, quantum computing or broken encryption.</p>
@@ -201,7 +215,7 @@ header{grid-column:2;grid-row:1}main{grid-column:2;grid-row:2}footer{grid-column
   </ul>
 </section>
 
-<section id="scams" aria-labelledby="h-scams">
+<section id="scams" data-paths="act" aria-labelledby="h-scams">
   <p class="step">5 · The real cost</p>
   <h2 id="h-scams">The real cost: scams</h2>
   <p class="lead">The headlines were about AI and broken encryption. The money Australians actually lose goes to scammers, and leaked details make scams easier to believe.</p>
@@ -234,7 +248,7 @@ header{grid-column:2;grid-row:1}main{grid-column:2;grid-row:2}footer{grid-column
   <p class="fine">Sources: National Anti-Scam Centre, <a href="https://www.nasc.gov.au/reports-and-publications/targeting-scams/targeting-scams-report-of-the-national-anti-scam-centre-on-scams-data-and-activity-2025">Targeting Scams report for 2025</a> (March 2026), which combines reports to Scamwatch, ReportCyber, IDCARE, the Australian Financial Crimes Exchange and ASIC, and the <a href="https://www.accc.gov.au/media-release/continued-action-critical-to-combat-fraud-as-annual-scam-losses-exceed-2-billion">ACCC media release</a> on it. Breach count: <a href="https://www.oaic.gov.au/news/media-centre/data-breach-notifications-increase-to-all-time-high-in-2025,-new-ndb-stats-show">OAIC notifiable data breach statistics for 2025</a>. The per-day figure is $2.18 billion divided by 365.</p>
 </section>
 
-<section id="advice" aria-labelledby="h-adv">
+<section id="advice" data-paths="act" aria-labelledby="h-adv">
   <p class="step">6 · What to do</p>
   <h2 id="h-adv">What to do</h2>
   <p class="lead">No customer password would have prevented these leaks. They came through companies, their suppliers or staff accounts.</p>
@@ -252,7 +266,7 @@ header{grid-column:2;grid-row:1}main{grid-column:2;grid-row:2}footer{grid-column
   <p class="fine" style="margin-top:10px">Items 1 and 2 are the best supported. Items 3 to 7 follow ASD principles without a primary source for every detail.</p>
 </section>
 
-<section id="incidents" aria-labelledby="h-inc">
+<section id="incidents" data-paths="media" aria-labelledby="h-inc">
   <p class="step">7 · Reference</p>
   <h2 id="h-inc">All 24 incidents</h2>
   <p class="lead">Select a row for what data was involved and where the information comes from.</p>
@@ -264,7 +278,7 @@ header{grid-column:2;grid-row:1}main{grid-column:2;grid-row:2}footer{grid-column
   <div id="rows"></div>
 </section>
 
-<section id="gaps" aria-labelledby="h-gaps">
+<section id="gaps" data-paths="media" aria-labelledby="h-gaps">
   <p class="step">8 · Unknowns</p>
   <h2 id="h-gaps">What is still not known</h2>
   <ul>
@@ -284,7 +298,7 @@ header{grid-column:2;grid-row:1}main{grid-column:2;grid-row:2}footer{grid-column
   <details style="margin-top:16px"><summary style="cursor:pointer;font-weight:700">Main sources for the coverage and background</summary><ul class="fine" id="srclist" style="overflow-wrap:anywhere;margin-top:10px"></ul></details>
 </section>
 
-<section id="words" aria-labelledby="h-words">
+<section id="words" data-paths="media ai act" aria-labelledby="h-words">
   <p class="step">9 · Glossary</p>
   <h2 id="h-words">Plain words for the jargon</h2>
   <dl class="gloss card" style="margin-top:14px">
@@ -394,13 +408,40 @@ $("srclist").replaceChildren(...SOURCES.map(([t,u])=>el("li",{},t+": ",el("a",{h
   const links=[...document.querySelectorAll(".toc a")],secs=links.map(a=>document.getElementById(a.getAttribute("href").slice(1)));
   let lock=null,tick=false;
   const mark=(s)=>links.forEach((a,i)=>a.classList.toggle("on",secs[i]===s));
-  const current=()=>{let c=null;for(const s of secs){if(s&&s.getBoundingClientRect().top<=140)c=s}
-    if(innerHeight+scrollY>=document.documentElement.scrollHeight-4)c=secs[secs.length-1];return c};
+  const current=()=>{let c=null;for(const s of secs){if(s&&!s.hidden&&s.getBoundingClientRect().top<=140)c=s}
+    if(innerHeight+scrollY>=document.documentElement.scrollHeight-4)c=secs.filter(x=>x&&!x.hidden).pop()||c;return c};
   const update=()=>{tick=false;mark(lock||current())};
   addEventListener("scroll",()=>{if(!tick){tick=true;requestAnimationFrame(update)}},{passive:true});
   links.forEach((a,i)=>a.addEventListener("click",()=>{lock=secs[i];mark(lock)}));
   ["wheel","touchmove","keydown","mousedown"].forEach(ev=>addEventListener(ev,(e)=>{if(e.type==="mousedown"&&e.target.closest(".toc"))return;if(lock){lock=null;requestAnimationFrame(update)}},{passive:true}));
   update();
+})();
+// Path picker: show only the sections of the chosen path. ?path= keeps the choice in the URL; a #section link picks its path.
+(function(){
+  const cards=[...document.querySelectorAll(".pcard")],secs=[...document.querySelectorAll("main section[data-paths]")];
+  const links=[...document.querySelectorAll(".toc a")];
+  const valid=cards.map(c=>c.dataset.path);
+  const show=(p,push)=>{
+    document.body.dataset.path=p;
+    cards.forEach(c=>c.setAttribute("aria-pressed",String(c.dataset.path===p)));
+    secs.forEach(s=>{s.hidden=!s.dataset.paths.split(" ").includes(p)});
+    links.forEach(a=>{const t=document.getElementById(a.getAttribute("href").slice(1));a.parentElement.hidden=!!(t&&t.hidden)});
+    const first=secs.find(s=>!s.hidden);if(first)first.style.borderTop="0";secs.filter(s=>s!==first).forEach(s=>s.style.borderTop="");
+    if(push){const u=new URL(location);u.searchParams.set("path",p);u.hash="";history.pushState({path:p},"",u)}
+    dispatchEvent(new Event("scroll"));
+  };
+  cards.forEach(c=>c.addEventListener("click",()=>{show(c.dataset.path,true);document.querySelector(".paths").scrollIntoView({block:"start"})}));
+  const fromUrl=()=>{
+    const q=new URLSearchParams(location.search).get("path");
+    if(valid.includes(q))return q;
+    const t=location.hash&&document.getElementById(location.hash.slice(1));
+    const sec=t&&t.closest("section[data-paths]");
+    return sec?sec.dataset.paths.split(" ")[0]:null;
+  };
+  const init=()=>{const p=fromUrl();if(p)show(p,false);else{delete document.body.dataset.path;cards.forEach(c=>c.setAttribute("aria-pressed","false"))}};
+  addEventListener("popstate",init);
+  init();
+  if(location.hash){const t=document.getElementById(location.hash.slice(1));if(t&&!t.closest("[hidden]"))t.scrollIntoView()}
 })();
 </script>
 </body>
