@@ -118,9 +118,9 @@
     confirm, and the guide prints as a 19-page PDF.
 - name: local-stream-cameras
   group: shortlists
-  title: 'Cameras that stream locally: RTMP, IR and pan/tilt'
+  title: 'Cameras that stream locally: RTMP, IR and Linux control'
   url: https://tmck-code.github.io/pages/local-stream-cameras/index.html
   blurb: >-
     Cameras that stream over a local LAN without the internet, compared for
-    RTSP/RTMP push or pull, infrared night vision, microphone options, PoE and
-    pan/tilt, against what a GoPro Hero 8 already does.
+    RTSP/RTMP push or pull, infrared night vision, microphone options, PoE,
+    pan/tilt and Linux CLI or library control, against what a GoPro Hero 8 does.
