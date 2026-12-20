@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cameras that stay on your LAN — local RTMP, IR and Linux control</title>
-<meta name="description" content="A camera shortlist for local-only streaming: RTSP/RTMP over LAN, infrared night vision, built-in or line-in audio, PoE, pan/tilt and Linux CLI or library control, compared against a GoPro Hero 8.">
+<meta name="description" content="Indoor and outdoor cameras you can buy in Australia for local-only streaming: RTSP/RTMP over LAN, infrared night vision, built-in or line-in audio, PoE, pan/tilt and Linux CLI or library control.">
 <script>
 /* Set theme before first paint: stored choice, else OS preference. */
 (function () {
@@ -199,6 +199,7 @@ p { margin: 0; }
 .tag::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--signal); }
 .tag--ir::before { background: var(--ir); }
 .tag--control::before { background: var(--good); }
+.tag--space::before { background: var(--amber); }
 
 /* viewfinder */
 .viewfinder {
@@ -269,7 +270,7 @@ section { padding-top: 26px; padding-bottom: 26px; }
 
 /* picks */
 .picks { padding-top: clamp(34px, 5vw, 58px); }
-.pick-grid { display: grid; grid-template-columns: 1.2fr 1fr 1fr; gap: 14px; }
+.pick-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
 .pick {
   position: relative;
   display: flex; flex-direction: column;
@@ -418,9 +419,46 @@ select {
 }
 .view-toggle button + button { border-left: 1px solid var(--line); }
 .view-toggle button[aria-pressed="true"] { background: var(--panel-2); color: var(--ink); font-weight: 700; }
-.result-count { font-family: var(--mono); font-size: .74rem; color: var(--muted); margin: 12px 0 18px; }
+.result-count { font-family: var(--mono); font-size: .74rem; color: var(--muted); margin: 14px 0 18px; }
+
+/* price filter */
+.price-filter {
+  display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 14px 24px; align-items: center;
+  padding: 16px 0 14px; border-bottom: 1px solid var(--line); margin-bottom: 14px;
+}
+.price-head h3 { font-family: var(--display); font-size: 1.05rem; font-weight: 650; letter-spacing: -.01em; }
+.price-head p { margin-top: 4px; font-size: .75rem; line-height: 1.4; color: var(--muted); max-width: 30ch; }
+.price-body { width: 100%; max-width: 860px; min-width: 0; }
+.price-readout { display: flex; align-items: baseline; gap: 8px; font-family: var(--mono); font-size: .82rem; color: var(--ink); margin-bottom: 8px; }
+.price-readout-k { color: var(--muted); font-size: .66rem; }
+.price-readout output { font-weight: 600; }
+.price-dash { color: var(--muted); }
+.price-chart { display: flex; align-items: flex-end; gap: 2px; height: 64px; }
+.price-bar { flex: 1; min-height: 2px; border-radius: 2px 2px 0 0; background: var(--muted); opacity: .24; transition: opacity .15s ease, background-color .15s ease; }
+.price-bar.is-active { background: var(--signal); opacity: .88; }
+.price-bar.is-empty { background: var(--line); opacity: .75; }
+.price-slider { position: relative; height: 28px; margin-top: -2px; }
+.price-track { position: absolute; left: 0; right: 0; top: 50%; height: 4px; transform: translateY(-50%); background: var(--line); border-radius: 999px; }
+.price-track-fill { position: absolute; top: 0; bottom: 0; border-radius: inherit; background: var(--signal); }
+.price-slider input[type="range"] { position: absolute; left: 0; top: 0; width: 100%; height: 28px; margin: 0; background: none; -webkit-appearance: none; appearance: none; pointer-events: none; }
+.price-slider input[type="range"]:focus { outline: none; }
+.price-slider input[type="range"]::-webkit-slider-runnable-track { height: 28px; background: transparent; border: 0; }
+.price-slider input[type="range"]::-moz-range-track { height: 28px; background: transparent; border: 0; }
+.price-slider input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; pointer-events: auto; width: 18px; height: 18px; margin-top: 5px; border-radius: 50%; background: var(--ink); border: 3px solid var(--bg); box-shadow: 0 0 0 1px var(--line-strong); cursor: grab; }
+.price-slider input[type="range"]::-moz-range-thumb { pointer-events: auto; width: 14px; height: 14px; border-radius: 50%; background: var(--ink); border: 3px solid var(--bg); box-shadow: 0 0 0 1px var(--line-strong); cursor: grab; }
+.price-slider input[type="range"]:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 3px var(--signal); }
+.price-slider input[type="range"]:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 3px var(--signal); }
+.price-ticks { position: relative; height: 18px; font-family: var(--mono); font-size: .64rem; color: var(--muted); }
+.price-ticks span { position: absolute; top: 5px; transform: translateX(-50%); white-space: nowrap; }
+.price-ticks span:first-child { transform: none; }
+.price-ticks span:last-child { transform: translateX(-100%); }
 
 /* cards */
+.camera-groups { display: block; }
+.env-group + .env-group { margin-top: 30px; }
+.env-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+.env-head h3 { font-family: var(--display); font-size: 1.45rem; font-weight: 650; letter-spacing: -.02em; }
+.env-head span { font-family: var(--mono); font-size: .7rem; color: var(--muted); }
 .camera-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
 .cam-card {
   position: relative;
@@ -440,6 +478,9 @@ select {
 .cam-card[data-tier="pro"]::before { background: var(--amber); }
 .cam-card[data-tier="baseline"] { background: repeating-linear-gradient(135deg, var(--panel), var(--panel) 12px, var(--panel-2) 12px, var(--panel-2) 13px); border-style: dashed; }
 .cam-card[data-tier="baseline"]::before { background: var(--muted); }
+.cam-top { display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 8px 12px; margin-bottom: 14px; }
+.cam-price { font-family: var(--display); font-size: clamp(1.25rem, 2vw, 1.55rem); font-weight: 700; line-height: 1.05; letter-spacing: -.02em; color: var(--ink); }
+.cam-price small { display: block; font-family: var(--mono); font-size: .65rem; font-weight: 400; letter-spacing: 0; color: var(--muted); margin-top: 3px; }
 .cam-intro { display: grid; grid-template-columns: 156px minmax(0, 1fr); gap: 16px; align-items: start; }
 .cam-media {
   aspect-ratio: 1;
@@ -493,9 +534,7 @@ select {
 .linux-detail { font-size: .78rem; color: var(--ink-2); margin-top: 4px; line-height: 1.45; }
 .linux-links { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: .76rem; margin-top: 7px; }
 .linux-links a { color: var(--signal); }
-.cam-foot { display: flex; align-items: flex-end; justify-content: space-between; gap: 14px; margin-top: auto; padding-top: 18px; }
-.cam-price { font-family: var(--mono); font-size: .82rem; color: var(--ink); }
-.cam-price small { display: block; font-size: .66rem; color: var(--muted); margin-top: 2px; }
+.cam-foot { display: flex; align-items: flex-end; justify-content: flex-end; gap: 14px; margin-top: auto; padding-top: 18px; }
 .cam-links { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px 12px; font-size: .78rem; }
 .cam-links a { color: var(--signal); }
 
@@ -517,6 +556,9 @@ tbody tr:hover { background: color-mix(in srgb, var(--panel-2) 55%, transparent)
 .tbl-role { display: inline-block; margin-top: 5px; font-family: var(--mono); font-size: .64rem; color: var(--ir); }
 .tbl-stream-push { color: var(--ir); }
 .tbl-stream-pull { color: var(--signal); }
+.tbl-group th { background: var(--panel-2); color: var(--ink); font-family: var(--display); font-size: 1rem; font-weight: 650; letter-spacing: -.01em; padding: 9px 12px; border-bottom: 1px solid var(--line); }
+.tbl-price strong { display: block; font-family: var(--display); font-size: 1.05rem; font-weight: 650; color: var(--ink); }
+.tbl-price span { display: block; color: var(--muted); font-size: .72rem; margin-top: 2px; }
 .tbl-note { color: var(--ink-2); min-width: 210px; }
 .tbl-linux { min-width: 200px; }
 .tbl-linux .linux-badge { display: inline-block; margin-bottom: 5px; }
@@ -553,6 +595,8 @@ tbody tr:hover { background: color-mix(in srgb, var(--panel-2) 55%, transparent)
   .section-head { display: block; }
   .section-head p { margin-top: 10px; }
   .flow-grid { grid-template-columns: 1fr; }
+  .price-filter { grid-template-columns: 1fr; gap: 10px; }
+  .price-head p { max-width: none; }
   .camera-grid { grid-template-columns: 1fr; }
   .spec-grid { grid-template-columns: 1fr 1fr; }
   .ladder-row { grid-template-columns: 108px minmax(0, 1fr) 74px; gap: 8px; }
@@ -571,6 +615,7 @@ tbody tr:hover { background: color-mix(in srgb, var(--panel-2) 55%, transparent)
   .ladder-row b { text-align: left; }
   .cam-foot { flex-direction: column; align-items: flex-start; }
   .cam-links { justify-content: flex-start; }
+  .price-ticks { font-size: .58rem; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
@@ -593,9 +638,9 @@ tbody tr:hover { background: color-mix(in srgb, var(--panel-2) 55%, transparent)
 <main>
   <section class="hero wrap" aria-labelledby="page-title">
     <div>
-      <p class="meta">Field notes · checked 20 December 2026 · 11 candidates + your GoPro</p>
+      <p class="meta">Field notes · checked 21 December 2026 · 13 options you can buy in Australia</p>
       <h1 id="page-title">Cameras that stay on your LAN, <span class="ir-text">with the lights off.</span></h1>
-      <p class="lede">My GoPro Hero 8 already pushes RTMP to a server at home. I wanted the rest: infrared night vision, a microphone worth using, pan and tilt, low latency, an Ethernet port that never phones home, and control from Linux. These are the cameras that come closest — all of them stream locally without a cloud account.</p>
+      <p class="lede">My GoPro Hero 8 already pushes RTMP to a server at home. I wanted the rest: infrared night vision, a microphone worth using, pan and tilt, low latency, an Ethernet port that never phones home, and control from Linux. These are the indoor and outdoor cameras that come closest — all stream locally without a cloud account, and every option can be bought in Australia.</p>
       <div class="hero-actions">
         <a class="btn btn--primary" href="#shortlist">Jump to the shortlist</a>
         <a class="btn" href="#local-rtmp">How local RTMP works</a>
@@ -606,6 +651,7 @@ tbody tr:hover { background: color-mix(in srgb, var(--panel-2) 55%, transparent)
         <span class="tag tag--ir">IR night vision</span>
         <span class="tag">PoE / Ethernet</span>
         <span class="tag tag--control">Linux CLI / library</span>
+        <span class="tag tag--space">Indoor &amp; outdoor</span>
       </div>
     </div>
 
@@ -657,11 +703,11 @@ tbody tr:hover { background: color-mix(in srgb, var(--panel-2) 55%, transparent)
   <section class="picks wrap" aria-labelledby="picks-title">
     <div class="section-head">
       <h2 id="picks-title">The short answer</h2>
-      <p>Three different compromises, depending on which requirement you refuse to lose.</p>
+      <p>Four compromises, depending on where you are putting the camera and which requirement you refuse to lose.</p>
     </div>
     <div class="pick-grid">
       <article class="pick pick--primary">
-        <p class="pick-role">Best overall</p>
+        <p class="pick-role">Best overall · outdoor</p>
         <h3>Reolink RLC-823S2</h3>
         <p>Every box is ticked: PoE+, 80 m IR, 16× optical zoom, auto-tracking, local RTSP/RTMP and the best Linux story here — an official CLI plus an MIT Python library.</p>
         <ul>
@@ -673,19 +719,29 @@ tbody tr:hover { background: color-mix(in srgb, var(--panel-2) 55%, transparent)
         <a href="#cam-reolink-rlc-823s2">See the full entry</a>
       </article>
       <article class="pick">
-        <p class="pick-role">If RTMP must push</p>
+        <p class="pick-role">Best indoor</p>
+        <h3>Reolink E1 Zoom</h3>
+        <p>The indoor Reolink: 4K, 3× optical zoom, 12 m IR, two-way audio, Ethernet or Wi-Fi 6, local RTSP/RTMP and the same Linux CLI and MIT library.</p>
+        <ul>
+          <li>Indoor only; DC power, no PoE</li>
+          <li>3× optical zoom and 12 m IR</li>
+          <li>About A$144–170</li>
+        </ul>
+        <a href="#cam-reolink-e1-zoom">See the full entry</a>
+      </article>
+      <article class="pick">
+        <p class="pick-role">If RTMP must push · outdoor</p>
         <h3>SUNBA Illuminati</h3>
         <p>The camera connects out to an RTMP URL itself, with 300 m IR, 25× zoom and a built-in mic plus an external mic option.</p>
         <ul>
           <li>1080p and H.264/AAC only</li>
           <li>Linux control is ONVIF only; no vendor CLI</li>
-          <li>Confirm a custom local URL before buying</li>
-          <li>PoE+ injector not included</li>
+          <li>A$550 from Amazon AU</li>
         </ul>
         <a href="#cam-sunba-illuminati">See the full entry</a>
       </article>
       <article class="pick">
-        <p class="pick-role">If RTMP must push + script it</p>
+        <p class="pick-role">Indoor RTMP push + Linux control</p>
         <h3>PTZOptics Move 4K</h3>
         <p>Pushes RTMP to a custom local URL and has official MIT examples for HTTP-CGI and VISCA over IP. There are no IR LEDs and no built-in mic.</p>
         <ul>
@@ -714,7 +770,7 @@ tbody tr:hover { background: color-mix(in srgb, var(--panel-2) 55%, transparent)
           <span class="flow-arrow">→</span>
           <span class="flow-node">player</span>
         </div>
-        <p class="flow-examples">Push models here: GoPro Hero 8 · SUNBA Illuminati · Canon CR-N100 · PTZOptics Move 4K</p>
+        <p class="flow-examples">Push models here: SUNBA Illuminati · Canon CR-N100 · PTZOptics Move 4K. Your GoPro Hero 8 does this too.</p>
       </article>
       <article class="flow-card">
         <h3>Pull: the camera serves the stream</h3>
@@ -768,7 +824,7 @@ tbody tr:hover { background: color-mix(in srgb, var(--panel-2) 55%, transparent)
       <article class="control-card control-card--pick">
         <p class="control-role">Most complete</p>
         <h3>Reolink: CLI + library</h3>
-        <p>The official <code>reolink-cli</code> is a free, proprietary prebuilt Linux binary (x86_64, arm64, armv7, armv6) with PTZ, presets, IR and spotlight, encoder settings, snapshots, stream URLs and JSON output. <code>reolink_aio</code> is the MIT-licensed Python library behind Home Assistant.</p>
+        <p>The official <code>reolink-cli</code> is a free, proprietary prebuilt Linux binary (x86_64, arm64, armv7, armv6) with PTZ, presets, IR and spotlight, encoder settings, snapshots, stream URLs and JSON output. <code>reolink_aio</code> is the MIT-licensed Python library behind Home Assistant. Both cover the indoor E1 Zoom and the outdoor RLC/TrackMix models.</p>
         <ul>
           <li>Official CLI binary, no Python required</li>
           <li>MIT library for scripts and automations</li>
@@ -800,7 +856,7 @@ tbody tr:hover { background: color-mix(in srgb, var(--panel-2) 55%, transparent)
         <ul>
           <li>Local Python library; no official CLI</li>
           <li>Camera account credentials required</li>
-          <li>No RTMP or PoE on the C520WS itself</li>
+          <li>No RTMP; both are DC-powered with no PoE (C520WS adds Ethernet; C225 is Wi-Fi only)</li>
         </ul>
         <div class="control-links">
           <a href="https://github.com/JurajNyiri/pytapo" target="_blank" rel="noopener">pytapo (MIT)</a>
@@ -808,14 +864,14 @@ tbody tr:hover { background: color-mix(in srgb, var(--panel-2) 55%, transparent)
       </article>
     </div>
     <div class="callout callout--info">
-      <p><strong>Also workable:</strong> Hikvision through its open ISAPI HTTP API (<code>hikvisionctl</code> for settings, <code>PTZcameraISAPI</code> for PTZ, both MIT); UniFi Protect through the MIT <code>uiprotect</code> CLI and library; SUNBA through generic ONVIF with python-onvif or PyPTZ. <strong>Weaker:</strong> the Canon CR-N100 has a community MIT Companion module but no standalone CLI, and the GoPro Hero 8 is not covered by GoPro's OpenGoPro SDK (which starts at HERO9).</p>
+      <p><strong>Also workable:</strong> Hikvision through its open ISAPI HTTP API (<code>hikvisionctl</code> for settings, <code>PTZcameraISAPI</code> for PTZ, both MIT); UniFi Protect through the MIT <code>uiprotect</code> CLI and library; SUNBA through generic ONVIF with python-onvif or PyPTZ. <strong>Weaker:</strong> the Canon CR-N100 has a community MIT Companion module but no standalone CLI. The GoPro Hero 8 baseline is outside the shortlist because it is discontinued and has no official Linux SDK.</p>
     </div>
   </section>
 
   <section class="shortlist wrap" id="shortlist" aria-labelledby="shortlist-title">
     <div class="section-head">
       <h2 id="shortlist-title">The shortlist</h2>
-      <p>Filter for the things you will not give up — including a Linux CLI or open-source control. The baseline GoPro stays in the list so you can see the gap.</p>
+      <p>Indoor and outdoor options you can buy in Australia. Filter by the things you will not give up, or set a price range.</p>
     </div>
 
     <div class="controls">
@@ -830,6 +886,13 @@ tbody tr:hover { background: color-mix(in srgb, var(--panel-2) 55%, transparent)
         <button class="chip" type="button" data-filter="oss" aria-pressed="false">Open-source control</button>
       </div>
       <div class="controls-right">
+        <label class="select-label" for="space">Space
+          <select id="space">
+            <option value="all">Indoor + outdoor</option>
+            <option value="indoor">Indoor</option>
+            <option value="outdoor">Outdoor</option>
+          </select>
+        </label>
         <label class="select-label" for="sort">Sort
           <select id="sort">
             <option value="rank">Best fit</option>
@@ -846,12 +909,41 @@ tbody tr:hover { background: color-mix(in srgb, var(--panel-2) 55%, transparent)
       </div>
     </div>
 
+    <div class="price-filter" aria-labelledby="price-title">
+      <div class="price-head">
+        <h3 id="price-title">Price</h3>
+        <p>Drag the handles to set a min and max in AUD. Log scale keeps the cheaper cameras easy to separate.</p>
+      </div>
+      <div class="price-body">
+        <div class="price-readout">
+          <span class="price-readout-k">AUD</span>
+          <output id="price-min-out" for="price-min">A$100</output>
+          <span class="price-dash">to</span>
+          <output id="price-max-out" for="price-max">A$5,000</output>
+        </div>
+        <div class="price-chart" id="price-chart" aria-hidden="true"></div>
+        <div class="price-slider">
+          <div class="price-track" aria-hidden="true"><div class="price-track-fill" id="price-track-fill"></div></div>
+          <input type="range" id="price-min" min="0" max="1000" step="1" value="0" aria-label="Minimum price in Australian dollars">
+          <input type="range" id="price-max" min="0" max="1000" step="1" value="1000" aria-label="Maximum price in Australian dollars">
+        </div>
+        <div class="price-ticks" aria-hidden="true">
+          <span style="left:0%">A$100</span>
+          <span style="left:23.5%">A$250</span>
+          <span style="left:41.1%">A$500</span>
+          <span style="left:58.9%">A$1,000</span>
+          <span style="left:76.6%">A$2,000</span>
+          <span style="left:100%">A$5,000</span>
+        </div>
+      </div>
+    </div>
+
     <p class="result-count" id="result-count" aria-live="polite"></p>
 
-    <div class="camera-grid" id="cards"></div>
+    <div class="camera-groups" id="cards"></div>
     <div class="table-wrap" id="table-wrap" hidden>
       <table>
-        <caption>All entries, side by side. Prices are indicative AUD unless marked otherwise.</caption>
+        <caption>All options, split into indoor and outdoor. Prices are indicative AUD from Australian retailers.</caption>
         <thead>
           <tr>
             <th scope="col">Camera</th>
@@ -870,7 +962,7 @@ tbody tr:hover { background: color-mix(in srgb, var(--panel-2) 55%, transparent)
     </div>
     <div class="empty" id="empty" hidden>
       <h3>No cameras match those filters</h3>
-      <p>Try turning one off — the shortlist needs to satisfy every active filter.</p>
+      <p>Try widening the price range or turning a feature filter off — every active filter has to match.</p>
       <button class="btn" type="button" id="reset-empty">Clear all filters</button>
     </div>
   </section>
@@ -885,11 +977,12 @@ tbody tr:hover { background: color-mix(in srgb, var(--panel-2) 55%, transparent)
           <li><strong>Microphone:</strong> security-camera built-in mics are serviceable, not studio. If the mic matters most, pick a camera with a 3.5 mm input and add a real microphone.</li>
           <li><strong>Latency:</strong> use wired Ethernet and RTSP or WebRTC via go2rtc for the lowest delay. RTMP works, but its server buffering adds to the path.</li>
           <li><strong>Linux control:</strong> a CLI or library that runs on Linux. Reolink's official CLI is a free proprietary binary; its <code>reolink_aio</code> library is MIT. Other entries count when an open-source library, examples or protocol client covers PTZ and settings.</li>
+          <li><strong>Availability:</strong> every option is sold in Australia; prices are AUD from Australian retailers or Amazon AU. The GoPro Hero 8 is discontinued and only used as the baseline in the intro.</li>
         </ul>
       </div>
       <div>
         <h2>Method and limits</h2>
-        <p>Compiled on 20 December 2026 from manufacturer product pages, spec sheets, support docs and linked open-source repositories. Prices are indicative Australian RRP or street prices; they move often and exclude shipping. Product photos are manufacturer images used for identification. No camera was bought or bench-tested for audio quality, glass-to-glass latency or Linux control. “Nice microphone” and control coverage are therefore judged from documented specs, API surfaces and repository scope, not hands-on tests.</p>
+        <p>Compiled on 21 December 2026 from manufacturer product pages, spec sheets, support docs and linked open-source repositories. Options are split into indoor and outdoor cameras and limited to models purchasable in Australia. Prices are indicative Australian RRP or street prices; they move often and exclude shipping. Product photos are manufacturer images used for identification. No camera was bought or bench-tested for audio quality, glass-to-glass latency or Linux control. “Nice microphone” and control coverage are therefore judged from documented specs, API surfaces and repository scope, not hands-on tests.</p>
         <p style="margin-top:12px">The closest thing to “LAN output” is plain Ethernet with PoE: every wired model here carries power and video on one RJ45 cable and serves the feed locally. Control APIs also stay on the LAN; none of the shortlisted control paths needs a cloud account.</p>
       </div>
     </div>
@@ -913,6 +1006,17 @@ tbody tr:hover { background: color-mix(in srgb, var(--panel-2) 55%, transparent)
   var countEl = document.getElementById('result-count');
   var emptyEl = document.getElementById('empty');
   var sortEl = document.getElementById('sort');
+  var spaceEl = document.getElementById('space');
+  var priceMinEl = document.getElementById('price-min');
+  var priceMaxEl = document.getElementById('price-max');
+  var priceMinOut = document.getElementById('price-min-out');
+  var priceMaxOut = document.getElementById('price-max-out');
+  var priceTrackFill = document.getElementById('price-track-fill');
+  var priceChartEl = document.getElementById('price-chart');
+  var PRICE_LO = 100;
+  var PRICE_HI = 5000;
+  var PRICE_BINS = 20;
+  var PRICE_MAX_V = 1000;
   var active = new Set();
   var view = 'cards';
 
@@ -965,74 +1069,150 @@ tbody tr:hover { background: color-mix(in srgb, var(--panel-2) 55%, transparent)
     });
   }
 
+  function formatAud(n) {
+    return 'A$' + Math.round(n).toLocaleString('en-AU');
+  }
+  function priceFromSlider(v) {
+    var p = PRICE_LO * Math.pow(PRICE_HI / PRICE_LO, v / PRICE_MAX_V);
+    return Math.round(p / 5) * 5;
+  }
+  function sliderFromPrice(p) {
+    var clamped = Math.max(PRICE_LO, Math.min(PRICE_HI, p));
+    return Math.log(clamped / PRICE_LO) / Math.log(PRICE_HI / PRICE_LO) * PRICE_MAX_V;
+  }
+  function matchesFeatures(c) {
+    var ok = true;
+    active.forEach(function (key) { if (!filters[key](c)) ok = false; });
+    if (spaceEl.value !== 'all' && c.environment !== spaceEl.value) ok = false;
+    return ok;
+  }
+  function baseList() {
+    return cameras.filter(matchesFeatures);
+  }
   function currentList() {
-    var list = cameras.filter(function (c) {
-      var ok = true;
-      active.forEach(function (key) { if (!filters[key](c)) ok = false; });
-      return ok;
+    var minPrice = priceFromSlider(+priceMinEl.value);
+    var maxPrice = priceFromSlider(+priceMaxEl.value);
+    var list = baseList().filter(function (c) {
+      return c.priceAud >= minPrice && c.priceAud <= maxPrice;
     });
     return list.sort(sorters[sortEl.value] || sorters.rank);
   }
+  function grouped(list) {
+    var out = [];
+    [{ key: 'indoor', label: 'Indoor' }, { key: 'outdoor', label: 'Outdoor' }].forEach(function (g) {
+      var items = list.filter(function (c) { return c.environment === g.key; });
+      if (items.length) out.push({ key: g.key, label: g.label, items: items });
+    });
+    return out;
+  }
+  function renderPriceChart() {
+    var counts = new Array(PRICE_BINS).fill(0);
+    baseList().forEach(function (c) {
+      var v = sliderFromPrice(c.priceAud);
+      var bin = Math.min(PRICE_BINS - 1, Math.floor(v / PRICE_MAX_V * PRICE_BINS));
+      counts[bin]++;
+    });
+    var max = Math.max.apply(null, counts) || 1;
+    priceChartEl.innerHTML = counts.map(function (n, i) {
+      var lo = priceFromSlider(i / PRICE_BINS * PRICE_MAX_V);
+      var hi = priceFromSlider((i + 1) / PRICE_BINS * PRICE_MAX_V);
+      var h = n ? Math.max(8, Math.round(n / max * 100)) : 0;
+      return '<span class="price-bar' + (n ? '' : ' is-empty') + '" style="height:' + h + '%" title="' + formatAud(lo) + '–' + formatAud(hi) + ': ' + n + ' option' + (n === 1 ? '' : 's') + '"></span>';
+    }).join('');
+  }
+  function updatePriceUi() {
+    var minV = +priceMinEl.value;
+    var maxV = +priceMaxEl.value;
+    priceMinOut.textContent = formatAud(priceFromSlider(minV));
+    priceMaxOut.textContent = formatAud(priceFromSlider(maxV));
+    priceTrackFill.style.left = (minV / PRICE_MAX_V * 100) + '%';
+    priceTrackFill.style.width = ((maxV - minV) / PRICE_MAX_V * 100) + '%';
+    var bars = priceChartEl.children;
+    for (var i = 0; i < bars.length; i++) {
+      var start = i / PRICE_BINS * PRICE_MAX_V;
+      var end = (i + 1) / PRICE_BINS * PRICE_MAX_V;
+      bars[i].classList.toggle('is-active', end >= minV && start <= maxV && !bars[i].classList.contains('is-empty'));
+    }
+  }
+
+  function cardHtml(c) {
+    return '<article class="cam-card" id="cam-' + c.id + '" data-tier="' + c.tier + '">' +
+      '<div class="cam-top">' +
+        '<span class="cam-price">' + esc(c.priceLabel) + '<small>' + esc(c.priceNote) + '</small></span>' +
+        '<span class="cam-role">' + esc(c.role) + '</span>' +
+      '</div>' +
+      '<div class="cam-intro">' +
+        '<div class="cam-media"><img src="' + esc(c.image) + '" alt="' + esc(c.brand + ' ' + c.name) + '" loading="lazy"></div>' +
+        '<div class="cam-intro-copy">' +
+          '<p class="cam-brand">' + esc(c.brand) + '</p>' +
+          '<h3 class="cam-name">' + esc(c.name) + '</h3>' +
+          '<p class="cam-verdict">' + esc(c.verdict) + '</p>' +
+        '</div>' +
+      '</div>' +
+      '<dl class="spec-grid">' +
+        '<div><dt>Local stream</dt><dd class="' + streamClass(c) + '">' + esc(streamText(c)) + '</dd></div>' +
+        '<div><dt>Infrared</dt><dd>' + esc(c.irText) + '</dd></div>' +
+        '<div><dt>Microphone</dt><dd>' + esc(c.micText) + '</dd></div>' +
+        '<div><dt>Pan / tilt / zoom</dt><dd>' + esc(c.ptzText) + ' · ' + esc(c.zoom) + '</dd></div>' +
+        '<div><dt>Video</dt><dd>' + esc(c.resolution) + '</dd></div>' +
+        '<div><dt>LAN &amp; power</dt><dd>' + esc(c.lanText) + '</dd></div>' +
+      '</dl>' +
+      '<div class="linux-box">' +
+        '<div class="linux-head"><span class="linux-k">Linux control</span><span class="linux-badge" data-level="' + esc(c.linux.level) + '">' + esc(c.linux.badge) + '</span></div>' +
+        '<p class="linux-summary">' + esc(c.linux.summary) + '</p>' +
+        '<p class="linux-detail">' + esc(c.linux.detail) + '</p>' +
+        '<div class="linux-links">' + linuxTools(c) + '</div>' +
+      '</div>' +
+      '<div class="cam-notes">' +
+        '<p><strong>good</strong>' + esc(c.good) + '</p>' +
+        '<p class="watch"><strong>watch</strong>' + esc(c.caveat) + '</p>' +
+      '</div>' +
+      '<div class="cam-foot"><div class="cam-links">' + links(c) + '</div></div>' +
+    '</article>';
+  }
 
   function renderCards(list) {
-    cardsEl.innerHTML = list.map(function (c) {
-      return '<article class="cam-card" id="cam-' + c.id + '" data-tier="' + c.tier + '">' +
-        '<div class="cam-intro">' +
-          '<div class="cam-media"><img src="' + esc(c.image) + '" alt="' + esc(c.brand + ' ' + c.name) + '" loading="lazy"></div>' +
-          '<div class="cam-intro-copy">' +
-            '<div class="cam-head"><div><p class="cam-brand">' + esc(c.brand) + '</p><h3 class="cam-name">' + esc(c.name) + '</h3></div>' +
-            '<span class="cam-role">' + esc(c.role) + '</span></div>' +
-            '<p class="cam-verdict">' + esc(c.verdict) + '</p>' +
-          '</div>' +
-        '</div>' +
-        '<dl class="spec-grid">' +
-          '<div><dt>Local stream</dt><dd class="' + streamClass(c) + '">' + esc(streamText(c)) + '</dd></div>' +
-          '<div><dt>Infrared</dt><dd>' + esc(c.irText) + '</dd></div>' +
-          '<div><dt>Microphone</dt><dd>' + esc(c.micText) + '</dd></div>' +
-          '<div><dt>Pan / tilt / zoom</dt><dd>' + esc(c.ptzText) + ' · ' + esc(c.zoom) + '</dd></div>' +
-          '<div><dt>Video</dt><dd>' + esc(c.resolution) + '</dd></div>' +
-          '<div><dt>LAN &amp; power</dt><dd>' + esc(c.lanText) + '</dd></div>' +
-        '</dl>' +
-        '<div class="linux-box">' +
-          '<div class="linux-head"><span class="linux-k">Linux control</span><span class="linux-badge" data-level="' + esc(c.linux.level) + '">' + esc(c.linux.badge) + '</span></div>' +
-          '<p class="linux-summary">' + esc(c.linux.summary) + '</p>' +
-          '<p class="linux-detail">' + esc(c.linux.detail) + '</p>' +
-          '<div class="linux-links">' + linuxTools(c) + '</div>' +
-        '</div>' +
-        '<div class="cam-notes">' +
-          '<p><strong>good</strong>' + esc(c.good) + '</p>' +
-          '<p class="watch"><strong>watch</strong>' + esc(c.caveat) + '</p>' +
-        '</div>' +
-        '<div class="cam-foot"><span class="cam-price">' + esc(c.priceLabel) + '<small>' + esc(c.priceNote) + '</small></span>' +
-        '<div class="cam-links">' + links(c) + '</div></div>' +
-      '</article>';
+    cardsEl.innerHTML = grouped(list).map(function (g) {
+      return '<section class="env-group" aria-labelledby="env-' + g.key + '">' +
+        '<div class="env-head"><h3 id="env-' + g.key + '">' + g.label + '</h3><span>' + g.items.length + ' option' + (g.items.length === 1 ? '' : 's') + '</span></div>' +
+        '<div class="camera-grid">' + g.items.map(cardHtml).join('') + '</div>' +
+      '</section>';
     }).join('');
   }
 
   function renderTable(list) {
-    tableBody.innerHTML = list.map(function (c) {
-      return '<tr id="row-' + c.id + '">' +
-        '<td class="tbl-cam"><div class="tbl-cam-in"><span class="tbl-thumb"><img src="' + esc(c.image) + '" alt="" loading="lazy"></span><div>' +
-          '<a href="#cam-' + c.id + '" data-jump="' + c.id + '"><strong>' + esc(c.brand) + ' ' + esc(c.name) + '</strong></a>' +
-          '<span>' + esc(c.resolution) + ' · ' + esc(c.zoom) + '</span>' +
-          '<span class="tbl-role">' + esc(c.role) + '</span></div></div></td>' +
-        '<td>' + esc(c.priceLabel) + '<br><span style="color:var(--muted)">' + esc(c.priceNote) + '</span></td>' +
-        '<td class="' + streamClass(c).replace('stream-', 'tbl-stream-') + '">' + esc(streamText(c)) + '</td>' +
-        '<td>' + esc(c.irText) + '</td>' +
-        '<td>' + esc(c.micText) + '</td>' +
-        '<td>' + esc(c.ptzText) + '</td>' +
-        '<td>' + esc(c.lanText) + '</td>' +
-        '<td class="tbl-linux"><span class="linux-badge" data-level="' + esc(c.linux.level) + '">' + esc(c.linux.badge) + '</span><p>' + esc(c.linux.summary) + '</p><span class="tbl-links">' + linuxTools(c) + '</span></td>' +
-        '<td class="tbl-note">' + esc(c.good) + ' <span style="color:var(--bad)">Watch: ' + esc(c.caveat) + '</span><br><span class="tbl-links">' + links(c) + '</span></td>' +
-      '</tr>';
+    tableBody.innerHTML = grouped(list).map(function (g) {
+      var rows = g.items.map(function (c) {
+        return '<tr id="row-' + c.id + '">' +
+          '<td class="tbl-cam"><div class="tbl-cam-in"><span class="tbl-thumb"><img src="' + esc(c.image) + '" alt="" loading="lazy"></span><div>' +
+            '<a href="#cam-' + c.id + '" data-jump="' + c.id + '"><strong>' + esc(c.brand) + ' ' + esc(c.name) + '</strong></a>' +
+            '<span>' + esc(c.resolution) + ' · ' + esc(c.zoom) + '</span>' +
+            '<span class="tbl-role">' + esc(c.role) + '</span></div></div></td>' +
+          '<td class="tbl-price"><strong>' + esc(c.priceLabel) + '</strong><span>' + esc(c.priceNote) + '</span></td>' +
+          '<td class="' + streamClass(c).replace('stream-', 'tbl-stream-') + '">' + esc(streamText(c)) + '</td>' +
+          '<td>' + esc(c.irText) + '</td>' +
+          '<td>' + esc(c.micText) + '</td>' +
+          '<td>' + esc(c.ptzText) + '</td>' +
+          '<td>' + esc(c.lanText) + '</td>' +
+          '<td class="tbl-linux"><span class="linux-badge" data-level="' + esc(c.linux.level) + '">' + esc(c.linux.badge) + '</span><p>' + esc(c.linux.summary) + '</p><span class="tbl-links">' + linuxTools(c) + '</span></td>' +
+          '<td class="tbl-note">' + esc(c.good) + ' <span style="color:var(--bad)">Watch: ' + esc(c.caveat) + '</span><br><span class="tbl-links">' + links(c) + '</span></td>' +
+        '</tr>';
+      }).join('');
+      return '<tr class="tbl-group"><th colspan="9" scope="colgroup">' + g.label + ' · ' + g.items.length + ' option' + (g.items.length === 1 ? '' : 's') + '</th></tr>' + rows;
     }).join('');
   }
 
   function render() {
     var list = currentList();
+    renderPriceChart();
+    updatePriceUi();
     renderCards(list);
     renderTable(list);
-    countEl.textContent = 'Showing ' + list.length + ' of ' + cameras.length + ' entries' + (active.size ? ' · ' + active.size + ' active filter' + (active.size > 1 ? 's' : '') : '');
+    var bits = [];
+    if (active.size) bits.push(active.size + ' feature filter' + (active.size > 1 ? 's' : ''));
+    if (spaceEl.value !== 'all') bits.push(spaceEl.value);
+    if (+priceMinEl.value > 0 || +priceMaxEl.value < PRICE_MAX_V) bits.push(formatAud(priceFromSlider(+priceMinEl.value)) + '–' + formatAud(priceFromSlider(+priceMaxEl.value)));
+    countEl.textContent = 'Showing ' + list.length + ' of ' + cameras.length + ' options' + (bits.length ? ' · ' + bits.join(' · ') : '');
     emptyEl.hidden = list.length !== 0;
     cardsEl.hidden = list.length === 0 || view !== 'cards';
     tableWrap.hidden = list.length === 0 || view !== 'table';
@@ -1063,6 +1243,19 @@ tbody tr:hover { background: color-mix(in srgb, var(--panel-2) 55%, transparent)
   });
 
   sortEl.addEventListener('change', render);
+  spaceEl.addEventListener('change', render);
+
+  function onPriceInput(e) {
+    var minV = +priceMinEl.value;
+    var maxV = +priceMaxEl.value;
+    if (minV > maxV) {
+      if (e.target === priceMinEl) priceMinEl.value = maxV;
+      else priceMaxEl.value = minV;
+    }
+    render();
+  }
+  priceMinEl.addEventListener('input', onPriceInput);
+  priceMaxEl.addEventListener('input', onPriceInput);
 
   document.querySelectorAll('.view-toggle button').forEach(function (btn) {
     btn.addEventListener('click', function () {
@@ -1076,6 +1269,9 @@ tbody tr:hover { background: color-mix(in srgb, var(--panel-2) 55%, transparent)
 
   document.getElementById('reset-empty').addEventListener('click', function () {
     active.clear();
+    spaceEl.value = 'all';
+    priceMinEl.value = 0;
+    priceMaxEl.value = PRICE_MAX_V;
     render();
   });
 
