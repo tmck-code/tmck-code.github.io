@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Cameras that stay on your LAN — local RTMP, IR and pan/tilt</title>
-<meta name="description" content="A camera shortlist for local-only streaming: RTSP/RTMP over LAN, infrared night vision, built-in or line-in audio, PoE and pan/tilt, compared against a GoPro Hero 8.">
+<title>Cameras that stay on your LAN — local RTMP, IR and Linux control</title>
+<meta name="description" content="A camera shortlist for local-only streaming: RTSP/RTMP over LAN, infrared night vision, built-in or line-in audio, PoE, pan/tilt and Linux CLI or library control, compared against a GoPro Hero 8.">
 <script>
 /* Set theme before first paint: stored choice, else OS preference. */
 (function () {
@@ -198,6 +198,7 @@ p { margin: 0; }
 }
 .tag::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--signal); }
 .tag--ir::before { background: var(--ir); }
+.tag--control::before { background: var(--good); }
 
 /* viewfinder */
 .viewfinder {
@@ -272,6 +273,7 @@ section { padding-top: 26px; padding-bottom: 26px; }
 .pick {
   position: relative;
   display: flex; flex-direction: column;
+  min-width: 0;
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: var(--panel);
@@ -296,6 +298,7 @@ section { padding-top: 26px; padding-bottom: 26px; }
 .explainer { padding-top: clamp(44px, 6vw, 74px); }
 .flow-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 .flow-card {
+  min-width: 0;
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: var(--panel);
@@ -348,6 +351,31 @@ section { padding-top: 26px; padding-bottom: 26px; }
 }
 .callout strong { color: var(--ink); }
 .callout p { max-width: 88ch; }
+.callout--info { border-left-color: var(--signal); background: var(--signal-soft); margin-top: 14px; }
+
+/* linux control */
+.linux-section { padding-top: clamp(44px, 6vw, 74px); }
+.control-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.control-card {
+  display: flex; flex-direction: column;
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel);
+  padding: 22px;
+}
+.control-card--pick { border-color: color-mix(in srgb, var(--ir) 42%, var(--line)); background: linear-gradient(155deg, var(--ir-soft), var(--panel) 55%); }
+.control-role { font-family: var(--mono); font-size: .7rem; color: var(--signal); margin-bottom: 12px; }
+.control-card--pick .control-role { color: var(--ir); }
+.control-card h3 { font-size: 1.25rem; font-weight: 650; margin-bottom: 9px; }
+.control-card p { color: var(--ink-2); font-size: .88rem; }
+.control-card code { font-family: var(--mono); font-size: .78rem; background: var(--panel-2); border: 1px solid var(--line); padding: 1px 4px; border-radius: 3px; color: var(--ink); }
+.control-card ul { margin: 15px 0 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+.control-card li { position: relative; padding-left: 15px; color: var(--ink-2); font-size: .82rem; }
+.control-card li::before { content: ""; position: absolute; left: 0; top: .56em; width: 5px; height: 5px; border-radius: 50%; background: var(--signal); }
+.control-card--pick li::before { background: var(--ir); }
+.control-links { margin-top: auto; padding-top: 18px; display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: .8rem; }
+.pick code { font-family: var(--mono); font-size: .76rem; color: var(--ink); }
 
 /* shortlist controls */
 .shortlist { padding-top: clamp(44px, 6vw, 74px); }
@@ -397,6 +425,7 @@ select {
 .cam-card {
   position: relative;
   display: flex; flex-direction: column;
+  min-width: 0;
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: var(--panel);
@@ -411,9 +440,21 @@ select {
 .cam-card[data-tier="pro"]::before { background: var(--amber); }
 .cam-card[data-tier="baseline"] { background: repeating-linear-gradient(135deg, var(--panel), var(--panel) 12px, var(--panel-2) 12px, var(--panel-2) 13px); border-style: dashed; }
 .cam-card[data-tier="baseline"]::before { background: var(--muted); }
-.cam-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; }
+.cam-intro { display: grid; grid-template-columns: 156px minmax(0, 1fr); gap: 16px; align-items: start; }
+.cam-media {
+  aspect-ratio: 1;
+  display: flex; align-items: center; justify-content: center;
+  padding: 8px;
+  background: #f6f8fa;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.cam-media img { width: 100%; height: 100%; object-fit: contain; display: block; mix-blend-mode: multiply; }
+.cam-intro-copy { min-width: 0; }
+.cam-head { display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 9px 12px; }
 .cam-brand { font-family: var(--mono); font-size: .7rem; color: var(--muted); margin-bottom: 7px; }
-.cam-name { font-size: clamp(1.35rem, 2vw, 1.65rem); font-weight: 650; letter-spacing: -.025em; }
+.cam-name { font-size: clamp(1.35rem, 2vw, 1.65rem); font-weight: 650; letter-spacing: -.025em; overflow-wrap: anywhere; }
 .cam-role {
   flex: none; max-width: 180px; text-align: right;
   font-family: var(--mono); font-size: .68rem; line-height: 1.35;
@@ -423,7 +464,7 @@ select {
 .cam-card[data-tier="pick"] .cam-role { color: var(--ir); border-color: color-mix(in srgb, var(--ir) 40%, var(--line)); background: var(--ir-soft); }
 .cam-card[data-tier="value"] .cam-role { color: var(--signal); border-color: color-mix(in srgb, var(--signal) 40%, var(--line)); background: var(--signal-soft); }
 .cam-card[data-tier="pro"] .cam-role { color: var(--amber); border-color: color-mix(in srgb, var(--amber) 40%, var(--line)); }
-.cam-verdict { margin-top: 14px; color: var(--ink-2); font-size: .93rem; max-width: 62ch; }
+.cam-verdict { margin-top: 10px; color: var(--ink-2); font-size: .93rem; max-width: 62ch; }
 .spec-grid {
   display: grid; grid-template-columns: 1fr 1fr; gap: 0;
   margin: 18px 0 0; border-top: 1px solid var(--line); border-left: 1px solid var(--line);
@@ -439,6 +480,19 @@ select {
 .cam-notes p::before { content: "+"; position: absolute; left: 0; top: 0; font-family: var(--mono); color: var(--good); }
 .cam-notes p.watch::before { content: "!"; color: var(--bad); }
 .cam-notes strong { color: var(--ink); font-weight: 400; font-family: var(--mono); font-size: .72rem; margin-right: 3px; }
+.linux-box { margin-top: 14px; border: 1px solid var(--line); border-radius: 4px; background: var(--panel-2); padding: 11px 12px; }
+.linux-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 5px 10px; margin-bottom: 5px; }
+.linux-k { font-family: var(--mono); font-size: .64rem; color: var(--muted); }
+.linux-badge { font-family: var(--mono); font-size: .62rem; line-height: 1.3; padding: 2px 6px; border-radius: 3px; border: 1px solid var(--line); color: var(--ink-2); white-space: nowrap; }
+.linux-badge[data-level="strong"] { color: var(--good); border-color: color-mix(in srgb, var(--good) 45%, var(--line)); }
+.linux-badge[data-level="good"] { color: var(--signal); border-color: color-mix(in srgb, var(--signal) 45%, var(--line)); }
+.linux-badge[data-level="workable"] { color: var(--amber); border-color: color-mix(in srgb, var(--amber) 45%, var(--line)); }
+.linux-badge[data-level="community"] { color: var(--amber); border-color: color-mix(in srgb, var(--amber) 45%, var(--line)); }
+.linux-badge[data-level="weak"] { color: var(--bad); border-color: color-mix(in srgb, var(--bad) 45%, var(--line)); }
+.linux-summary { font-size: .82rem; color: var(--ink); line-height: 1.4; }
+.linux-detail { font-size: .78rem; color: var(--ink-2); margin-top: 4px; line-height: 1.45; }
+.linux-links { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: .76rem; margin-top: 7px; }
+.linux-links a { color: var(--signal); }
 .cam-foot { display: flex; align-items: flex-end; justify-content: space-between; gap: 14px; margin-top: auto; padding-top: 18px; }
 .cam-price { font-family: var(--mono); font-size: .82rem; color: var(--ink); }
 .cam-price small { display: block; font-size: .66rem; color: var(--muted); margin-top: 2px; }
@@ -447,12 +501,15 @@ select {
 
 /* table */
 .table-wrap { border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); overflow-x: auto; }
-table { width: 100%; border-collapse: collapse; min-width: 980px; font-size: .82rem; }
+table { width: 100%; border-collapse: collapse; min-width: 1180px; font-size: .82rem; }
 caption { text-align: left; padding: 12px 14px; color: var(--muted); font-size: .76rem; font-family: var(--mono); border-bottom: 1px solid var(--line); }
 th, td { text-align: left; vertical-align: top; padding: 11px 12px; border-bottom: 1px solid var(--line); }
 thead th { font-family: var(--mono); font-weight: 400; font-size: .66rem; color: var(--muted); background: var(--panel-2); position: sticky; top: 0; }
 tbody tr:last-child td { border-bottom: 0; }
 tbody tr:hover { background: color-mix(in srgb, var(--panel-2) 55%, transparent); }
+.tbl-cam-in { display: flex; align-items: flex-start; gap: 10px; }
+.tbl-thumb { flex: none; width: 52px; height: 52px; display: grid; place-items: center; padding: 3px; background: #f6f8fa; border: 1px solid var(--line); border-radius: 4px; overflow: hidden; }
+.tbl-thumb img { width: 100%; height: 100%; object-fit: contain; display: block; mix-blend-mode: multiply; }
 .tbl-cam strong { display: block; font-family: var(--display); font-size: .98rem; font-weight: 650; letter-spacing: -.01em; }
 .tbl-cam span { display: block; color: var(--muted); font-size: .72rem; margin-top: 2px; }
 .tbl-cam a { color: var(--ink); text-decoration: none; }
@@ -460,7 +517,11 @@ tbody tr:hover { background: color-mix(in srgb, var(--panel-2) 55%, transparent)
 .tbl-role { display: inline-block; margin-top: 5px; font-family: var(--mono); font-size: .64rem; color: var(--ir); }
 .tbl-stream-push { color: var(--ir); }
 .tbl-stream-pull { color: var(--signal); }
-.tbl-note { color: var(--ink-2); min-width: 220px; }
+.tbl-note { color: var(--ink-2); min-width: 210px; }
+.tbl-linux { min-width: 200px; }
+.tbl-linux .linux-badge { display: inline-block; margin-bottom: 5px; }
+.tbl-linux p { margin: 0 0 4px; color: var(--ink-2); }
+.tbl-linux .tbl-links { display: inline-flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 4px; }
 .tbl-links { display: inline-flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 6px; }
 .empty { border: 1px dashed var(--line-strong); border-radius: var(--radius); padding: 34px 22px; text-align: center; color: var(--ink-2); }
 .empty h3 { font-size: 1.35rem; margin-bottom: 8px; color: var(--ink); }
@@ -482,8 +543,10 @@ tbody tr:hover { background: color-mix(in srgb, var(--panel-2) 55%, transparent)
   .viewfinder { min-height: 340px; }
   .pick-grid { grid-template-columns: 1fr; }
   .pick-grid .pick--primary { grid-column: auto; }
+  .control-grid { grid-template-columns: 1fr; }
   .latency-card { grid-template-columns: 1fr; }
   .notes-grid { grid-template-columns: 1fr; }
+  .cam-intro { grid-template-columns: 132px minmax(0, 1fr); gap: 14px; }
 }
 @media (max-width: 760px) {
   .wrap { padding-left: 16px; padding-right: 16px; }
@@ -497,9 +560,12 @@ tbody tr:hover { background: color-mix(in srgb, var(--panel-2) 55%, transparent)
   .controls-right { justify-content: space-between; }
   .cam-head { flex-direction: column; gap: 9px; }
   .cam-role { max-width: none; text-align: left; }
+  .cam-intro { grid-template-columns: 122px minmax(0, 1fr); gap: 13px; }
 }
 @media (max-width: 460px) {
   .hero h1 { font-size: 2.55rem; }
+  .cam-intro { grid-template-columns: 98px minmax(0, 1fr); gap: 11px; }
+  .cam-media { padding: 5px; }
   .spec-grid { grid-template-columns: 1fr; }
   .ladder-row { grid-template-columns: 1fr; gap: 4px; }
   .ladder-row b { text-align: left; }
@@ -529,15 +595,17 @@ tbody tr:hover { background: color-mix(in srgb, var(--panel-2) 55%, transparent)
     <div>
       <p class="meta">Field notes · checked 20 December 2026 · 11 candidates + your GoPro</p>
       <h1 id="page-title">Cameras that stay on your LAN, <span class="ir-text">with the lights off.</span></h1>
-      <p class="lede">My GoPro Hero 8 already pushes RTMP to a server at home. I wanted the rest: infrared night vision, a microphone worth using, pan and tilt, low latency, and an Ethernet port that never phones home. These are the cameras that come closest — all of them stream locally without a cloud account.</p>
+      <p class="lede">My GoPro Hero 8 already pushes RTMP to a server at home. I wanted the rest: infrared night vision, a microphone worth using, pan and tilt, low latency, an Ethernet port that never phones home, and control from Linux. These are the cameras that come closest — all of them stream locally without a cloud account.</p>
       <div class="hero-actions">
         <a class="btn btn--primary" href="#shortlist">Jump to the shortlist</a>
         <a class="btn" href="#local-rtmp">How local RTMP works</a>
+        <a class="btn" href="#linux-control">Linux control</a>
       </div>
       <div class="hero-tags" aria-label="What this shortlist covers">
         <span class="tag">Local RTSP / RTMP</span>
         <span class="tag tag--ir">IR night vision</span>
         <span class="tag">PoE / Ethernet</span>
+        <span class="tag tag--control">Linux CLI / library</span>
       </div>
     </div>
 
@@ -595,9 +663,10 @@ tbody tr:hover { background: color-mix(in srgb, var(--panel-2) 55%, transparent)
       <article class="pick pick--primary">
         <p class="pick-role">Best overall</p>
         <h3>Reolink RLC-823S2</h3>
-        <p>Every box is ticked: PoE+, 80 m IR, 16× optical zoom, auto-tracking and local RTSP/RTMP. It serves RTMP (pull) rather than pushing it.</p>
+        <p>Every box is ticked: PoE+, 80 m IR, 16× optical zoom, auto-tracking, local RTSP/RTMP and the best Linux story here — an official CLI plus an MIT Python library.</p>
         <ul>
           <li>RTSP for 4K; RTMP is H.264, so 1080p/2K</li>
+          <li>Linux: <code>reolink-cli</code> (proprietary binary) + <code>reolink_aio</code> (MIT)</li>
           <li>Built-in mic and speaker, but no mic input</li>
           <li>About A$350–440 on the street</li>
         </ul>
@@ -609,21 +678,22 @@ tbody tr:hover { background: color-mix(in srgb, var(--panel-2) 55%, transparent)
         <p>The camera connects out to an RTMP URL itself, with 300 m IR, 25× zoom and a built-in mic plus an external mic option.</p>
         <ul>
           <li>1080p and H.264/AAC only</li>
+          <li>Linux control is ONVIF only; no vendor CLI</li>
           <li>Confirm a custom local URL before buying</li>
           <li>PoE+ injector not included</li>
         </ul>
         <a href="#cam-sunba-illuminati">See the full entry</a>
       </article>
       <article class="pick">
-        <p class="pick-role">If audio quality is first</p>
-        <h3>Canon CR-N100</h3>
-        <p>RTMP push, PoE+ and a 3.5 mm mic input for a good microphone. There are no IR LEDs, so you need a separate IR illuminator at night.</p>
+        <p class="pick-role">If RTMP must push + script it</p>
+        <h3>PTZOptics Move 4K</h3>
+        <p>Pushes RTMP to a custom local URL and has official MIT examples for HTTP-CGI and VISCA over IP. There are no IR LEDs and no built-in mic.</p>
         <ul>
-          <li>No built-in mic; bring your own</li>
-          <li>No IR night vision</li>
-          <li>Around A$2,650–2,850</li>
+          <li>Linux: HTTP-CGI / VISCA over IP examples (MIT)</li>
+          <li>No IR night vision; 3.5 mm line-in only</li>
+          <li>Around A$4,245+</li>
         </ul>
-        <a href="#cam-canon-cr-n100">See the full entry</a>
+        <a href="#cam-ptzoptics-move-4k">See the full entry</a>
       </article>
     </div>
   </section>
@@ -689,10 +759,63 @@ tbody tr:hover { background: color-mix(in srgb, var(--panel-2) 55%, transparent)
     </div>
   </section>
 
+  <section class="linux-section wrap" id="linux-control" aria-labelledby="linux-title">
+    <div class="section-head">
+      <h2 id="linux-title">Controlling it from Linux</h2>
+      <p>A stream URL is the easy half. PTZ, infrared, encoder settings and detection come from each camera's local API. Here is what runs on Linux, including a proprietary CLI that runs natively on Linux.</p>
+    </div>
+    <div class="control-grid">
+      <article class="control-card control-card--pick">
+        <p class="control-role">Most complete</p>
+        <h3>Reolink: CLI + library</h3>
+        <p>The official <code>reolink-cli</code> is a free, proprietary prebuilt Linux binary (x86_64, arm64, armv7, armv6) with PTZ, presets, IR and spotlight, encoder settings, snapshots, stream URLs and JSON output. <code>reolink_aio</code> is the MIT-licensed Python library behind Home Assistant.</p>
+        <ul>
+          <li>Official CLI binary, no Python required</li>
+          <li>MIT library for scripts and automations</li>
+          <li>LAN-only; no cloud account needed</li>
+        </ul>
+        <div class="control-links">
+          <a href="https://github.com/reolink/reolink-cli" target="_blank" rel="noopener">reolink-cli</a>
+          <a href="https://github.com/starkillerOG/reolink_aio" target="_blank" rel="noopener">reolink_aio (MIT)</a>
+        </div>
+      </article>
+      <article class="control-card">
+        <p class="control-role">Open protocols</p>
+        <h3>PTZOptics: HTTP-CGI + VISCA</h3>
+        <p>PTZOptics publishes MIT code examples for HTTP-CGI commands and VISCA over IP in Python and Node.js, plus a GPL-3 OBS control tool. The protocols are open, so any HTTP or TCP client can drive the camera.</p>
+        <ul>
+          <li>HTTP-CGI for images, PTZ and presets</li>
+          <li>VISCA over IP on TCP port 5678</li>
+          <li>No packaged CLI; run the examples directly</li>
+        </ul>
+        <div class="control-links">
+          <a href="https://github.com/PTZOptics/Code-Examples" target="_blank" rel="noopener">PTZOptics Code-Examples (MIT)</a>
+          <a href="https://github.com/PTZOptics/Open-Source-Control-Tool" target="_blank" rel="noopener">OBS tool (GPL-3)</a>
+        </div>
+      </article>
+      <article class="control-card">
+        <p class="control-role">Cheapest open library</p>
+        <h3>Tapo: pytapo</h3>
+        <p><code>pytapo</code> is an MIT-licensed Python library that talks to Tapo cameras locally. It covers the pan/tilt motor, presets, privacy mode, LED, motion and AI detection, mic and speaker, snapshots, talkback and WebRTC.</p>
+        <ul>
+          <li>Local Python library; no official CLI</li>
+          <li>Camera account credentials required</li>
+          <li>No RTMP or PoE on the C520WS itself</li>
+        </ul>
+        <div class="control-links">
+          <a href="https://github.com/JurajNyiri/pytapo" target="_blank" rel="noopener">pytapo (MIT)</a>
+        </div>
+      </article>
+    </div>
+    <div class="callout callout--info">
+      <p><strong>Also workable:</strong> Hikvision through its open ISAPI HTTP API (<code>hikvisionctl</code> for settings, <code>PTZcameraISAPI</code> for PTZ, both MIT); UniFi Protect through the MIT <code>uiprotect</code> CLI and library; SUNBA through generic ONVIF with python-onvif or PyPTZ. <strong>Weaker:</strong> the Canon CR-N100 has a community MIT Companion module but no standalone CLI, and the GoPro Hero 8 is not covered by GoPro's OpenGoPro SDK (which starts at HERO9).</p>
+    </div>
+  </section>
+
   <section class="shortlist wrap" id="shortlist" aria-labelledby="shortlist-title">
     <div class="section-head">
       <h2 id="shortlist-title">The shortlist</h2>
-      <p>Filter for the things you will not give up. The baseline GoPro stays in the list so you can see the gap.</p>
+      <p>Filter for the things you will not give up — including a Linux CLI or open-source control. The baseline GoPro stays in the list so you can see the gap.</p>
     </div>
 
     <div class="controls">
@@ -703,6 +826,8 @@ tbody tr:hover { background: color-mix(in srgb, var(--panel-2) 55%, transparent)
         <button class="chip" type="button" data-filter="mic" aria-pressed="false">Built-in mic</button>
         <button class="chip" type="button" data-filter="poe" aria-pressed="false">PoE</button>
         <button class="chip" type="button" data-filter="ethernet" aria-pressed="false">Ethernet</button>
+        <button class="chip" type="button" data-filter="linuxCli" aria-pressed="false">Linux CLI</button>
+        <button class="chip" type="button" data-filter="oss" aria-pressed="false">Open-source control</button>
       </div>
       <div class="controls-right">
         <label class="select-label" for="sort">Sort
@@ -736,6 +861,7 @@ tbody tr:hover { background: color-mix(in srgb, var(--panel-2) 55%, transparent)
             <th scope="col">Microphone</th>
             <th scope="col">Pan / tilt</th>
             <th scope="col">LAN &amp; power</th>
+            <th scope="col">Linux control</th>
             <th scope="col">Notes</th>
           </tr>
         </thead>
@@ -758,12 +884,13 @@ tbody tr:hover { background: color-mix(in srgb, var(--panel-2) 55%, transparent)
           <li><strong>IR:</strong> night-vision LEDs built into the camera. IR remotes are called out in the Infrared field where a pro camera has one but no night vision.</li>
           <li><strong>Microphone:</strong> security-camera built-in mics are serviceable, not studio. If the mic matters most, pick a camera with a 3.5 mm input and add a real microphone.</li>
           <li><strong>Latency:</strong> use wired Ethernet and RTSP or WebRTC via go2rtc for the lowest delay. RTMP works, but its server buffering adds to the path.</li>
+          <li><strong>Linux control:</strong> a CLI or library that runs on Linux. Reolink's official CLI is a free proprietary binary; its <code>reolink_aio</code> library is MIT. Other entries count when an open-source library, examples or protocol client covers PTZ and settings.</li>
         </ul>
       </div>
       <div>
         <h2>Method and limits</h2>
-        <p>Compiled on 20 December 2026 from manufacturer product pages, spec sheets and support docs (linked on every entry). Prices are indicative Australian RRP or street prices; they move often and exclude shipping. No camera was bought or bench-tested for audio quality or glass-to-glass latency. “Nice microphone” is therefore judged by connection type and pickup details, not a listening test.</p>
-        <p style="margin-top:12px">The closest thing to “LAN output” is plain Ethernet with PoE: every wired model here carries power and video on one RJ45 cable and serves the feed locally.</p>
+        <p>Compiled on 20 December 2026 from manufacturer product pages, spec sheets, support docs and linked open-source repositories. Prices are indicative Australian RRP or street prices; they move often and exclude shipping. Product photos are manufacturer images used for identification. No camera was bought or bench-tested for audio quality, glass-to-glass latency or Linux control. “Nice microphone” and control coverage are therefore judged from documented specs, API surfaces and repository scope, not hands-on tests.</p>
+        <p style="margin-top:12px">The closest thing to “LAN output” is plain Ethernet with PoE: every wired model here carries power and video on one RJ45 cable and serves the feed locally. Control APIs also stay on the LAN; none of the shortlisted control paths needs a cloud account.</p>
       </div>
     </div>
   </section>
@@ -795,7 +922,9 @@ tbody tr:hover { background: color-mix(in srgb, var(--panel-2) 55%, transparent)
     ir: function (c) { return c.irM > 0; },
     mic: function (c) { return !!c.builtinMic; },
     poe: function (c) { return !!c.poe; },
-    ethernet: function (c) { return !!c.ethernet; }
+    ethernet: function (c) { return !!c.ethernet; },
+    linuxCli: function (c) { return !!(c.linux && c.linux.cli); },
+    oss: function (c) { return !!(c.linux && c.linux.oss); }
   };
 
   var sorters = {
@@ -825,6 +954,11 @@ tbody tr:hover { background: color-mix(in srgb, var(--panel-2) 55%, transparent)
     if (c.source2Url) out += '<a href="' + c.source2Url + '" target="_blank" rel="noopener">' + c.source2Label + '</a>';
     return out;
   }
+  function linuxTools(c) {
+    return (c.linux.tools || []).map(function (t) {
+      return '<a href="' + t.url + '" target="_blank" rel="noopener">' + esc(t.label) + '</a>';
+    }).join('');
+  }
   function esc(s) {
     return String(s).replace(/[&<>"']/g, function (ch) {
       return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch];
@@ -843,9 +977,14 @@ tbody tr:hover { background: color-mix(in srgb, var(--panel-2) 55%, transparent)
   function renderCards(list) {
     cardsEl.innerHTML = list.map(function (c) {
       return '<article class="cam-card" id="cam-' + c.id + '" data-tier="' + c.tier + '">' +
-        '<div class="cam-head"><div><p class="cam-brand">' + esc(c.brand) + '</p><h3 class="cam-name">' + esc(c.name) + '</h3></div>' +
-        '<span class="cam-role">' + esc(c.role) + '</span></div>' +
-        '<p class="cam-verdict">' + esc(c.verdict) + '</p>' +
+        '<div class="cam-intro">' +
+          '<div class="cam-media"><img src="' + esc(c.image) + '" alt="' + esc(c.brand + ' ' + c.name) + '" loading="lazy"></div>' +
+          '<div class="cam-intro-copy">' +
+            '<div class="cam-head"><div><p class="cam-brand">' + esc(c.brand) + '</p><h3 class="cam-name">' + esc(c.name) + '</h3></div>' +
+            '<span class="cam-role">' + esc(c.role) + '</span></div>' +
+            '<p class="cam-verdict">' + esc(c.verdict) + '</p>' +
+          '</div>' +
+        '</div>' +
         '<dl class="spec-grid">' +
           '<div><dt>Local stream</dt><dd class="' + streamClass(c) + '">' + esc(streamText(c)) + '</dd></div>' +
           '<div><dt>Infrared</dt><dd>' + esc(c.irText) + '</dd></div>' +
@@ -854,6 +993,12 @@ tbody tr:hover { background: color-mix(in srgb, var(--panel-2) 55%, transparent)
           '<div><dt>Video</dt><dd>' + esc(c.resolution) + '</dd></div>' +
           '<div><dt>LAN &amp; power</dt><dd>' + esc(c.lanText) + '</dd></div>' +
         '</dl>' +
+        '<div class="linux-box">' +
+          '<div class="linux-head"><span class="linux-k">Linux control</span><span class="linux-badge" data-level="' + esc(c.linux.level) + '">' + esc(c.linux.badge) + '</span></div>' +
+          '<p class="linux-summary">' + esc(c.linux.summary) + '</p>' +
+          '<p class="linux-detail">' + esc(c.linux.detail) + '</p>' +
+          '<div class="linux-links">' + linuxTools(c) + '</div>' +
+        '</div>' +
         '<div class="cam-notes">' +
           '<p><strong>good</strong>' + esc(c.good) + '</p>' +
           '<p class="watch"><strong>watch</strong>' + esc(c.caveat) + '</p>' +
@@ -867,15 +1012,17 @@ tbody tr:hover { background: color-mix(in srgb, var(--panel-2) 55%, transparent)
   function renderTable(list) {
     tableBody.innerHTML = list.map(function (c) {
       return '<tr id="row-' + c.id + '">' +
-        '<td class="tbl-cam"><a href="#cam-' + c.id + '" data-jump="' + c.id + '"><strong>' + esc(c.brand) + ' ' + esc(c.name) + '</strong></a>' +
+        '<td class="tbl-cam"><div class="tbl-cam-in"><span class="tbl-thumb"><img src="' + esc(c.image) + '" alt="" loading="lazy"></span><div>' +
+          '<a href="#cam-' + c.id + '" data-jump="' + c.id + '"><strong>' + esc(c.brand) + ' ' + esc(c.name) + '</strong></a>' +
           '<span>' + esc(c.resolution) + ' · ' + esc(c.zoom) + '</span>' +
-          '<span class="tbl-role">' + esc(c.role) + '</span></td>' +
+          '<span class="tbl-role">' + esc(c.role) + '</span></div></div></td>' +
         '<td>' + esc(c.priceLabel) + '<br><span style="color:var(--muted)">' + esc(c.priceNote) + '</span></td>' +
         '<td class="' + streamClass(c).replace('stream-', 'tbl-stream-') + '">' + esc(streamText(c)) + '</td>' +
         '<td>' + esc(c.irText) + '</td>' +
         '<td>' + esc(c.micText) + '</td>' +
         '<td>' + esc(c.ptzText) + '</td>' +
         '<td>' + esc(c.lanText) + '</td>' +
+        '<td class="tbl-linux"><span class="linux-badge" data-level="' + esc(c.linux.level) + '">' + esc(c.linux.badge) + '</span><p>' + esc(c.linux.summary) + '</p><span class="tbl-links">' + linuxTools(c) + '</span></td>' +
         '<td class="tbl-note">' + esc(c.good) + ' <span style="color:var(--bad)">Watch: ' + esc(c.caveat) + '</span><br><span class="tbl-links">' + links(c) + '</span></td>' +
       '</tr>';
     }).join('');

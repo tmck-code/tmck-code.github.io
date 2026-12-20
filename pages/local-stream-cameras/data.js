@@ -2,11 +2,24 @@
 window.CAMERAS = [
   {
     id: 'reolink-rlc-823s2',
+    image: 'img/reolink-rlc-823s2.png',
     brand: 'Reolink',
     name: 'RLC-823S2',
     role: 'Best overall',
     tier: 'pick',
     rank: 1,
+    linux: {
+      level: 'strong',
+      badge: 'CLI + MIT library',
+      summary: 'Official Linux CLI and an open-source Python library.',
+      detail: 'reolink-cli is a free, proprietary prebuilt binary for Linux (x86_64, arm64, armv7, armv6): PTZ, presets, IR/spotlight, encoder, snapshots, RTSP/RTMP URLs and JSON output. reolink_aio (MIT) covers PTZ, IR, spotlight, siren, settings and events.',
+      oss: true,
+      cli: true,
+      tools: [
+        { label: 'reolink-cli', url: 'https://github.com/reolink/reolink-cli' },
+        { label: 'reolink_aio (MIT)', url: 'https://github.com/starkillerOG/reolink_aio' }
+      ]
+    },
     priceLabel: 'A$500 RRP',
     priceNote: 'street A$350–440',
     priceAud: 500,
@@ -33,11 +46,24 @@ window.CAMERAS = [
   },
   {
     id: 'sunba-illuminati',
+    image: 'img/sunba-illuminati.webp',
     brand: 'SUNBA',
     name: 'Illuminati',
     role: 'RTMP push pick',
     tier: 'pick',
-    rank: 2,
+    rank: 4,
+    linux: {
+      level: 'workable',
+      badge: 'ONVIF library',
+      summary: 'ONVIF PTZ via generic open-source libraries; no vendor CLI.',
+      detail: 'ONVIF and RTSP let Linux tools such as python-onvif or PyPTZ (both MIT) move the camera and read PTZ state. Some image and network settings may still need the web UI.',
+      oss: true,
+      cli: false,
+      tools: [
+        { label: 'python-onvif (MIT)', url: 'https://github.com/quatanium/python-onvif' },
+        { label: 'PyPTZ (MIT)', url: 'https://github.com/jahongir7174/PyPTZ' }
+      ]
+    },
     priceLabel: 'US$400',
     priceNote: '~A$620 + shipping',
     priceAud: 620,
@@ -62,11 +88,24 @@ window.CAMERAS = [
   },
   {
     id: 'reolink-trackmix-poe',
+    image: 'img/reolink-trackmix-poe.png',
     brand: 'Reolink',
     name: 'TrackMix PoE',
     role: 'Best value',
     tier: 'value',
-    rank: 3,
+    rank: 2,
+    linux: {
+      level: 'strong',
+      badge: 'CLI + MIT library',
+      summary: 'Official Linux CLI and an open-source Python library.',
+      detail: 'reolink-cli is a free, proprietary prebuilt binary for Linux (x86_64, arm64, armv7, armv6): PTZ, presets, IR/spotlight, encoder, snapshots, RTSP/RTMP URLs and JSON output. reolink_aio (MIT) covers PTZ, IR, spotlight, siren, settings and events.',
+      oss: true,
+      cli: true,
+      tools: [
+        { label: 'reolink-cli', url: 'https://github.com/reolink/reolink-cli' },
+        { label: 'reolink_aio (MIT)', url: 'https://github.com/starkillerOG/reolink_aio' }
+      ]
+    },
     priceLabel: 'A$290 RRP',
     priceNote: 'street A$250–290',
     priceAud: 290,
@@ -91,11 +130,24 @@ window.CAMERAS = [
   },
   {
     id: 'reolink-rlc-823a',
+    image: 'img/reolink-rlc-823a.png',
     brand: 'Reolink',
     name: 'RLC-823A',
     role: 'Zoom + value',
     tier: 'alt',
-    rank: 4,
+    rank: 3,
+    linux: {
+      level: 'strong',
+      badge: 'CLI + MIT library',
+      summary: 'Official Linux CLI and an open-source Python library.',
+      detail: 'reolink-cli is a free, proprietary prebuilt binary for Linux (x86_64, arm64, armv7, armv6): PTZ, presets, IR/spotlight, encoder, snapshots, RTSP/RTMP URLs and JSON output. reolink_aio (MIT) covers PTZ, IR, spotlight, siren, settings and events.',
+      oss: true,
+      cli: true,
+      tools: [
+        { label: 'reolink-cli', url: 'https://github.com/reolink/reolink-cli' },
+        { label: 'reolink_aio (MIT)', url: 'https://github.com/starkillerOG/reolink_aio' }
+      ]
+    },
     priceLabel: 'A$396 RRP',
     priceNote: 'street A$327–396',
     priceAud: 396,
@@ -122,11 +174,24 @@ window.CAMERAS = [
   },
   {
     id: 'reolink-e1-outdoor-se-poe',
+    image: 'img/reolink-e1-outdoor-se-poe.png',
     brand: 'Reolink',
     name: 'E1 Outdoor SE PoE',
     role: 'Budget PoE',
     tier: 'value',
-    rank: 5,
+    rank: 7,
+    linux: {
+      level: 'strong',
+      badge: 'CLI + MIT library',
+      summary: 'Official Linux CLI and an open-source Python library.',
+      detail: 'reolink-cli is a free, proprietary prebuilt binary for Linux (x86_64, arm64, armv7, armv6): PTZ, presets, IR/spotlight, encoder, snapshots, RTSP/RTMP URLs and JSON output. reolink_aio (MIT) covers PTZ, IR, spotlight, siren, settings and events.',
+      oss: true,
+      cli: true,
+      tools: [
+        { label: 'reolink-cli', url: 'https://github.com/reolink/reolink-cli' },
+        { label: 'reolink_aio (MIT)', url: 'https://github.com/starkillerOG/reolink_aio' }
+      ]
+    },
     priceLabel: 'A$160',
     priceNote: 'street A$140–160',
     priceAud: 160,
@@ -151,11 +216,24 @@ window.CAMERAS = [
   },
   {
     id: 'hikvision-ds-2de2a404iw-de3',
+    image: 'img/hikvision-ds-2de2a404iw-de3.webp',
     brand: 'Hikvision',
     name: 'DS-2DE2A404IW-DE3',
     role: 'Best mic connections',
     tier: 'alt',
     rank: 6,
+    linux: {
+      level: 'good',
+      badge: 'ISAPI + MIT CLI',
+      summary: 'Open ISAPI HTTP API with separate MIT CLI tools for settings and PTZ.',
+      detail: 'hikvisionctl (MIT) sets codec, bitrate, audio, time and overlays via ISAPI; PTZcameraISAPI (MIT) drives PTZ; python-onvif (MIT) covers ONVIF. Capable, but split across tools.',
+      oss: true,
+      cli: true,
+      tools: [
+        { label: 'hikvisionctl (MIT)', url: 'https://github.com/jvmf1/hikvisionctl' },
+        { label: 'PTZcameraISAPI (MIT)', url: 'https://github.com/me-shahbazi/PTZcameraISAPI' }
+      ]
+    },
     priceLabel: 'A$392–428',
     priceNote: 'AU retail',
     priceAud: 410,
@@ -180,11 +258,24 @@ window.CAMERAS = [
   },
   {
     id: 'reolink-e1-outdoor-pro',
+    image: 'img/reolink-e1-outdoor-pro.png',
     brand: 'Reolink',
     name: 'E1 Outdoor Pro',
     role: 'Wi-Fi + Ethernet',
     tier: 'alt',
-    rank: 7,
+    rank: 10,
+    linux: {
+      level: 'strong',
+      badge: 'CLI + MIT library',
+      summary: 'Official Linux CLI and an open-source Python library.',
+      detail: 'reolink-cli is a free, proprietary prebuilt binary for Linux (x86_64, arm64, armv7, armv6): PTZ, presets, IR/spotlight, encoder, snapshots, RTSP/RTMP URLs and JSON output. reolink_aio (MIT) covers PTZ, IR, spotlight, siren, settings and events.',
+      oss: true,
+      cli: true,
+      tools: [
+        { label: 'reolink-cli', url: 'https://github.com/reolink/reolink-cli' },
+        { label: 'reolink_aio (MIT)', url: 'https://github.com/starkillerOG/reolink_aio' }
+      ]
+    },
     priceLabel: 'A$200',
     priceNote: 'street A$144–200',
     priceAud: 200,
@@ -209,11 +300,23 @@ window.CAMERAS = [
   },
   {
     id: 'unifi-g5-ptz',
+    image: 'img/unifi-g5-ptz.png',
     brand: 'Ubiquiti',
     name: 'UniFi Protect G5 PTZ',
     role: 'UniFi homes',
     tier: 'alt',
-    rank: 8,
+    rank: 9,
+    linux: {
+      level: 'good',
+      badge: 'MIT CLI + library',
+      summary: 'uiprotect gives a Linux CLI and Python library through the Protect console.',
+      detail: 'uiprotect (MIT) sets camera zoom, IR/night mode, privacy, motion detection, snapshots, PTZ presets/patrol and person tracking. It talks to the Protect console, not the camera directly.',
+      oss: true,
+      cli: true,
+      tools: [
+        { label: 'uiprotect (MIT)', url: 'https://github.com/uilibs/uiprotect' }
+      ]
+    },
     priceLabel: 'A$349–384',
     priceNote: 'AU retail',
     priceAud: 366,
@@ -238,11 +341,23 @@ window.CAMERAS = [
   },
   {
     id: 'tapo-c520ws',
+    image: 'img/tapo-c520ws.webp',
     brand: 'TP-Link',
     name: 'Tapo C520WS',
     role: 'Cheapest',
     tier: 'value',
-    rank: 9,
+    rank: 8,
+    linux: {
+      level: 'good',
+      badge: 'MIT library',
+      summary: 'pytapo gives local Python control of PTZ and settings; no official CLI.',
+      detail: 'pytapo (MIT) exposes the pan/tilt motor and presets, privacy mode, LED, motion/AI detection, microphone/speaker, snapshots, talkback and WebRTC. Script it from Python.',
+      oss: true,
+      cli: false,
+      tools: [
+        { label: 'pytapo (MIT)', url: 'https://github.com/JurajNyiri/pytapo' }
+      ]
+    },
     priceLabel: 'A$129',
     priceNote: 'AU retail',
     priceAud: 129,
@@ -267,11 +382,23 @@ window.CAMERAS = [
   },
   {
     id: 'canon-cr-n100',
+    image: 'img/canon-cr-n100.webp',
     brand: 'Canon',
     name: 'CR-N100',
     role: 'Best audio, no IR night',
     tier: 'pro',
-    rank: 10,
+    rank: 11,
+    linux: {
+      level: 'community',
+      badge: 'Community module',
+      summary: 'Community Companion module covers the CR-N100; no standalone Linux CLI found.',
+      detail: 'The Bitfocus Companion canon-ptz module (MIT) implements the Canon XC Protocol for the CR-N100, including PTZ, exposure and presets. It runs under Companion on Linux; there is no simple CLI or Python library.',
+      oss: true,
+      cli: false,
+      tools: [
+        { label: 'companion-module-canon-ptz (MIT)', url: 'https://github.com/bitfocus/companion-module-canon-ptz' }
+      ]
+    },
     priceLabel: 'A$2,650–2,850',
     priceNote: 'AU retail',
     priceAud: 2750,
@@ -296,11 +423,24 @@ window.CAMERAS = [
   },
   {
     id: 'ptzoptics-move-4k',
+    image: 'img/ptzoptics-move-4k.png',
     brand: 'PTZOptics',
     name: 'Move 4K 12X',
     role: '4K RTMP push',
     tier: 'pro',
-    rank: 11,
+    rank: 5,
+    linux: {
+      level: 'strong',
+      badge: 'MIT examples + open protocols',
+      summary: 'Open HTTP-CGI and VISCA over IP with official MIT code examples.',
+      detail: 'PTZOptics publishes MIT Code-Examples for HTTP-CGI and VISCA over IP in Python and Node.js, plus a GPL-3 OBS control tool. The protocols are open; there is no packaged command-line client.',
+      oss: true,
+      cli: false,
+      tools: [
+        { label: 'PTZOptics Code-Examples (MIT)', url: 'https://github.com/PTZOptics/Code-Examples' },
+        { label: 'Open-Source-Control-Tool (GPL-3)', url: 'https://github.com/PTZOptics/Open-Source-Control-Tool' }
+      ]
+    },
     priceLabel: 'A$4,245+',
     priceNote: 'AU retail',
     priceAud: 4245,
@@ -325,11 +465,23 @@ window.CAMERAS = [
   },
   {
     id: 'gopro-hero-8',
+    image: 'img/gopro-hero-8.png',
     brand: 'GoPro',
     name: 'Hero 8 Black',
     role: 'Your baseline',
     tier: 'baseline',
     rank: 12,
+    linux: {
+      level: 'weak',
+      badge: 'No Hero 8 SDK',
+      summary: 'No official Linux control SDK for the Hero 8.',
+      detail: 'The GoPro OpenGoPro SDK is open source but starts at HERO9. For HERO8, RTMP setup is via the Quik app or QR codes; no maintained Linux CLI was found.',
+      oss: false,
+      cli: false,
+      tools: [
+        { label: 'OpenGoPro (HERO9+)', url: 'https://github.com/gopro/OpenGoPro' }
+      ]
+    },
     priceLabel: 'discontinued',
     priceNote: 'used only',
     priceAud: null,
