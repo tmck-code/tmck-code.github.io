@@ -116,3 +116,11 @@
     A 16-step, picture-led walkthrough for setting up Apple Passwords on iPhone,
     iPad and Mac, using real iOS 27 screen captures. Each step has a proof to
     confirm, and the guide prints as a 19-page PDF.
+- name: local-stream-cameras
+  group: shortlists
+  title: 'Cameras that stream locally: RTMP, IR and pan/tilt'
+  url: https://tmck-code.github.io/pages/local-stream-cameras/index.html
+  blurb: >-
+    Cameras that stream over a local LAN without the internet, compared for
+    RTSP/RTMP push or pull, infrared night vision, microphone options, PoE and
+    pan/tilt, against what a GoPro Hero 8 already does.
