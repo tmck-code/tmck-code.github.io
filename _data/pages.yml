@@ -108,3 +108,11 @@
     companies have confirmed, and the $2.18 billion Australians lost to scams
     in 2025 as the real risk. A myth-versus-evidence table, charts and a
     searchable incident list.
+- name: parent-passwords
+  group: explainers
+  title: 'Apple Passwords setup walkthrough'
+  url: https://tmck-code.github.io/pages/parent-passwords/index.html
+  blurb: >-
+    A 16-step, picture-led walkthrough for setting up Apple Passwords on iPhone,
+    iPad and Mac, using real iOS 27 screen captures. Each step has a proof to
+    confirm, and the guide prints as a 19-page PDF.
