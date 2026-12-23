@@ -539,7 +539,7 @@ select {
 .cam-links a { color: var(--signal); }
 
 /* compare */
-.compare-table { min-width: 640px; }
+.compare-table { min-width: 900px; }
 .compare-table th[scope="row"] { width: 150px; font-family: var(--mono); font-size: .68rem; font-weight: 400; color: var(--muted); }
 .compare-table code { font-family: var(--mono); font-size: .76rem; background: var(--panel-2); border: 1px solid var(--line); padding: 1px 4px; border-radius: 3px; }
 
@@ -762,17 +762,18 @@ tbody tr:hover { background: color-mix(in srgb, var(--panel-2) 55%, transparent)
 
   <section class="explainer wrap" id="e1-compare" aria-labelledby="e1-compare-title">
     <div class="section-head">
-      <h2 id="e1-compare-title">Reolink E1 Pro vs E1 Zoom</h2>
-      <p>Same indoor pan/tilt body, 12 m IR, two-way audio, Ethernet and Reolink Linux tools. The E1 Zoom costs about twice as much for 4K and a 3× optical lens; the E1 Pro stays at 5 MP with a fixed lens.</p>
+      <h2 id="e1-compare-title">E1 Pro vs E1 Zoom vs Tweetycam</h2>
+      <p>The two Reolinks serve local RTSP/RTMP streams and have Linux control. Tweetycam is a closed 2.4 GHz FHSS link to its own 5-inch baby monitor, with no LAN stream, app or API.</p>
     </div>
     <div class="table-wrap">
       <table class="compare-table">
-        <caption>Reolink's two indoor pan/tilt models, checked 23 December 2026. Both stream locally without a cloud account.</caption>
+        <caption>Indoor pan/tilt cameras, checked 23 December 2026. The Reolinks stream over your LAN; Tweetycam streams only to its bundled monitor.</caption>
         <thead>
           <tr>
             <th scope="col">Spec</th>
             <th scope="col">Reolink E1 Pro</th>
             <th scope="col">Reolink E1 Zoom</th>
+            <th scope="col">Tweetycam</th>
           </tr>
         </thead>
         <tbody>
@@ -780,49 +781,61 @@ tbody tr:hover { background: color-mix(in srgb, var(--panel-2) 55%, transparent)
             <th scope="row">Price</th>
             <td>A$84.99 from Reolink AU</td>
             <td>A$169.99 from Reolink AU · A$144–161 street</td>
+            <td>A$233 sale · A$259 RRP for monitor + camera</td>
           </tr>
           <tr>
             <th scope="row">Video</th>
             <td>3K · 5 MP (2880×1616) at 20 fps</td>
             <td>4K · 8 MP (3840×2160) at 20 fps</td>
+            <td>720p HD camera · 5&quot; 1280×720 monitor</td>
           </tr>
           <tr>
             <th scope="row">Lens / zoom</th>
             <td>Fixed f=4.0 mm lens; digital zoom only</td>
             <td>f=2.8–8 mm lens; 3× optical zoom</td>
+            <td>Fixed lens; 2× / 4× digital zoom from monitor</td>
           </tr>
           <tr>
             <th scope="row">Pan / tilt</th>
             <td>355° pan / 50° tilt · 64 presets · pan-only auto-track</td>
             <td>355° pan / 50° tilt · 64 presets · pan-only auto-track</td>
+            <td>360° pan/tilt via the monitor</td>
           </tr>
           <tr>
             <th scope="row">Night vision</th>
             <td>IR to 12 m · 10 × 850 nm LEDs</td>
             <td>IR to 12 m · 10 × 850 nm LEDs</td>
+            <td>940 nm IR night vision · no visible red glow</td>
           </tr>
           <tr>
             <th scope="row">Audio</th>
-            <td colspan="2">Built-in mic and speaker; two-way audio; no mic input</td>
+            <td>Built-in mic and speaker; two-way audio; no mic input</td>
+            <td>Built-in mic and speaker; two-way audio; no mic input</td>
+            <td>Built-in mic and speaker; two-way talk</td>
           </tr>
           <tr>
             <th scope="row">LAN / power</th>
             <td>RJ45 Ethernet + dual-band Wi-Fi 5; DC 5 V 1 A; no PoE</td>
             <td>RJ45 Ethernet + dual-band Wi-Fi 6; DC 5 V 2 A; no PoE</td>
+            <td>No Ethernet or Wi-Fi; 2.4 GHz FHSS to monitor only; camera mains-powered; monitor battery up to 12 h</td>
           </tr>
           <tr>
             <th scope="row">Local stream</th>
-            <td colspan="2">RTSP and RTMP (pull), ONVIF; no RTMP push</td>
+            <td>RTSP and RTMP (pull), ONVIF; no RTMP push</td>
+            <td>RTSP and RTMP (pull), ONVIF; no RTMP push</td>
+            <td>None: closed camera-to-monitor link; no RTSP, RTMP, ONVIF or app</td>
           </tr>
           <tr>
             <th scope="row">Linux control</th>
-            <td colspan="2"><code>reolink-cli</code> proprietary binary + <code>reolink_aio</code> MIT library</td>
+            <td><code>reolink-cli</code> proprietary binary + <code>reolink_aio</code> MIT library</td>
+            <td><code>reolink-cli</code> proprietary binary + <code>reolink_aio</code> MIT library</td>
+            <td>None: no CLI, API or library</td>
           </tr>
         </tbody>
       </table>
     </div>
     <div class="callout callout--info">
-      <p><strong>Which one:</strong> the E1 Zoom is the pick if you want 4K detail or 3× optical zoom across a room. The E1 Pro costs about half as much and keeps the 12 m IR, two-way audio, Ethernet, local RTSP/RTMP and the same Reolink Linux tools; you give up 4K, optical zoom and Wi-Fi 6. <a href="#shortlist">Both are in the shortlist below.</a></p>
+      <p><strong>Which one:</strong> the E1 Zoom is the pick if you want 4K detail or 3× optical zoom across a room. The E1 Pro costs about half as much and keeps the 12 m IR, two-way audio, Ethernet, local RTSP/RTMP and the same Reolink Linux tools; you give up 4K, optical zoom and Wi-Fi 6. Choose Tweetycam if you specifically want a dedicated battery-powered baby monitor with invisible 940 nm night vision and do not need LAN streaming or Linux control. <a href="#shortlist">Both Reolinks are in the shortlist below.</a></p>
     </div>
   </section>
 
