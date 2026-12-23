@@ -538,6 +538,11 @@ select {
 .cam-links { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px 12px; font-size: .78rem; }
 .cam-links a { color: var(--signal); }
 
+/* compare */
+.compare-table { min-width: 640px; }
+.compare-table th[scope="row"] { width: 150px; font-family: var(--mono); font-size: .68rem; font-weight: 400; color: var(--muted); }
+.compare-table code { font-family: var(--mono); font-size: .76rem; background: var(--panel-2); border: 1px solid var(--line); padding: 1px 4px; border-radius: 3px; }
+
 /* table */
 .table-wrap { border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; min-width: 1180px; font-size: .82rem; }
@@ -638,7 +643,7 @@ tbody tr:hover { background: color-mix(in srgb, var(--panel-2) 55%, transparent)
 <main>
   <section class="hero wrap" aria-labelledby="page-title">
     <div>
-      <p class="meta">Field notes · checked 21 December 2026 · 13 options you can buy in Australia</p>
+      <p class="meta">Field notes · checked 23 December 2026 · 14 options you can buy in Australia</p>
       <h1 id="page-title">Cameras that stay on your LAN, <span class="ir-text">with the lights off.</span></h1>
       <p class="lede">My GoPro Hero 8 already pushes RTMP to a server at home. I wanted the rest: infrared night vision, a microphone worth using, pan and tilt, low latency, an Ethernet port that never phones home, and control from Linux. These are the indoor and outdoor cameras that come closest — all stream locally without a cloud account, and every option can be bought in Australia.</p>
       <div class="hero-actions">
@@ -726,6 +731,7 @@ tbody tr:hover { background: color-mix(in srgb, var(--panel-2) 55%, transparent)
           <li>Indoor only; DC power, no PoE</li>
           <li>3× optical zoom and 12 m IR</li>
           <li>About A$144–170</li>
+          <li>Cheaper E1 Pro at A$85 drops to 5 MP and a fixed lens</li>
         </ul>
         <a href="#cam-reolink-e1-zoom">See the full entry</a>
       </article>
@@ -751,6 +757,72 @@ tbody tr:hover { background: color-mix(in srgb, var(--panel-2) 55%, transparent)
         </ul>
         <a href="#cam-ptzoptics-move-4k">See the full entry</a>
       </article>
+    </div>
+  </section>
+
+  <section class="explainer wrap" id="e1-compare" aria-labelledby="e1-compare-title">
+    <div class="section-head">
+      <h2 id="e1-compare-title">Reolink E1 Pro vs E1 Zoom</h2>
+      <p>Same indoor pan/tilt body, 12 m IR, two-way audio, Ethernet and Reolink Linux tools. The E1 Zoom costs about twice as much for 4K and a 3× optical lens; the E1 Pro stays at 5 MP with a fixed lens.</p>
+    </div>
+    <div class="table-wrap">
+      <table class="compare-table">
+        <caption>Reolink's two indoor pan/tilt models, checked 23 December 2026. Both stream locally without a cloud account.</caption>
+        <thead>
+          <tr>
+            <th scope="col">Spec</th>
+            <th scope="col">Reolink E1 Pro</th>
+            <th scope="col">Reolink E1 Zoom</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Price</th>
+            <td>A$84.99 from Reolink AU</td>
+            <td>A$169.99 from Reolink AU · A$144–161 street</td>
+          </tr>
+          <tr>
+            <th scope="row">Video</th>
+            <td>3K · 5 MP (2880×1616) at 20 fps</td>
+            <td>4K · 8 MP (3840×2160) at 20 fps</td>
+          </tr>
+          <tr>
+            <th scope="row">Lens / zoom</th>
+            <td>Fixed f=4.0 mm lens; digital zoom only</td>
+            <td>f=2.8–8 mm lens; 3× optical zoom</td>
+          </tr>
+          <tr>
+            <th scope="row">Pan / tilt</th>
+            <td>355° pan / 50° tilt · 64 presets · pan-only auto-track</td>
+            <td>355° pan / 50° tilt · 64 presets · pan-only auto-track</td>
+          </tr>
+          <tr>
+            <th scope="row">Night vision</th>
+            <td>IR to 12 m · 10 × 850 nm LEDs</td>
+            <td>IR to 12 m · 10 × 850 nm LEDs</td>
+          </tr>
+          <tr>
+            <th scope="row">Audio</th>
+            <td colspan="2">Built-in mic and speaker; two-way audio; no mic input</td>
+          </tr>
+          <tr>
+            <th scope="row">LAN / power</th>
+            <td>RJ45 Ethernet + dual-band Wi-Fi 5; DC 5 V 1 A; no PoE</td>
+            <td>RJ45 Ethernet + dual-band Wi-Fi 6; DC 5 V 2 A; no PoE</td>
+          </tr>
+          <tr>
+            <th scope="row">Local stream</th>
+            <td colspan="2">RTSP and RTMP (pull), ONVIF; no RTMP push</td>
+          </tr>
+          <tr>
+            <th scope="row">Linux control</th>
+            <td colspan="2"><code>reolink-cli</code> proprietary binary + <code>reolink_aio</code> MIT library</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="callout callout--info">
+      <p><strong>Which one:</strong> the E1 Zoom is the pick if you want 4K detail or 3× optical zoom across a room. The E1 Pro costs about half as much and keeps the 12 m IR, two-way audio, Ethernet, local RTSP/RTMP and the same Reolink Linux tools; you give up 4K, optical zoom and Wi-Fi 6. <a href="#shortlist">Both are in the shortlist below.</a></p>
     </div>
   </section>
 
@@ -824,7 +896,7 @@ tbody tr:hover { background: color-mix(in srgb, var(--panel-2) 55%, transparent)
       <article class="control-card control-card--pick">
         <p class="control-role">Most complete</p>
         <h3>Reolink: CLI + library</h3>
-        <p>The official <code>reolink-cli</code> is a free, proprietary prebuilt Linux binary (x86_64, arm64, armv7, armv6) with PTZ, presets, IR and spotlight, encoder settings, snapshots, stream URLs and JSON output. <code>reolink_aio</code> is the MIT-licensed Python library behind Home Assistant. Both cover the indoor E1 Zoom and the outdoor RLC/TrackMix models.</p>
+        <p>The official <code>reolink-cli</code> is a free, proprietary prebuilt Linux binary (x86_64, arm64, armv7, armv6) with PTZ, presets, IR and spotlight, encoder settings, snapshots, stream URLs and JSON output. <code>reolink_aio</code> is the MIT-licensed Python library behind Home Assistant. Both cover the indoor E1 Pro and E1 Zoom and the outdoor RLC/TrackMix models.</p>
         <ul>
           <li>Official CLI binary, no Python required</li>
           <li>MIT library for scripts and automations</li>
@@ -917,7 +989,7 @@ tbody tr:hover { background: color-mix(in srgb, var(--panel-2) 55%, transparent)
       <div class="price-body">
         <div class="price-readout">
           <span class="price-readout-k">AUD</span>
-          <output id="price-min-out" for="price-min">A$100</output>
+          <output id="price-min-out" for="price-min">A$50</output>
           <span class="price-dash">to</span>
           <output id="price-max-out" for="price-max">A$5,000</output>
         </div>
@@ -928,11 +1000,12 @@ tbody tr:hover { background: color-mix(in srgb, var(--panel-2) 55%, transparent)
           <input type="range" id="price-max" min="0" max="1000" step="1" value="1000" aria-label="Maximum price in Australian dollars">
         </div>
         <div class="price-ticks" aria-hidden="true">
-          <span style="left:0%">A$100</span>
-          <span style="left:23.5%">A$250</span>
-          <span style="left:41.1%">A$500</span>
-          <span style="left:58.9%">A$1,000</span>
-          <span style="left:76.6%">A$2,000</span>
+          <span style="left:0%">A$50</span>
+          <span style="left:15.1%">A$100</span>
+          <span style="left:35%">A$250</span>
+          <span style="left:50%">A$500</span>
+          <span style="left:65.1%">A$1,000</span>
+          <span style="left:80.1%">A$2,000</span>
           <span style="left:100%">A$5,000</span>
         </div>
       </div>
@@ -982,7 +1055,7 @@ tbody tr:hover { background: color-mix(in srgb, var(--panel-2) 55%, transparent)
       </div>
       <div>
         <h2>Method and limits</h2>
-        <p>Compiled on 21 December 2026 from manufacturer product pages, spec sheets, support docs and linked open-source repositories. Options are split into indoor and outdoor cameras and limited to models purchasable in Australia. Prices are indicative Australian RRP or street prices; they move often and exclude shipping. Product photos are manufacturer images used for identification. No camera was bought or bench-tested for audio quality, glass-to-glass latency or Linux control. “Nice microphone” and control coverage are therefore judged from documented specs, API surfaces and repository scope, not hands-on tests.</p>
+        <p>Compiled on 23 December 2026 from manufacturer product pages, spec sheets, support docs and linked open-source repositories. Options are split into indoor and outdoor cameras and limited to models purchasable in Australia. Prices are indicative Australian RRP or street prices; they move often and exclude shipping. Product photos are manufacturer images used for identification. No camera was bought or bench-tested for audio quality, glass-to-glass latency or Linux control. “Nice microphone” and control coverage are therefore judged from documented specs, API surfaces and repository scope, not hands-on tests.</p>
         <p style="margin-top:12px">The closest thing to “LAN output” is plain Ethernet with PoE: every wired model here carries power and video on one RJ45 cable and serves the feed locally. Control APIs also stay on the LAN; none of the shortlisted control paths needs a cloud account.</p>
       </div>
     </div>
@@ -1013,7 +1086,7 @@ tbody tr:hover { background: color-mix(in srgb, var(--panel-2) 55%, transparent)
   var priceMaxOut = document.getElementById('price-max-out');
   var priceTrackFill = document.getElementById('price-track-fill');
   var priceChartEl = document.getElementById('price-chart');
-  var PRICE_LO = 100;
+  var PRICE_LO = 50;
   var PRICE_HI = 5000;
   var PRICE_BINS = 20;
   var PRICE_MAX_V = 1000;

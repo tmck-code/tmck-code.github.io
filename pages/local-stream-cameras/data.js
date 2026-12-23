@@ -1,4 +1,4 @@
-/* Camera shortlist data. Checked against manufacturer pages and spec sheets, 21 Dec 2026. */
+/* Camera shortlist data. Checked against manufacturer pages and spec sheets, 23 Dec 2026. */
 window.CAMERAS = [
   {
     id: 'reolink-rlc-823s2',
@@ -269,7 +269,7 @@ window.CAMERAS = [
     name: 'E1 Outdoor Pro',
     role: 'Wi-Fi + Ethernet',
     tier: 'alt',
-    rank: 12,
+    rank: 13,
     environment: 'outdoor',
     linux: {
       level: 'strong',
@@ -312,7 +312,7 @@ window.CAMERAS = [
     name: 'UniFi Protect G5 PTZ',
     role: 'UniFi homes',
     tier: 'alt',
-    rank: 11,
+    rank: 12,
     environment: 'outdoor',
     linux: {
       level: 'good',
@@ -354,7 +354,7 @@ window.CAMERAS = [
     name: 'Tapo C520WS',
     role: 'Cheapest',
     tier: 'value',
-    rank: 9,
+    rank: 10,
     environment: 'outdoor',
     linux: {
       level: 'good',
@@ -396,7 +396,7 @@ window.CAMERAS = [
     name: 'CR-N100',
     role: 'Best audio, no IR night',
     tier: 'pro',
-    rank: 13,
+    rank: 14,
     environment: 'indoor',
     linux: {
       level: 'community',
@@ -518,13 +518,56 @@ window.CAMERAS = [
     sourceUrl: 'https://reolink.com/au/product/e1-zoom/'
   },
   {
+    id: 'reolink-e1-pro',
+    image: 'img/reolink-e1-pro.png',
+    brand: 'Reolink',
+    name: 'E1 Pro',
+    role: 'Budget indoor Reolink',
+    tier: 'value',
+    rank: 9,
+    environment: 'indoor',
+    linux: {
+      level: 'strong',
+      badge: 'CLI + MIT library',
+      summary: 'Official Linux CLI and an open-source Python library.',
+      detail: 'reolink-cli is a free, proprietary prebuilt binary for Linux (x86_64, arm64, armv7, armv6): PTZ, presets, IR/spotlight, encoder, snapshots, RTSP/RTMP URLs and JSON output. reolink_aio (MIT) covers PTZ, IR, spotlight, siren, settings and events.',
+      oss: true,
+      cli: true,
+      tools: [
+        { label: 'reolink-cli', url: 'https://github.com/reolink/reolink-cli' },
+        { label: 'reolink_aio (MIT)', url: 'https://github.com/starkillerOG/reolink_aio' }
+      ]
+    },
+    priceLabel: 'A$85',
+    priceNote: 'Reolink AU',
+    priceAud: 85,
+    resolution: '3K · 5 MP',
+    zoom: 'digital only',
+    zoomNum: 1,
+    irM: 12,
+    irText: 'IR to 12 m',
+    micText: 'Built-in mic + speaker; no mic input',
+    builtinMic: true,
+    rtmp: 'pull',
+    rtsp: true,
+    poe: false,
+    ethernet: true,
+    lanText: 'RJ45 Ethernet + Wi-Fi 5 (DC 5 V, no PoE)',
+    ptzText: '355° pan / 50° tilt · auto-track',
+    verdict: 'The cheaper indoor Reolink next to the E1 Zoom: 5 MP 2880×1616 video, fixed lens, 12 m IR, Ethernet or dual-band Wi-Fi 5 and the same local RTSP/RTMP plus Linux CLI and library. Drops 4K, 3× optical zoom and Wi-Fi 6 to cost about half as much.',
+    good: 'A$85; 5 MP; 12 m IR; Ethernet and dual-band Wi-Fi; same 355°/50° pan/tilt and Linux control as the E1 Zoom.',
+    caveat: 'Fixed lens with digital zoom only; Wi-Fi 5 not Wi-Fi 6; DC power, no PoE; RTMP H.264-only caveat applies; indoor use only.',
+    sourceLabel: 'Reolink E1 Pro specs',
+    sourceUrl: 'https://reolink.com/au/product/e1-pro/'
+  },
+  {
     id: 'tapo-c225',
     image: 'img/tapo-c225.png',
     brand: 'TP-Link',
     name: 'Tapo C225',
     role: 'Cheapest indoor',
     tier: 'value',
-    rank: 10,
+    rank: 11,
     environment: 'indoor',
     linux: {
       level: 'good',
