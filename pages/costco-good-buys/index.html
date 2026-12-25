@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ringwood Costco good buys</title>
+<meta name="description" content="An independent shopping guide to good-value items at the Costco warehouse in Ringwood, Victoria, checked on 25 December 2026.">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#eef1e4">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,500&family=Figtree:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* A market-stall noticeboard: one calm column, cut-out goods on small shelves,
+   wattle-yellow swing-tag prices, aisles as chips. */
+:root{
+  color-scheme:light;
+  --paper:#eef1e4;
+  --card:#fbfcf5;
+  --ink:#23301f;
+  --muted:#5c6a55;
+  --gum:#3f6b4f;
+  --gum-soft:#e2ead9;
+  --wattle:#e9b824;
+  --wattle-soft:#f7e7b0;
+  --plum:#8a3358;
+  --line:#d3dac4;
+  --tag-ink:#23301f;
+  --display:"Fraunces",Georgia,"Times New Roman",serif;
+  --body:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --shadow:0 1px 0 rgba(35,48,31,.03), 0 14px 30px -24px rgba(35,48,31,.55);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --paper:#1a2119;--card:#232c21;--ink:#e9eedd;--muted:#a3b09a;
+    --gum:#8fc09d;--gum-soft:#2b3a2c;--wattle:#f0c648;--wattle-soft:#3a341c;
+    --plum:#e79bb8;--line:#37432f;--shadow:none;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --paper:#1a2119;--card:#232c21;--ink:#e9eedd;--muted:#a3b09a;
+  --gum:#8fc09d;--gum-soft:#2b3a2c;--wattle:#f0c648;--wattle-soft:#3a341c;
+  --plum:#e79bb8;--line:#37432f;--shadow:none;
+}
+:root[data-theme="light"]{
+  color-scheme:light;
+  --paper:#eef1e4;--card:#fbfcf5;--ink:#23301f;--muted:#5c6a55;
+  --gum:#3f6b4f;--gum-soft:#e2ead9;--wattle:#e9b824;--wattle-soft:#f7e7b0;
+  --plum:#8a3358;--line:#d3dac4;
+  --shadow:0 1px 0 rgba(35,48,31,.03), 0 14px 30px -24px rgba(35,48,31,.55);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 17px/1.55 var(--body)}
+.wrap{max-width:840px;margin:0 auto;padding:0 20px}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.14}
+a{color:var(--gum);text-underline-offset:.18em}
+button{font:inherit;color:inherit;cursor:pointer}
+img{display:block}
+:focus-visible{outline:3px solid var(--wattle);outline-offset:2px}
+.sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.skip{position:absolute;left:-9999px;top:0}
+.skip:focus{left:16px;top:12px;z-index:30;background:var(--card);border:2px solid var(--gum);border-radius:10px;padding:8px 14px;font-weight:700;text-decoration:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* Masthead */
+.top{padding:38px 0 22px}
+.where{display:flex;align-items:center;gap:10px;font-weight:700;color:var(--gum);font-size:.95rem}
+.where svg{flex:none}
+.top h1{font-size:clamp(2.35rem,9vw,3.65rem);font-weight:700;letter-spacing:-.015em;margin-top:14px}
+.lede{max-width:34em;margin:16px 0 0;font-size:1.08rem}
+.checked{margin:14px 0 0;color:var(--muted);font-size:.92rem}
+
+/* Sale dates */
+.dates{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding-bottom:26px}
+.date{position:relative;overflow:hidden;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px 14px 22px}
+.date::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--wattle)}
+.date b{display:block;font-family:var(--display);font-size:1.15rem;line-height:1.2}
+.date span{display:block;margin-top:2px;color:var(--muted);font-size:.92rem}
+@media (max-width:440px){.dates{grid-template-columns:1fr}}
+
+/* Sticky aisle chips */
+.aisles{position:sticky;top:0;z-index:10;background:var(--paper);border-block:1px solid var(--line);box-shadow:0 8px 18px -18px rgba(35,48,31,.45)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:12px 20px;max-width:840px;margin:0 auto;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1.5px solid var(--gum);background:transparent;color:var(--gum);border-radius:999px;padding:8px 16px;font-weight:700;font-size:.95rem;white-space:nowrap}
+.chip:hover{background:var(--gum-soft)}
+.chip[aria-pressed="true"]{background:var(--gum);color:var(--paper)}
+.chip.mine{border-color:var(--plum);color:var(--plum)}
+.chip.mine:hover{background:var(--wattle-soft)}
+.chip.mine[aria-pressed="true"]{background:var(--plum);color:var(--paper)}
+.chip.mine span{display:inline-grid;place-items:center;min-width:1.5em;height:1.5em;margin-left:4px;padding:0 6px;border-radius:999px;background:var(--plum);color:var(--paper);font-size:.78rem;line-height:1;font-variant-numeric:tabular-nums}
+.chip.mine[aria-pressed="true"] span{background:var(--paper);color:var(--plum)}
+
+/* Picks */
+.picks{padding:26px 20px 8px;display:grid;gap:14px}
+.pick{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;display:grid;grid-template-columns:132px minmax(0,1fr);gap:18px;align-items:start;box-shadow:var(--shadow)}
+.pick[hidden]{display:none}
+.pick__shot{position:relative;width:132px;height:132px;display:grid;place-items:center}
+.pick__shot::before{content:"";position:absolute;inset:8px 2px 16px;border-radius:50%;background:radial-gradient(circle at 50% 45%,var(--wattle-soft),transparent 70%)}
+.pick__shot::after{content:"";position:absolute;left:16px;right:16px;bottom:8px;height:7px;border-radius:50%;background:rgba(35,48,31,.16);filter:blur(3px)}
+.pick__shot img{position:relative;z-index:1;max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;filter:drop-shadow(0 5px 4px rgba(35,48,31,.16));transform:rotate(-1.5deg)}
+.pick__body{display:grid;gap:5px;min-width:0}
+.pick__label{display:flex;align-items:center;gap:7px;font-size:.82rem;font-weight:600;color:var(--muted)}
+.pick__label::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--wattle);box-shadow:0 0 0 1px var(--line);flex:none}
+.pick__top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px 14px;flex-wrap:wrap}
+.pick h3{flex:1 1 12ch;font-size:1.32rem;font-weight:700;letter-spacing:-.01em}
+.pick p{margin:1px 0 0;max-width:38em}
+.tag{position:relative;flex:none;margin-right:4px;background:var(--wattle);color:var(--tag-ink);font-family:var(--display);font-weight:700;font-size:1.25rem;line-height:1;padding:10px 12px 10px 26px;border-radius:6px 10px 10px 6px;transform:rotate(-2deg);white-space:nowrap;font-variant-numeric:tabular-nums}
+.tag::before{content:"";position:absolute;left:9px;top:50%;width:8px;height:8px;margin-top:-4px;border-radius:50%;background:var(--card)}
+.tag small{display:block;font:500 .72rem/1.2 var(--body);margin-top:3px}
+.word{flex:none;display:inline-flex;align-items:center;color:var(--gum);font-weight:700;font-size:.85rem;border:1.5px dashed var(--gum);border-radius:999px;padding:5px 11px;white-space:nowrap}
+.foot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-top:10px}
+.src{color:var(--muted);font-size:.85rem}
+.add{border:1.5px solid var(--line);background:transparent;border-radius:999px;padding:7px 14px;font-weight:700;font-size:.9rem;transition:border-color .15s,background .15s,color .15s}
+.add:hover{border-color:var(--gum)}
+.add[aria-pressed="true"]{background:var(--plum);border-color:var(--plum);color:var(--paper)}
+.empty{grid-column:1/-1;text-align:center;color:var(--muted);padding:32px 18px;border:1.5px dashed var(--line);border-radius:16px;margin:0}
+.empty[hidden]{display:none}
+@media (max-width:560px){
+  .pick{grid-template-columns:84px minmax(0,1fr);gap:12px;padding:14px}
+  .pick__shot{width:84px;height:84px}
+  .pick__shot::after{left:10px;right:10px;bottom:4px}
+  .pick h3{font-size:1.16rem}
+  .tag{font-size:1.08rem;padding:8px 10px 8px 22px}
+  .tag::before{left:7px}
+  .add{padding:7px 12px}
+}
+
+/* Lower bands */
+.band{margin-top:32px;padding:34px 0;border-top:1px solid var(--line)}
+.band h2{font-size:1.9rem;font-weight:700;letter-spacing:-.01em}
+.band .intro{margin:8px 0 18px;color:var(--muted);max-width:36em}
+.twice{display:grid;gap:12px;margin:0;padding:0;list-style:none}
+.twice li{border-left:4px solid var(--plum);background:var(--card);border-radius:0 14px 14px 0;padding:14px 16px}
+.twice b{display:block;font-family:var(--display);font-size:1.12rem;line-height:1.25}
+.visit{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+@media (max-width:560px){.visit{grid-template-columns:1fr;gap:18px}}
+.hours{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.hours th{text-align:left;font-weight:500;color:var(--muted);padding:9px 12px 9px 0;border-bottom:1px solid var(--line)}
+.hours td{text-align:right;padding:9px 0;border-bottom:1px solid var(--line);font-weight:700}
+.tips{margin:0;padding:0;list-style:none;display:grid;gap:9px}
+.tips li{position:relative;padding-left:22px}
+.tips li::before{content:"";position:absolute;left:0;top:.55em;width:8px;height:8px;border-radius:50%;background:var(--wattle);box-shadow:0 0 0 1px var(--line)}
+.note{margin-top:12px;color:var(--muted);font-size:.92rem}
+footer{padding:26px 0 44px;color:var(--muted);font-size:.88rem;border-top:1px solid var(--line)}
+footer p{margin:0 0 8px;max-width:46em}
+</style>
+</head>
+<body>
+<a class="skip" href="#picks">Skip to the picks</a>
+
+<header class="wrap top">
+  <div class="where">
+    <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><path d="M17 31V9" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/><path d="M17 20c-6 0-9-3-10-8 5 0 9 2 10 8zM17 15c5 0 8-3 9-8-5 0-8 3-9 8zM17 26c5 0 8-2 9-6-4 0-8 2-9 6z" fill="currentColor"/></svg>
+    <span>29 Bond Street, Ringwood</span>
+  </div>
+  <h1>What&rsquo;s good in the big shed this week</h1>
+  <p class="lede">A walk through the Ringwood Costco, aisle by aisle. These are the things worth putting in the trolley, with the prices we could confirm and a few to leave on the shelf.</p>
+  <p class="checked">Prices checked 25 December 2026. Stock and prices vary by warehouse.</p>
+</header>
+
+<section class="wrap dates" aria-label="Sales on now">
+  <div class="date"><b>Boxing Day deals</b><span>23 Dec to 3 Jan, in the warehouse only</span></div>
+  <div class="date"><b>In-warehouse savings</b><span>21 Dec to 17 Jan, flyer at the door</span></div>
+</section>
+
+<nav class="aisles" aria-label="Aisles">
+  <div class="chips" id="chips">
+    <button class="chip" data-f="all" aria-pressed="true">Everything</button>
+    <button class="chip" data-f="food" aria-pressed="false">Food</button>
+    <button class="chip" data-f="kids" aria-pressed="false">Kids</button>
+    <button class="chip" data-f="home" aria-pressed="false">Household</button>
+    <button class="chip" data-f="tech" aria-pressed="false">Electronics</button>
+    <button class="chip" data-f="fuel" aria-pressed="false">Fuel</button>
+    <button class="chip mine" data-f="mine" aria-pressed="false">My list <span id="count">0</span></button>
+  </div>
+</nav>
+
+<main class="wrap picks" id="picks">
+
+  <article class="pick" data-cat="food" data-id="chook">
+    <div class="pick__shot">
+      <img src="img/roast-chicken.png" alt="A hot roast chicken with drumsticks" width="512" height="512" loading="lazy">
+    </div>
+    <div class="pick__body">
+      <div class="pick__label">Food</div>
+      <div class="pick__top">
+        <h3>Hot roast chicken</h3>
+        <div class="tag">$6.99<small>size 14 bird</small></div>
+      </div>
+      <p>Dinner sorted on the way out. CHOICE names it among the best buys in the building, though their price may have moved since they checked.</p>
+      <div class="foot"><span class="src">Price from CHOICE</span><button class="add" aria-pressed="false">Add to my list</button></div>
+    </div>
+  </article>
+
+  <article class="pick" data-cat="food" data-id="oil">
+    <div class="pick__shot">
+      <img src="img/olive-oil.png" alt="A dark glass bottle of organic olive oil" width="512" height="512" loading="lazy">
+    </div>
+    <div class="pick__body">
+      <div class="pick__label">Food</div>
+      <div class="pick__top">
+        <h3>Organic olive oil</h3>
+        <div class="word">Well rated</div>
+      </div>
+      <p>A big bottle that keeps well in a dark cupboard. A regular favourite with CHOICE members.</p>
+      <div class="foot"><span class="src">Rated by CHOICE members</span><button class="add" aria-pressed="false">Add to my list</button></div>
+    </div>
+  </article>
+
+  <article class="pick" data-cat="food" data-id="pizza">
+    <div class="pick__shot">
+      <img src="img/pizza.png" alt="A round bake-at-home pizza with generous toppings" width="512" height="512" loading="lazy">
+    </div>
+    <div class="pick__body">
+      <div class="pick__label">Food</div>
+      <div class="pick__top">
+        <h3>Bake-at-home pizzas</h3>
+        <div class="word">Well rated</div>
+      </div>
+      <p>Large enough to feed the table, and they freeze if you wrap them well.</p>
+      <div class="foot"><span class="src">Rated by CHOICE members</span><button class="add" aria-pressed="false">Add to my list</button></div>
+    </div>
+  </article>
+
+  <article class="pick" data-cat="food" data-id="cakes">
+    <div class="pick__shot">
+      <img src="img/cake.png" alt="A two-tier celebration cake on a stand" width="512" height="512" loading="lazy">
+    </div>
+    <div class="pick__body">
+      <div class="pick__label">Food</div>
+      <div class="pick__top">
+        <h3>Celebration cakes and cheesecakes</h3>
+        <div class="word">Well rated</div>
+      </div>
+      <p>The bakery&rsquo;s big cakes are the ones people come back for when there&rsquo;s a birthday on.</p>
+      <div class="foot"><span class="src">Rated by CHOICE members</span><button class="add" aria-pressed="false">Add to my list</button></div>
+    </div>
+  </article>
+
+  <article class="pick" data-cat="food" data-id="cranberries">
+    <div class="pick__shot">
+      <img src="img/cranberries.png" alt="A bag of dried cranberries with berries spilling out" width="512" height="512" loading="lazy">
+    </div>
+    <div class="pick__body">
+      <div class="pick__label">Food</div>
+      <div class="pick__top">
+        <h3>Dried cranberries</h3>
+        <div class="word">Well rated</div>
+      </div>
+      <p>A pantry staple for lunchboxes, baking and muesli. Nuts and dried fruit are a strong suit here.</p>
+      <div class="foot"><span class="src">Rated by CHOICE members</span><button class="add" aria-pressed="false">Add to my list</button></div>
+    </div>
+  </article>
+
+  <article class="pick" data-cat="kids" data-id="bottles">
+    <div class="pick__shot">
+      <img src="img/drink-bottles.png" alt="Two reusable kids' drink bottles with flip-top lids" width="512" height="512" loading="lazy">
+    </div>
+    <div class="pick__body">
+      <div class="pick__label">Kids</div>
+      <div class="pick__top">
+        <h3>Reduce Kids Chiller Go drink bottles</h3>
+        <div class="tag">$19.99<small>was $39.99</small></div>
+      </div>
+      <p>Two 414&nbsp;ml bottles for half the usual price. Good timing for the start of the school year.</p>
+      <div class="foot"><span class="src">Price from CostRefund</span><button class="add" aria-pressed="false">Add to my list</button></div>
+    </div>
+  </article>
+
+  <article class="pick" data-cat="kids" data-id="books">
+    <div class="pick__shot">
+      <img src="img/kids-books.png" alt="A stack of colourful children's books with a bookmark" width="512" height="512" loading="lazy">
+    </div>
+    <div class="pick__body">
+      <div class="pick__label">Kids</div>
+      <div class="pick__top">
+        <h3>Kids&rsquo; books</h3>
+        <div class="word">Well rated</div>
+      </div>
+      <p>The book tables turn over often and tend to be well under bookshop prices. Worth a slow lap.</p>
+      <div class="foot"><span class="src">Rated by CHOICE members</span><button class="add" aria-pressed="false">Add to my list</button></div>
+    </div>
+  </article>
+
+  <article class="pick" data-cat="kids" data-id="wipes">
+    <div class="pick__shot">
+      <img src="img/baby-wipes.png" alt="A soft pack of fragrance-free baby wipes with the lid open" width="512" height="512" loading="lazy">
+    </div>
+    <div class="pick__body">
+      <div class="pick__label">Kids</div>
+      <div class="pick__top">
+        <h3>Kirkland fragrance-free baby wipes</h3>
+        <div class="tag">$34.99<small>9 packs of 100, online</small></div>
+      </div>
+      <p>Nine hundred wipes that end up doing every sticky job in the house and the car. That is the delivered price online, so check the shelf price in the warehouse.</p>
+      <div class="foot"><span class="src">Price from costco.com.au</span><button class="add" aria-pressed="false">Add to my list</button></div>
+    </div>
+  </article>
+
+  <article class="pick" data-cat="home" data-id="powders">
+    <div class="pick__shot">
+      <img src="img/laundry-powder.png" alt="A large tub of laundry powder with a scoop" width="512" height="512" loading="lazy">
+    </div>
+    <div class="pick__body">
+      <div class="pick__label">Household</div>
+      <div class="pick__top">
+        <h3>Laundry and dishwashing powders</h3>
+        <div class="word">Well rated</div>
+      </div>
+      <p>They never go off, so buying big makes sense. One tub can last months.</p>
+      <div class="foot"><span class="src">Rated by CHOICE members</span><button class="add" aria-pressed="false">Add to my list</button></div>
+    </div>
+  </article>
+
+  <article class="pick" data-cat="home" data-id="care">
+    <div class="pick__shot">
+      <img src="img/personal-care.png" alt="A group of personal care basics: shampoo, soap and toothpaste" width="512" height="512" loading="lazy">
+    </div>
+    <div class="pick__body">
+      <div class="pick__label">Household</div>
+      <div class="pick__top">
+        <h3>Personal care basics</h3>
+        <div class="word">Well rated</div>
+      </div>
+      <p>Soap, shampoo, toothpaste and the like. More things that keep, sold in sizes that save a few trips.</p>
+      <div class="foot"><span class="src">Rated by CHOICE members</span><button class="add" aria-pressed="false">Add to my list</button></div>
+    </div>
+  </article>
+
+  <article class="pick" data-cat="home" data-id="roborock">
+    <div class="pick__shot">
+      <img src="img/roborock-vacuum.png" alt="An upright wet and dry vacuum cleaner with a floor head" width="512" height="512" loading="lazy">
+    </div>
+    <div class="pick__body">
+      <div class="pick__label">Household</div>
+      <div class="pick__top">
+        <h3>Roborock F25 Gen2 wet and dry vacuum</h3>
+        <div class="tag">$299.99<small>was $669.99</small></div>
+      </div>
+      <p>Vacuums and mops hard floors in one pass. The biggest markdown we found, at more than half off.</p>
+      <div class="foot"><span class="src">Price from CostRefund</span><button class="add" aria-pressed="false">Add to my list</button></div>
+    </div>
+  </article>
+
+  <article class="pick" data-cat="home" data-id="smoker">
+    <div class="pick__shot">
+      <img src="img/kettle-smoker.png" alt="A round stovetop kettle smoker with a lid and side handles" width="512" height="512" loading="lazy">
+    </div>
+    <div class="pick__body">
+      <div class="pick__label">Household</div>
+      <div class="pick__top">
+        <h3>Nordic Ware kettle smoker</h3>
+        <div class="tag">$69.99<small>was $139.99</small></div>
+      </div>
+      <p>A stovetop and barbecue smoker that comes with five woodchip flavours. Half price.</p>
+      <div class="foot"><span class="src">Price from CostRefund</span><button class="add" aria-pressed="false">Add to my list</button></div>
+    </div>
+  </article>
+
+  <article class="pick" data-cat="tech" data-id="airpods">
+    <div class="pick__shot">
+      <img src="img/airpods.png" alt="A pair of wireless earbuds with an open charging case" width="512" height="512" loading="lazy">
+    </div>
+    <div class="pick__body">
+      <div class="pick__label">Electronics</div>
+      <div class="pick__top">
+        <h3>Apple AirPods Pro 3</h3>
+        <div class="tag">$279.99<small>RRP $429</small></div>
+      </div>
+      <p>A Boxing Day deal, in the warehouse only, until 3 January.</p>
+      <div class="foot"><span class="src">Price from OzBargain</span><button class="add" aria-pressed="false">Add to my list</button></div>
+    </div>
+  </article>
+
+  <article class="pick" data-cat="tech" data-id="tcl">
+    <div class="pick__shot">
+      <img src="img/tcl-tv.png" alt="A large flat-screen television on two feet" width="512" height="512" loading="lazy">
+    </div>
+    <div class="pick__body">
+      <div class="pick__label">Electronics</div>
+      <div class="pick__top">
+        <h3>TCL 65&Prime; QLED TV</h3>
+        <div class="tag">$599.99<small>Boxing Day deal</small></div>
+      </div>
+      <p>A big screen at a small-screen price. In the warehouse only, until 3 January.</p>
+      <div class="foot"><span class="src">Price from OzBargain</span><button class="add" aria-pressed="false">Add to my list</button></div>
+    </div>
+  </article>
+
+  <article class="pick" data-cat="tech" data-id="speaker">
+    <div class="pick__shot">
+      <img src="img/speaker.png" alt="A portable black Bluetooth speaker with a carry strap" width="512" height="512" loading="lazy">
+    </div>
+    <div class="pick__body">
+      <div class="pick__label">Electronics</div>
+      <div class="pick__top">
+        <h3>Urbanista Malibu speaker</h3>
+        <div class="tag">$69.99<small>was $149.99</small></div>
+      </div>
+      <p>A portable speaker in midnight black, at a bit under half price.</p>
+      <div class="foot"><span class="src">Price from CostRefund</span><button class="add" aria-pressed="false">Add to my list</button></div>
+    </div>
+  </article>
+
+  <article class="pick" data-cat="fuel" data-id="fuel">
+    <div class="pick__shot">
+      <img src="img/fuel-pumps.png" alt="A fuel bowser with a hose and nozzle" width="512" height="512" loading="lazy">
+    </div>
+    <div class="pick__body">
+      <div class="pick__label">Fuel</div>
+      <div class="pick__top">
+        <h3>Fill up before you leave</h3>
+        <div class="tag">10&ndash;40c<small>less per litre</small></div>
+      </div>
+      <p>Members report the bowsers running well under other servos. On a full tank that adds up quickly.</p>
+      <div class="foot"><span class="src">Reported by CHOICE members</span><button class="add" aria-pressed="false">Add to my list</button></div>
+    </div>
+  </article>
+
+  <p class="empty" id="empty" hidden>Nothing on your list yet. Tap &ldquo;Add to my list&rdquo; on anything you like the look of.</p>
+  <p class="sr-only" id="status" role="status" aria-live="polite"></p>
+</main>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Think twice about these</h2>
+    <p class="intro">Not everything in a warehouse is a bargain. A few places where the saving is thin.</p>
+    <ul class="twice">
+      <li><b>Huggies nappies</b>CHOICE found them at 27c each, against 28c at Woolworths and 30c at Coles. Wait for a special.</li>
+      <li><b>Fresh fruit, veg, dairy and meat</b>Bulk trays can go off before you get through them. Buy only what you can use or freeze.</li>
+      <li><b>Anything you haven&rsquo;t priced</b>Check the unit price on the shelf label against your usual shop. Aldi often has a similar thing in a smaller size.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Planning the trip</h2>
+    <p class="intro">29 Bond Street, Ringwood VIC 3134.</p>
+    <div class="visit">
+      <div>
+        <table class="hours">
+          <caption class="sr-only">Opening hours</caption>
+          <tr><th scope="row">Monday to Friday</th><td>10am &ndash; 8:30pm</td></tr>
+          <tr><th scope="row">Saturday</th><td>9:30am &ndash; 6:30pm</td></tr>
+          <tr><th scope="row">Sunday</th><td>10am &ndash; 6pm</td></tr>
+        </table>
+        <p class="note">These are the usual hours. Check with the store over the public holidays.</p>
+      </div>
+      <ul class="tips">
+        <li>Weekdays and weeknights are the quiet times.</li>
+        <li>Take a list. The centre aisles are built for impulse buys.</li>
+        <li>Pick up the savings flyer at the door before you start.</li>
+        <li>Sale items are while stocks last, with no rainchecks.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p>An independent guide, not made by or for Costco. &ldquo;Well rated&rdquo; means reviewers recommend it but we could not confirm a current price.</p>
+    <p>Sources: <a href="https://www.choice.com.au/shopping/everyday-shopping/supermarkets/articles/is-a-costco-membership-worth-it">CHOICE</a>, <a href="https://www.costco.com.au/warehouse-savings">costco.com.au</a>, <a href="https://www.ozbargain.com.au/node/990036">OzBargain</a>, <a href="https://costrefund.com/costco-warehouses/victoria/ringwood-5104">CostRefund</a>.</p>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var KEY='ringwood-good-buys-list', hot=window.claude&&window.claude.hot;
+  var state={filter:'all',mine:[]};
+  try{var s=JSON.parse(localStorage.getItem(KEY));if(Array.isArray(s))state.mine=s}catch(e){}
+  var picks=[].slice.call(document.querySelectorAll('.pick'));
+  var chips=[].slice.call(document.querySelectorAll('.chip'));
+  var count=document.getElementById('count'), empty=document.getElementById('empty'), status=document.getElementById('status');
+  function draw(){
+    var shown=0;
+    picks.forEach(function(p){
+      var on=state.mine.indexOf(p.dataset.id)>-1, b=p.querySelector('.add');
+      b.setAttribute('aria-pressed',on);
+      b.textContent=on?'On my list':'Add to my list';
+      var show=state.filter==='all'||(state.filter==='mine'?on:p.dataset.cat===state.filter);
+      p.hidden=!show; if(show)shown++;
+    });
+    chips.forEach(function(c){c.setAttribute('aria-pressed',c.dataset.f===state.filter)});
+    count.textContent=state.mine.length;
+    count.setAttribute('aria-label',state.mine.length+' items on my list');
+    empty.hidden=shown>0;
+  }
+  function save(){try{localStorage.setItem(KEY,JSON.stringify(state.mine))}catch(e){}}
+  document.getElementById('chips').addEventListener('click',function(e){
+    var c=e.target.closest('.chip'); if(!c)return;
+    state.filter=c.dataset.f; draw();
+  });
+  document.getElementById('picks').addEventListener('click',function(e){
+    var b=e.target.closest('.add'); if(!b)return;
+    var card=b.closest('.pick'), id=card.dataset.id, i=state.mine.indexOf(id);
+    if(i>-1){state.mine.splice(i,1);status.textContent=card.querySelector('h3').textContent+' removed from your list.'}
+    else{state.mine.push(id);status.textContent=card.querySelector('h3').textContent+' added to your list.'}
+    save(); draw();
+  });
+  function start(d){
+    if(d&&Array.isArray(d.mine))state.mine=d.mine;
+    if(d&&d.filter)state.filter=d.filter;
+    draw();
+  }
+  if(hot&&hot.snapshot)hot.snapshot(function(){return state});
+  if(hot&&hot.ready)hot.ready(start); else start((hot&&hot.data)||{});
+})();
+</script>
+</body>
+</html>

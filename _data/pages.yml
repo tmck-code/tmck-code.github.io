@@ -125,3 +125,11 @@
     LAN without the internet, compared for RTSP/RTMP push or pull, infrared night
     vision, microphone options, PoE, pan/tilt, Linux CLI or library control and
     price.
+- name: costco-good-buys
+  group: shortlists
+  title: 'Ringwood Costco good buys'
+  url: https://tmck-code.github.io/pages/costco-good-buys/index.html
+  blurb: >-
+    What is worth putting in the trolley at the Ringwood Costco warehouse,
+    checked 25 December 2026: confirmed prices, sale dates, opening hours,
+    what to leave on the shelf, and a tick-off list saved in the browser.
