@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ringwood Costco good buys</title>
-<meta name="description" content="An independent shopping guide to good-value items at the Costco warehouse in Ringwood, Victoria, checked on 25 December 2026.">
+<meta name="description" content="An independent shopping guide to good-value items at the Costco warehouse in Ringwood, Victoria, checked on 25 December 2026: prices, supermarket comparisons and Costco-only food court finds.">
 <meta name="color-scheme" content="dark light">
 <meta name="theme-color" content="#eef1e4">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -83,9 +83,9 @@ img{display:block}
 
 /* Sticky aisle chips */
 .aisles{position:sticky;top:0;z-index:10;background:var(--paper);border-block:1px solid var(--line);box-shadow:0 8px 18px -18px rgba(35,48,31,.45)}
-.chips{display:flex;gap:8px;overflow-x:auto;padding:12px 20px;max-width:840px;margin:0 auto;scrollbar-width:none}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:12px 20px;max-width:840px;margin:0 auto;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
-.chip{flex:none;border:1.5px solid var(--gum);background:transparent;color:var(--gum);border-radius:999px;padding:8px 16px;font-weight:700;font-size:.95rem;white-space:nowrap}
+.chip{flex:none;border:1.5px solid var(--gum);background:transparent;color:var(--gum);border-radius:999px;padding:8px 12px;font-weight:700;font-size:.92rem;white-space:nowrap}
 .chip:hover{background:var(--gum-soft)}
 .chip[aria-pressed="true"]{background:var(--gum);color:var(--paper)}
 .chip.mine{border-color:var(--plum);color:var(--plum)}
@@ -105,6 +105,8 @@ img{display:block}
 .pick__body{display:grid;gap:5px;min-width:0}
 .pick__label{display:flex;align-items:center;gap:7px;font-size:.82rem;font-weight:600;color:var(--muted)}
 .pick__label::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--wattle);box-shadow:0 0 0 1px var(--line);flex:none}
+.pick[data-cat="deals"] .pick__label::before{background:var(--gum)}
+.pick[data-cat="only"] .pick__label::before{background:var(--plum)}
 .pick__top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px 14px;flex-wrap:wrap}
 .pick h3{flex:1 1 12ch;font-size:1.32rem;font-weight:700;letter-spacing:-.01em}
 .pick p{margin:1px 0 0;max-width:38em}
@@ -158,7 +160,7 @@ footer p{margin:0 0 8px;max-width:46em}
     <span>29 Bond Street, Ringwood</span>
   </div>
   <h1>What&rsquo;s good in the big shed this week</h1>
-  <p class="lede">A walk through the Ringwood Costco, aisle by aisle. These are the things worth putting in the trolley, with the prices we could confirm and a few to leave on the shelf.</p>
+  <p class="lede">A walk through the Ringwood Costco, aisle by aisle. These are the things worth putting in the trolley, with the prices we could confirm, how they compare with the supermarket, and a few to leave on the shelf.</p>
   <p class="checked">Prices checked 25 December 2026. Stock and prices vary by warehouse.</p>
 </header>
 
@@ -169,12 +171,14 @@ footer p{margin:0 0 8px;max-width:46em}
 
 <nav class="aisles" aria-label="Aisles">
   <div class="chips" id="chips">
-    <button class="chip" data-f="all" aria-pressed="true">Everything</button>
+    <button class="chip" data-f="all" aria-pressed="true" aria-label="Everything">All</button>
     <button class="chip" data-f="food" aria-pressed="false">Food</button>
     <button class="chip" data-f="kids" aria-pressed="false">Kids</button>
     <button class="chip" data-f="home" aria-pressed="false">Household</button>
     <button class="chip" data-f="tech" aria-pressed="false">Electronics</button>
     <button class="chip" data-f="fuel" aria-pressed="false">Fuel</button>
+    <button class="chip" data-f="deals" aria-pressed="false">Better deals</button>
+    <button class="chip" data-f="only" aria-pressed="false">Costco only</button>
     <button class="chip mine" data-f="mine" aria-pressed="false">My list <span id="count">0</span></button>
   </div>
 </nav>
@@ -421,6 +425,96 @@ footer p{margin:0 0 8px;max-width:46em}
     </div>
   </article>
 
+  <article class="pick" data-cat="deals" data-id="mince">
+    <div class="pick__shot">
+      <img src="img/beef-mince.png" alt="A tray of Kirkland Signature beef mince with a star sticker" width="512" height="512" loading="lazy">
+    </div>
+    <div class="pick__body">
+      <div class="pick__label">Supermarket price check</div>
+      <div class="pick__top">
+        <h3>Kirkland Signature 4-star beef mince</h3>
+        <div class="tag">$12.99/kg<small>vs $19&ndash;$21/kg</small></div>
+      </div>
+      <p>Cheaper per kilo than the equivalent grade at Coles, Woolworths and Aldi. The catch is the pack size: freeze what you will not use in a few days.</p>
+      <div class="foot"><span class="src">Prices compared March 2026 by Nine</span><button class="add" aria-pressed="false">Add to my list</button></div>
+    </div>
+  </article>
+
+  <article class="pick" data-cat="deals" data-id="passata">
+    <div class="pick__shot">
+      <img src="img/passata.png" alt="A six-pack of Mutti passata bottles" width="512" height="512" loading="lazy">
+    </div>
+    <div class="pick__body">
+      <div class="pick__label">Supermarket price check</div>
+      <div class="pick__top">
+        <h3>Mutti passata</h3>
+        <div class="tag">$3.33<small>a bottle in a six-pack</small></div>
+      </div>
+      <p>Buying the six-pack works out at $3.33 a bottle, against $4.80 for a single bottle at Coles and Woolworths.</p>
+      <div class="foot"><span class="src">Prices compared March 2026 by Nine</span><button class="add" aria-pressed="false">Add to my list</button></div>
+    </div>
+  </article>
+
+  <article class="pick" data-cat="deals" data-id="rice">
+    <div class="pick__shot">
+      <img src="img/basmati-rice.png" alt="A 5 kg bag of Daawat Super Basmati rice" width="512" height="512" loading="lazy">
+    </div>
+    <div class="pick__body">
+      <div class="pick__label">Supermarket price check</div>
+      <div class="pick__top">
+        <h3>Daawat Super Basmati rice</h3>
+        <div class="tag">$12.99<small>5 kg bag</small></div>
+      </div>
+      <p>A 5&nbsp;kg bag for less than the supermarket&rsquo;s 5&nbsp;kg Daawat Everyday bag, at $14.85.</p>
+      <div class="foot"><span class="src">Prices compared March 2026 by Nine</span><button class="add" aria-pressed="false">Add to my list</button></div>
+    </div>
+  </article>
+
+  <article class="pick" data-cat="only" data-id="hotdog">
+    <div class="pick__shot">
+      <img src="img/hot-dog-combo.png" alt="A food court hot dog with mustard next to a soda cup" width="512" height="512" loading="lazy">
+    </div>
+    <div class="pick__body">
+      <div class="pick__label">Only at Costco</div>
+      <div class="pick__top">
+        <h3>Food court hot dog and soda</h3>
+        <div class="tag">$1.99<small>hot dog and 590&nbsp;ml soda</small></div>
+      </div>
+      <p>An all-pork hot dog with a refillable drink. You will not find this in a supermarket, and the food court needs a membership card at the door.</p>
+      <div class="foot"><span class="src">Price from Costco Australia</span><button class="add" aria-pressed="false">Add to my list</button></div>
+    </div>
+  </article>
+
+  <article class="pick" data-cat="only" data-id="foodcourt-pizza">
+    <div class="pick__shot">
+      <img src="img/food-court-pizza.png" alt="A whole food court pizza in an open takeaway box" width="512" height="512" loading="lazy">
+    </div>
+    <div class="pick__body">
+      <div class="pick__label">Only at Costco</div>
+      <div class="pick__top">
+        <h3>Food court whole pizza</h3>
+        <div class="tag">$15.99<small>whole 18-inch, $2.99 a slice</small></div>
+      </div>
+      <p>An 18-inch pizza from the food court, in cheese, pepperoni or BBQ meat. Sold by the slice too if you are eating in.</p>
+      <div class="foot"><span class="src">Price from Costco Australia</span><button class="add" aria-pressed="false">Add to my list</button></div>
+    </div>
+  </article>
+
+  <article class="pick" data-cat="only" data-id="smoothie">
+    <div class="pick__shot">
+      <img src="img/mango-smoothie.png" alt="A mango smoothie or bubble tea in a lidded cup with a straw" width="512" height="512" loading="lazy">
+    </div>
+    <div class="pick__body">
+      <div class="pick__label">Only at Costco</div>
+      <div class="pick__top">
+        <h3>Mango smoothie or bubble tea</h3>
+        <div class="tag">$3.99<small>with real mango</small></div>
+      </div>
+      <p>The food court&rsquo;s cold drink, made with real mango or as a bubble tea. The food court menu changes through the year.</p>
+      <div class="foot"><span class="src">Price from Costco Australia</span><button class="add" aria-pressed="false">Add to my list</button></div>
+    </div>
+  </article>
+
   <p class="empty" id="empty" hidden>Nothing on your list yet. Tap &ldquo;Add to my list&rdquo; on anything you like the look of.</p>
   <p class="sr-only" id="status" role="status" aria-live="polite"></p>
 </main>
@@ -464,7 +558,7 @@ footer p{margin:0 0 8px;max-width:46em}
 <footer>
   <div class="wrap">
     <p>An independent guide, not made by or for Costco. &ldquo;Well rated&rdquo; means reviewers recommend it but we could not confirm a current price.</p>
-    <p>Sources: <a href="https://www.choice.com.au/shopping/everyday-shopping/supermarkets/articles/is-a-costco-membership-worth-it">CHOICE</a>, <a href="https://www.costco.com.au/warehouse-savings">costco.com.au</a>, <a href="https://www.ozbargain.com.au/node/990036">OzBargain</a>, <a href="https://costrefund.com/costco-warehouses/victoria/ringwood-5104">CostRefund</a>.</p>
+    <p>Sources: <a href="https://www.choice.com.au/shopping/everyday-shopping/supermarkets/articles/is-a-costco-membership-worth-it">CHOICE</a>, <a href="https://www.costco.com.au/warehouse-savings">costco.com.au</a>, <a href="https://www.costco.com.au/food-court">Costco Food Court</a>, <a href="https://www.ozbargain.com.au/node/990036">OzBargain</a>, <a href="https://costrefund.com/costco-warehouses/victoria/ringwood-5104">CostRefund</a>, <a href="https://onlybargain.com.au/story/costco-membership-in-australia-the-honest-maths">OnlyBargain</a>.</p>
   </div>
 </footer>
 
