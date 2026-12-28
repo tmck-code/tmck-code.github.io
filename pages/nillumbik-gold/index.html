@@ -135,10 +135,47 @@
   .panel { background: var(--bg-surface); border: 1px solid var(--border-default); border-radius: var(--radius-md); }
   .mapleft { position: absolute; top: var(--gap); left: var(--gap); z-index: 1100; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; max-width: calc(100% - 2 * var(--gap)); }
   .maptools { display: flex; gap: 6px; }
-  .legend { display: flex; flex-direction: column; align-items: stretch; width: 256px; max-width: 100%; padding: 8px 12px 12px; gap: 2px; max-height: calc(100dvh - 190px); overflow-y: auto; overscroll-behavior: contain; }
-  .lghead { display: flex; align-items: center; justify-content: space-between; }
-  .lghead .eyebrow { padding: 0 0 4px 6px; }
-  .lgtoggle { display: none; }
+  .legend { display: flex; flex-direction: column; align-items: stretch; width: 272px; max-width: 100%; min-height: 0; padding: 8px 10px; max-height: calc(100dvh - 190px); overflow: hidden; }
+  .lghead { flex: none; display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 8px; row-gap: 2px; align-items: center; min-height: 32px; cursor: pointer; }
+  .lghead .ptitle { padding-left: 6px; grid-column: 1; }
+  .lghead .chevbtn { grid-column: 2; grid-row: 1 / span 2; }
+  .legend:not(.lcol) .lghead .chevbtn { grid-row: 1; }
+  .lgpeek { grid-column: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; padding-left: 6px; font-size: 12px; color: var(--text-muted); }
+  .legend:not(.lcol) .lgpeek { display: none; }
+  .lgdots { display: inline-flex; gap: 3px; }
+  .lgdots .sw { width: 8px; height: 8px; }
+  #lgbody { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 2px; margin-top: 4px; }
+  #lgbody > * { flex: none; }
+  .legend.lcol #lgbody { display: none; }
+  .ptitle { font-size: 13px; line-height: 1.3; font-weight: 600; color: var(--text-primary); }
+  .btn.sq.chevbtn, .chevbtn { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; color: var(--text-secondary); }
+  .chevbtn .chev { width: 16px; height: 16px; transition: transform 140ms ease-out; }
+  .chevbtn .chev[data-dir="up"] { transform: rotate(180deg); }
+  .chevbtn .chev[data-dir="left"] { transform: rotate(90deg); }
+  .chevbtn .chev[data-dir="right"] { transform: rotate(-90deg); }
+  .oprow { display: flex; align-items: center; gap: 8px; padding-left: 26px; font-size: 12px; color: var(--text-muted); }
+  .oprow input { flex: 1; min-width: 0; margin: 0; height: 24px; accent-color: var(--accent); }
+  .oppct { flex: none; min-width: 4ch; text-align: right; font-family: var(--font-mono); font-size: 11px; }
+  .lyr { display: flex; flex-direction: column; gap: 4px; }
+  .psw { flex: none; width: 10px; height: 10px; margin: 0 2px; border-radius: 50%; background: var(--text-muted); }
+  .psw.exact { outline: 1.5px solid var(--text-primary); outline-offset: 1px; }
+  .psw.approx { outline: 1.5px dashed var(--text-primary); outline-offset: 1px; }
+  .psw.locality { outline: 2px dotted var(--text-primary); outline-offset: 1px; }
+  .lgsub { display: block; font-size: 11px; color: var(--text-muted); }
+  #lgposlist { display: flex; flex-direction: column; gap: 8px; }
+  /* place markers: one badge per coordinate; the outline style shows the coarsest precision there */
+  :root { --mk-sel: #f6921e; --mk-hov: #fbb03b; }
+  html[data-theme="light"] { --mk-sel: #a85a0c; --mk-hov: #d97a12; }
+  .pm { display: flex; align-items: center; justify-content: center; background: none; border: 0; }
+  .pm-b { display: flex; flex: none; align-items: center; justify-content: center; box-sizing: border-box; border-radius: 50%; outline: 1.5px solid var(--text-primary); outline-offset: 1px; color: #fff; font: 700 10px/1 var(--font-mono); font-variant-numeric: tabular-nums; text-shadow: 0 0 2px #000, 0 0 2px #000, 0 0 3px #000; }
+  .pm-b.approx { outline-style: dashed; }
+  .pm-b.locality { outline: 2px dotted var(--text-primary); }
+  .pm.vstop .pm-b { box-shadow: 0 0 0 4px var(--bg-canvas), 0 0 0 6px var(--mk-hov); }
+  .pm.hov .pm-b { outline: 2.5px solid var(--mk-hov); }
+  .pm.sel .pm-b { outline: 3px solid var(--mk-sel); }
+  .pm:focus { outline: none; }
+  .pm:focus-visible .pm-b { outline: 3px solid var(--accent); outline-offset: 3px; }
+  .pm.pulse .pm-b { animation: pulse 1.1s ease-out 2; }
   .lglist { margin: 0; padding: 0; list-style: none; }
   .lg { display: flex; align-items: center; gap: 10px; width: 100%; padding: 5px 6px; background: none; border: 0; border-radius: var(--radius-sm); text-align: left; cursor: pointer; font-size: 13px; line-height: 1.3; color: var(--text-secondary); }
   .lg:hover { background: var(--bg-raised); }
@@ -148,21 +185,14 @@
   .lgn { font-family: var(--font-mono); font-size: 11px; color: var(--text-muted); }
   .sw { display: inline-block; flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--c, transparent); box-shadow: inset 0 0 0 2px var(--c, transparent); }
   .lg.off .sw { background: transparent; }
-  .lgnote { display: flex; align-items: center; gap: 10px; padding: 6px 6px 8px; font-size: 12px; line-height: 1.35; color: var(--text-muted); }
-  .sw.dash { background: transparent; box-shadow: none; border: 1.5px dashed var(--text-muted); }
-  .lgmore { display: none; align-self: center; margin-left: .25rem; }
-  .lgov { display: flex; flex-direction: column; gap: 8px; margin-top: 2px; padding: 10px 6px 0; border-top: 1px solid var(--border-subtle); }
-  .lgsec { display: flex; align-items: center; gap: 6px; width: 100%; padding: 0; background: none; border: 0; cursor: pointer; text-align: left; color: var(--text-secondary); }
-  .lgsec:hover .eyebrow { color: var(--text-primary); }
-  .lgsec .eyebrow { padding: 0; white-space: nowrap; }
+  .lgov { display: flex; flex-direction: column; gap: 8px; margin-top: 2px; padding: 4px 0 0 6px; border-top: 1px solid var(--border-subtle); }
+  .lgsec { display: flex; align-items: center; width: 100%; min-height: 32px; padding: 0; background: none; border: 0; cursor: pointer; text-align: left; color: var(--text-secondary); }
+  .lgsec .ptitle { flex: none; white-space: nowrap; }
   .lgsum { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 12px; color: var(--text-muted); }
   .lgbadge { padding: 1px 7px; border-radius: var(--radius-pill); background: var(--accent-soft); color: var(--text-primary); font-family: var(--font-mono); font-size: 11px; line-height: 1.4; white-space: nowrap; }
-  .lgchev { flex: none; width: 7px; height: 7px; margin: 0 3px 2px 2px; border-right: 2px solid var(--text-muted); border-bottom: 2px solid var(--text-muted); transform: rotate(45deg); transition: transform 140ms ease-out; }
-  .lgsec[aria-expanded="true"] .lgchev { transform: rotate(-135deg); margin-bottom: -2px; }
   .lgov.sc > :not(.lgsec) { margin-top: 8px; }
   .lgov.sc.closed > :not(.lgsec) { display: none !important; }
   .lgov:not(.closed) .lgsum { visibility: hidden; }
-  .lgov:not(.closed) .lgbadge { display: none; }
   .switch > span.ellip { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
   #lgovlist { display: flex; flex-direction: column; gap: 10px; margin-top: 8px; }
   :root { --gsv-minsite: #4fc3f7; --gsv-shafts: #ff7ab8; --gsv-deposits: #7fe0c8; --gsv-tenements: #ff6b5e; --gsv-tenh: #9aa0a6; --gsv-faults: #c9a0ff; --gsv-geoline: #1b1b17; }
@@ -176,8 +206,6 @@
   #lggeolist { display: flex; flex-direction: column; gap: 3px; margin: 0; padding: 0; list-style: none; font-size: 12px; color: var(--text-secondary); }
   #lggeolist li { display: flex; align-items: center; gap: 8px; }
   #lggeolist .sw { border-radius: 2px; background: var(--c); box-shadow: none; }
-  .gsvop { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--text-muted); }
-  .gsvop input { flex: 1; min-width: 0; }
   .leaflet-tooltip.gsvtip { white-space: normal; max-width: 18rem; font-size: 12px; }
   .leaflet-tooltip.gsvtip strong, .leaflet-tooltip.gsvtip small { display: block; }
   .leaflet-tooltip.gsvtip small { color: var(--text-muted); }
@@ -229,6 +257,8 @@
   .hbar { position: absolute; bottom: 0; display: flex; flex-direction: column-reverse; gap: 2px; }
   .hseg:last-child { border-radius: 3px 3px 0 0; }
   .tlctl { display: flex; align-items: center; gap: 10px; min-height: 30px; font-size: 12px; font-variant-numeric: tabular-nums; }
+  .tlctl, .ctop { cursor: pointer; }
+  .tltitle { display: flex; flex: 1; flex-wrap: wrap; align-items: center; gap: 4px 10px; min-width: 0; }
   .brushtxt { font-family: var(--font-mono); font-size: 12px; font-weight: 500; color: var(--accent-ink); }
   .tlcount { font-family: var(--font-mono); font-size: 12px; color: var(--text-secondary); }
   .tlhint { color: var(--text-muted); }
@@ -296,9 +326,20 @@
   .crail { display: none; }
   .vlabel { writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap; }
   .vlabel b { color: var(--accent-ink); font-weight: 500; }
+  .crail .vlabel { font-size: 13px; letter-spacing: 0; text-transform: none; }
 
   /* popup card for the selected claim (desktop) */
-  #popcard { position: absolute; z-index: 1050; display: none; width: 320px; padding: 20px; background: var(--bg-surface); border: 1px solid var(--accent); border-radius: var(--radius-md); box-shadow: var(--shadow-lg); }
+  .pc-prec { margin: 0 0 8px; font-size: 12px; color: var(--text-muted); }
+  .pc-nav { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 8px; font-size: 12px; color: var(--text-muted); }
+  .pc-back { margin: 0 32px 8px 0; }
+  .pc-list { max-height: min(420px, 45vh); margin: 0; padding: 0; overflow-y: auto; }
+  .pc-sub { margin: 10px 0 4px; font-size: 12px; font-weight: 600; color: var(--text-primary); }
+  .prow { display: block; width: 100%; padding: 7px 4px; background: none; border: 0; border-top: 1px solid var(--border-subtle); text-align: left; cursor: pointer; font-size: 13px; line-height: 1.4; color: var(--text-secondary); }
+  .prow:hover { background: var(--accent-soft); }
+  .prow i { display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; }
+  .prow .pm-meta { display: block; color: var(--text-muted); font-size: 12px; }
+  .prow .pm-line { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  #popcard { position: absolute; z-index: 1050; display: none; max-height: calc(100% - 16px); overflow-y: auto; box-sizing: border-box; width: 320px; padding: 20px;background: var(--bg-surface); border: 1px solid var(--accent); border-radius: var(--radius-md); box-shadow: var(--shadow-lg); }
   #popcard.on { display: block; }
   #popcard h3 { margin: 6px 24px 8px 0; font-family: var(--font-display); font-size: 18px; line-height: 1.25; font-weight: 600; }
   .pc-body { max-height: 9.6em; margin: 0 0 10px; overflow-y: auto; font-size: 14px; line-height: 1.55; color: var(--text-secondary); text-wrap: pretty; }
@@ -309,6 +350,35 @@
   .vblock .vfall { display: none; margin: 6px 0 0; }
   .vblock .vplay:focus-visible { outline: 2px solid var(--accent); outline-offset: -4px; }
   .pc-x { position: absolute; top: 8px; right: 8px; }
+  /* starred places: card toggle, marker and row star, list panel */
+  .pc-star { position: absolute; top: 8px; right: 42px; }
+  #popcard h3 + .pc-prec { clear: both; }
+  #popcard .eyebrow { margin-right: 68px; }
+  .stsvg path { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linejoin: round; }
+  .btn[aria-pressed="true"] .stsvg path, .stsvg.on path { fill: var(--accent); stroke: var(--accent); }
+  .btn.sq.pc-star svg, .btn.sq.strm svg { width: 16px; height: 16px; }
+  .pm.starred .pm-b { position: relative; }
+  .pm.starred .pm-b::before, .pm.starred .pm-b::after, .sstar::after { content: ""; pointer-events: none; clip-path: polygon(50% 0, 63% 33%, 98% 35%, 71% 57%, 80% 91%, 50% 72%, 20% 91%, 29% 57%, 2% 35%, 37% 33%); }
+  .pm.starred .pm-b::before { position: absolute; top: -8px; right: -8px; width: 15px; height: 15px; background: var(--bg-canvas); }
+  .pm.starred .pm-b::after { position: absolute; top: -6px; right: -6px; width: 11px; height: 11px; background: var(--accent); }
+  .sstar::after { display: inline-block; width: 11px; height: 11px; margin-left: 6px; background: var(--accent); }
+  .d-star { display: flex; justify-content: flex-end; }
+  .d-star .pc-star { position: relative; top: auto; right: auto; }
+  .stwrap { position: relative; display: flex; }
+  #starbtn { gap: 6px; }
+  #starn { font-family: var(--font-mono); }
+  .maptools.stopen { z-index: 1080; }
+  .starpanel { position: absolute; top: calc(100% + 6px); right: 0; z-index: 20; display: flex; flex-direction: column; box-sizing: border-box; width: 300px; max-height: var(--st-max, 320px); padding: 8px 10px; box-shadow: var(--shadow-lg); text-align: left; }
+  .starpanel[hidden] { display: none; }
+  .starpanel h2 { flex: none; margin: 0; padding: 4px 6px 8px; font-size: 14px; font-weight: 600; }
+  .stlist { min-height: 0; margin-right: -8px; padding-right: 8px; overflow: hidden auto; } /* the padding holds the remove button's hit area */
+  .stempty { margin: 0; padding: 0 6px 6px; font-size: 13px; line-height: 1.5; color: var(--text-secondary); }
+  .strow { display: flex; align-items: center; gap: 4px; border-top: 1px solid var(--border-subtle); }
+  .stgo { flex: 1; min-width: 0; padding: 7px 6px; background: none; border: 0; text-align: left; cursor: pointer; font-size: 13px; line-height: 1.4; color: var(--text-primary); }
+  .stgo:hover { background: var(--accent-soft); }
+  .stgo span { display: block; color: var(--text-muted); font-size: 12px; }
+  .btn.sq.strm { position: relative; flex: none; }
+  .stfoot { flex: none; padding-top: 8px; border-top: 1px solid var(--border-subtle); }
   /* source excerpts and photos in the popup card, chronicle and Sources tab */
   .clipfig { margin: 10px 0 2px; cursor: auto; }
   .clipfig a.cthumb, .srcrow a.cthumb { display: block; overflow: hidden; border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); background: var(--paper-100); cursor: zoom-in; }
@@ -350,10 +420,7 @@
   .leaflet-control-attribution a { color: var(--text-secondary) !important; }
   .leaflet-right { margin-right: var(--ctl-r, 0px); transition: margin-right .2s ease; }
   .leaflet-bottom { margin-bottom: var(--ctl-b, 0px); transition: margin-bottom .2s ease; }
-  path.pulse { animation: pulse 1.1s ease-out 2; }
-  @keyframes pulse { 0% { stroke-width: 18; stroke-opacity: .9; } 100% { stroke-width: 3; stroke-opacity: 1; } }
-  .ovctl { display: flex; align-items: center; gap: .5rem; padding: .3rem .6rem; background: var(--bg-surface); border: 1px solid var(--border-default); border-radius: var(--radius-sm); color: var(--text-secondary); font-size: 12px; }
-  .ovctl input { width: 110px; accent-color: var(--accent); }
+  @keyframes pulse { 0% { box-shadow: 0 0 0 14px var(--accent-line); } 100% { box-shadow: 0 0 0 0 transparent; } }
   .bm-label { font-family: var(--font-sans); font-size: 11px; color: var(--bm-label); white-space: nowrap; transform: translate(-50%, -50%); text-shadow: 0 0 3px var(--bm-halo), 0 0 3px var(--bm-halo); letter-spacing: .02em; pointer-events: none; }
   .bm-label-big { font-size: 12.5px; color: var(--bm-label-big); font-weight: 500; }
   .bm-small .bm-label:not(.bm-k-town):not(.bm-k-village) { display: none; }
@@ -488,16 +555,8 @@
     .chron.closed .crail { display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 12px 0; }
     .mapleft { display: contents; }
     .legend { position: absolute; left: 12px; top: 12px; z-index: 10; max-height: calc(100% - var(--tlh, 200px) - 36px); }
-    .lgtoggle { display: inline-flex; }
-    .lgmore { display: none; }
-    .legend.lcol { display: inline-flex; flex-direction: row; align-items: center; gap: 8px; width: auto; padding: 4px 4px 4px 12px; }
-    .legend.lcol .lghead { display: contents; }
-    .legend.lcol .lghead .eyebrow, .legend.lcol .lgtext, .legend.lcol .lgn, .legend.lcol .lgnote, .legend.lcol .lgov { display: none; }
-    .legend.lcol .lglist { order: 1; display: flex; gap: 2px; }
-    .legend.lcol .lg { width: auto; padding: 6px; }
-    .legend.lcol .lgtoggle { order: 2; }
     .maptools { position: absolute; right: 12px; top: 12px; z-index: 10; flex-direction: column; align-items: flex-end; gap: 8px; }
-    .leaflet-top.leaflet-right { margin-top: 78px; }
+    .leaflet-top.leaflet-right { margin-top: 116px; }
     .leaflet-right .leaflet-control { margin-right: 12px; }
     .tl { z-index: 10; }
     .tl.collapsed { flex-direction: column; gap: 0; min-height: 0; padding: 8px 10px 8px 16px; }
@@ -531,16 +590,18 @@
     .prose h1, .prose h2, .prose h3, .prose h4 { scroll-margin-top: 56px; }
   }
   @media (max-width: 1023px) {
+    .legend:not(.lcol) + .maptools { display: none; }
     .leaflet-control-zoom { display: none; }
     #cbtn { display: none; }
     .chron { top: auto; left: 0; right: 0; bottom: 0; width: auto; height: calc(100% - 170px); border-width: 1px 0 0; border-radius: var(--radius-lg) var(--radius-lg) 0 0; box-shadow: var(--shadow-lg); transition: height .22s ease; }
     .chron.closed { transform: none; visibility: visible; height: 56px; box-shadow: none; transition: height .22s ease; }
     .chron.closed .cbody { display: none; }
     .chandle { display: flex; }
+    .chron.closed .chandle { position: absolute; top: 0; left: 0; z-index: 2; height: 12px; }
+    .chron.closed .chandle span { margin-top: 5px; }
     .chron:not(.closed) .crail { display: none; }
-    .crail { display: flex; align-items: center; padding: 0 10px 0 16px; }
+    .crail { display: flex; align-items: center; height: 100%; padding: 6px 6px 0 16px; cursor: pointer; }
     .crail .vlabel { order: 0; writing-mode: horizontal-tb; transform: none; font-family: var(--font-display); font-size: 16px; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--text-primary); }
-    .crail .vlabel .sep { display: none; }
     .crail .vlabel b { margin-left: 10px; font-family: var(--font-mono); font-size: 13px; font-weight: 600; }
     .crail .inview { display: inline; margin-left: 4px; font-family: var(--font-sans); font-size: 14px; font-weight: 400; color: var(--text-secondary); }
     .crail #chronopen { order: 2; margin-left: auto; background: transparent; border-color: transparent; color: var(--text-secondary); }
@@ -548,9 +609,13 @@
     .ctitle { font-size: 16px; }
     .chron-open .tl, .chron-open .mapleft { display: none; }
     .tl { left: 10px; right: 10px; bottom: 62px; z-index: 1050; }
-    .tl.collapsed { flex-direction: row; align-items: center; gap: 8px; min-height: 0; height: 38px; padding: 0 4px 0 12px; }
+    .tl.collapsed { flex-direction: row; align-items: center; gap: 8px; min-height: 0; height: 46px; padding: 0 0 0 12px; cursor: pointer; }
     .tl.collapsed .tlctl { display: contents; }
-    .tl.collapsed .tlctl .tlcount, .tl.collapsed #brushclear { display: none; }
+    .tl.collapsed .tltitle { order: 1; flex: 0 1 auto; flex-direction: column; align-items: flex-start; justify-content: center; min-width: 0; gap: 0; white-space: nowrap; overflow: hidden; }
+    .tl.collapsed .brushtxt:empty { display: none; }
+    .tl.collapsed .brushtxt, .tl.collapsed .tlcount { font-size: 11px; line-height: 1.2; }
+    .tl.collapsed #track { margin: 0; } /* the histogram is drawn in pixels and needs the full width */
+    .tl.collapsed #brushclear { display: none; }
     .tl.collapsed #tltoggle { order: 3; }
     .tl.collapsed .tlwrap { order: 2; flex: 1; height: 18px; max-height: 18px; }
     .tl.collapsed #hist { display: block; top: 0; left: 0; right: 0; opacity: .9; }
@@ -560,18 +625,26 @@
     #popcard h3 { font-size: 17px; margin: 4px 24px 6px 0; }
     #popcard .pc-body { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; max-height: none; margin-bottom: 10px; font-size: 14px; line-height: 1.5; }
     #popcard .d-src { display: none; }
+    #popcard .pc-list { max-height: 30vh; }
+    .pc-nav .btn, .pc-back { min-height: 36px; }
     #popcard .clipfig img { max-height: 90px; }
     #popcard .vblock .vfall { display: block; }
     .pc-det { display: inline-flex; margin-left: auto; height: 26px; padding: 0 6px; color: var(--accent-ink); font-size: 13px; }
     .pc-badges { align-items: center; }
     .search { width: 160px; }
     #drawer { width: 100%; }
-    .lgmore { display: inline-flex; }
-    .legend:not(.open) { flex-direction: row; align-items: center; width: auto; }
-    .legend:not(.open) .lglist { display: flex; gap: 2px; }
-    .legend:not(.open) .lg { width: auto; padding: .35rem; }
-    .legend:not(.open) .lgtext, .legend:not(.open) .lgnote, .legend:not(.open) .lgn, .legend:not(.open) .lghead, .legend:not(.open) .lgov { display: none; }
     .chron { z-index: 1100; }
+    .legend { max-height: var(--lg-max, calc(100dvh - 220px)); }
+    .btn.sq.chevbtn, .chevbtn { width: 44px; height: 44px; }
+    .lghead, .lgsec { min-height: 44px; }
+    /* 44px hit areas; the extra gap keeps the star and close areas from overlapping */
+    .pc-star { right: 52px; }
+    .pc-star::after, .pc-x::after, .btn.sq.strm::after { content: ""; position: absolute; inset: -8px; }
+    #popcard h3 { margin-right: 74px; }
+    #popcard .eyebrow { margin-right: 80px; }
+    .starpanel { right: auto; left: 0; width: min(320px, calc(100vw - 24px)); }
+    .strow { min-height: 46px; }
+    .oprow input { height: 32px; }
   }
   @media (max-width: 719px) {
     .topbar { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "brand tools" "tabs tabs"; gap: 6px 8px; min-height: 0; padding: 10px 12px 0; border-bottom-color: var(--border-subtle); }
@@ -604,7 +677,7 @@
     .btn#fbtn { height: 38px; padding: 0 12px; }
   }
   @media (prefers-reduced-motion: reduce) {
-    path.pulse { animation: none; stroke-width: 4; }
+    .pm.pulse .pm-b { animation: none; }
     .dot, .chron, .chron.closed, .tl, .leaflet-right, .leaflet-bottom { transition: none; }
     #drawer, #drawer.open, #backdrop { transition: none; }
   }
@@ -648,42 +721,43 @@
 </header>
 <main id="main" tabindex="-1">
   <section id="p-map" class="tabpanel mapstage" role="tabpanel" aria-labelledby="tab-map">
-    <aside class="chron panel" id="chron" aria-label="Chronicle">
+    <aside class="chron panel closed" id="chron" aria-label="Chronicle">
       <button class="chandle" id="chronhandle" type="button" aria-label="Chronicle sheet" aria-expanded="false" aria-controls="cbody"><span></span></button>
       <div class="cbody" id="cbody">
         <div class="chead">
-          <div class="ctop"><h2 class="ctitle">Chronicle</h2><button class="btn sm ghost sq" id="chronx" type="button" aria-label="Collapse chronicle" title="Collapse chronicle" aria-expanded="true" aria-controls="cbody">&minus;</button></div>
+          <div class="ctop"><h2 class="ctitle">Chronicle</h2><button class="btn ghost sq chevbtn" id="chronx" type="button" aria-label="Collapse chronicle" title="Collapse chronicle" aria-expanded="true" aria-controls="cbody"></button></div>
           <div class="cline"><span id="count" aria-live="polite"></span>
             <span class="seg" role="group" aria-label="Sort order"><button class="tag" id="sort-asc" type="button" aria-pressed="true">oldest</button><button class="tag" id="sort-desc" type="button" aria-pressed="false">newest</button></span></div>
         </div>
         <div id="list"></div>
       </div>
-      <div class="crail"><button class="btn sm sq" id="chronopen" type="button" aria-label="Expand chronicle" title="Expand chronicle" aria-expanded="false" aria-controls="cbody">+</button><span class="eyebrow vlabel" id="railcount"></span></div>
+      <div class="crail"><button class="btn ghost sq chevbtn" id="chronopen" type="button" aria-label="Expand chronicle" title="Expand chronicle" aria-expanded="false" aria-controls="cbody"></button><span class="eyebrow vlabel" id="railcount"></span></div>
     </aside>
     <div class="mapwrap" id="mapwrap">
       <div id="map" role="region" aria-label="Map of claims"></div>
       <div class="mapleft">
-        <div class="legend panel" id="legendbox">
-          <div class="lghead"><span class="eyebrow">Marker key</span><button class="btn sm ghost sq lgtoggle" id="lgtoggle" type="button" aria-label="Collapse legend" title="Collapse legend" aria-expanded="true" aria-controls="legend">&minus;</button></div>
+        <div class="legend panel lcol" id="legendbox">
+          <div class="lghead" id="lghead"><span class="ptitle">Map key and layers</span><span class="lgpeek"><span class="lgdots" id="lgdots" aria-hidden="true"></span><span id="lgsumtext"></span><span class="lgbadge" id="lgbadge" hidden></span></span><button class="btn ghost sq chevbtn" id="lgtoggle" type="button" aria-label="Expand legend" title="Expand legend" aria-expanded="false" aria-controls="lgbody"></button></div>
+          <div id="lgbody">
           <ul class="lglist" id="legend" aria-label="Filter by marker colour"></ul>
-          <div class="lgov lgbase sc closed" id="lgbase" data-sec="base"><button class="lgsec" type="button" aria-expanded="false" aria-controls="lgbaselist"><span class="eyebrow" id="lgbaselbl">Base map</span><span class="lgsum" id="lgbasesum"></span><span class="lgbadge" hidden></span><span class="lgchev" aria-hidden="true"></span></button><div id="lgbaselist" role="radiogroup" aria-labelledby="lgbaselbl"></div></div>
-          <div class="lgov sc closed" id="lgov" data-sec="ov" hidden><button class="lgsec" type="button" aria-expanded="false" aria-controls="lgovlist"><span class="eyebrow">Overlays</span><span class="lgsum"></span><span class="lgbadge" hidden></span><span class="lgchev" aria-hidden="true"></span></button><div id="lgovlist" role="group" aria-label="Map overlays"></div></div>
-          <div class="lgov sc closed" id="lggsv" data-sec="gsv"><button class="lgsec" type="button" aria-expanded="false" aria-controls="lggsvlist"><span class="eyebrow">GSV Earth Resources</span><span class="lgsum"></span><span class="lgbadge" hidden></span><span class="lgchev" aria-hidden="true"></span></button><div id="lggsvlist" role="group" aria-label="Geological Survey of Victoria layers"></div>
-            <div id="lggeo" hidden><ul id="lggeolist" aria-label="Geology colours"></ul><label class="gsvop" for="gsvgeoop"><span>Opacity</span><input type="range" id="gsvgeoop" min="10" max="90" step="5" value="45" aria-label="Geology opacity"></label></div></div>
-          <button class="btn sm ghost sq lgmore" id="lgmore" type="button" aria-label="Show marker labels" title="Show marker labels" aria-expanded="false" aria-controls="legend">+</button>
+          <div class="lgov sc closed" id="lgpos" data-sec="pos"><button class="lgsec" type="button" aria-expanded="false" aria-controls="lgposlist"><span class="ptitle">Position</span><span class="lgsum"></span><span class="chevbtn" aria-hidden="true"></span></button><div id="lgposlist"><ul class="lglist" id="lgprec" aria-label="Filter by position precision"></ul><div class="lyr"><button class="switch" type="button" role="switch" aria-checked="true" id="lgunc"><span class="trk"></span><span>Uncertainty areas</span></button></div></div></div>
+          <div class="lgov lgbase sc closed" id="lgbase" data-sec="base"><button class="lgsec" type="button" aria-expanded="false" aria-controls="lgbaselist"><span class="ptitle" id="lgbaselbl">Base map</span><span class="lgsum"></span><span class="chevbtn" aria-hidden="true"></span></button><div id="lgbaselist" role="radiogroup" aria-labelledby="lgbaselbl"></div></div>
+          <div class="lgov sc closed" id="lgov" data-sec="ov" hidden><button class="lgsec" type="button" aria-expanded="false" aria-controls="lgovlist"><span class="ptitle">Overlays</span><span class="lgsum"></span><span class="chevbtn" aria-hidden="true"></span></button><div id="lgovlist" role="group" aria-label="Map overlays"></div></div>
+          <div class="lgov sc closed" id="lggsv" data-sec="gsv"><button class="lgsec" type="button" aria-expanded="false" aria-controls="lggsvlist"><span class="ptitle">GSV Earth Resources</span><span class="lgsum"></span><span class="chevbtn" aria-hidden="true"></span></button><div id="lggsvlist" role="group" aria-label="Geological Survey of Victoria layers"></div></div>
+          </div>
         </div>
-        <div class="maptools"><button class="btn sm" id="whole" type="button">Whole area</button><button class="btn sm" id="fit" type="button">Fit to results</button></div>
+        <div class="maptools"><div class="stwrap" id="stwrap"><button class="btn sm" id="starbtn" type="button" aria-expanded="false" aria-controls="starpanel"><svg class="stsvg on" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 1.6l1.9 4 4.4.5-3.3 3 .9 4.3L8 11.2l-3.9 2.2.9-4.3-3.3-3 4.4-.5z"/></svg><span>Starred</span> <span id="starn">0</span></button><div class="panel starpanel" id="starpanel" role="region" aria-label="Starred places" tabindex="-1" hidden></div></div><button class="btn sm" id="whole" type="button">Whole area</button><button class="btn sm" id="fit" type="button">Fit to results</button></div>
       </div>
       <div id="popcard" role="region" aria-label="Selected claim" aria-live="polite"></div>
-      <section class="tl panel" id="tl" aria-label="Timeline">
+      <section class="tl panel collapsed" id="tl" aria-label="Timeline">
         <div class="tlctl">
-          <span class="eyebrow">Timeline</span>
+          <div class="tltitle"><span class="ptitle">Timeline</span>
           <span class="brushtxt" id="brushtxt" aria-live="polite"></span>
           <span class="tlcount" id="tlcount"></span>
           <button class="btn sm ghost" id="brushclear" type="button" hidden>Clear</button>
           <span class="tlhint">Drag on the timeline to select a period.</span>
-          <span class="tlopt"><button class="tag" id="unmapped" type="button" aria-pressed="true">unmapped 0</button><button class="tag" id="undated" type="button" aria-pressed="true">undated 0</button></span>
-          <button class="btn sm ghost sq" id="tltoggle" type="button" aria-expanded="true" aria-controls="tlwrap" aria-label="Collapse timeline" title="Collapse timeline">&minus;</button>
+          <span class="tlopt"><button class="tag" id="unmapped" type="button" aria-pressed="true">unmapped 0</button><button class="tag" id="undated" type="button" aria-pressed="true">undated 0</button></span></div>
+          <button class="btn ghost sq chevbtn" id="tltoggle" type="button" aria-expanded="false" aria-controls="tlwrap" aria-label="Expand timeline" title="Expand timeline"></button>
         </div>
         <div class="tlwrap" id="tlwrap"><div id="hist" aria-hidden="true"></div><div class="tlscroll" id="tlscroll"><div id="track" title="Drag to select a period"><div id="items"></div>
           <div id="brush" hidden><div class="grip" title="Drag to move"></div><div class="h a" role="slider" tabindex="0" aria-label="Period start"></div><div class="h b" role="slider" tabindex="0" aria-label="Period end"></div></div></div>
@@ -822,6 +896,7 @@
   <div class="frow" id="f-loc" role="group" aria-label="Filter by locality"></div>
   <div class="frow" id="f-conf" role="group" aria-label="Filter by confidence"></div>
   <div class="frow" id="f-prec" role="group" aria-label="Filter by precision"></div>
+  <div class="frow" id="f-star" role="group" aria-label="Filter by star"><span class="flabel eyebrow">Starred</span><button class="chip" id="fstar" type="button" aria-pressed="false">Starred only</button></div>
   <div class="dfoot"><button class="btn" id="reset" type="button">Reset all</button></div>
 </aside>
 <div id="lightbox" role="dialog" aria-label="Map image" hidden><button class="btn x" id="lbx" type="button">Close</button><img id="lbimg" alt=""><span class="cap" id="lbcap"></span></div>
@@ -838,6 +913,17 @@ var $ = function (id) { return document.getElementById(id); };
 function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
 function arr(x) { return Array.isArray(x) ? x : []; }
 var REDUCED = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* The one collapse control: a chevron that points where the panel will move when pressed. */
+var CHEVRON = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"/></svg>';
+function chevron(el, dir) {
+  if (!el.firstElementChild) el.innerHTML = CHEVRON;
+  el.firstElementChild.setAttribute('data-dir', dir);
+}
+function setCollapse(btn, open, dir, panel) {
+  var t = (open ? 'Collapse ' : 'Expand ') + panel;
+  btn.setAttribute('aria-expanded', String(open)); btn.setAttribute('aria-label', t); btn.title = t;
+  chevron(btn, dir);
+}
 
 /* ---------- colours ---------- */
 /* ---------- theme (light / dark / system) ----------
@@ -904,7 +990,6 @@ function parseDate(raw) {
   if (!r || !isFinite(r[0]) || !isFinite(r[1])) return null;
   return { s: r[0], e: Math.max(r[1], r[0]), approx: approx };
 }
-function hashStr(s) { var h = 2166136261; s = String(s); for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
 
 /* ---------- data ---------- */
 var CLAIMS = arr(D.claims).map(function (c, i) {
@@ -942,7 +1027,7 @@ var TABS = ['map', 'maps', 'videos', 'report', 'sources', 'contested', 'geology'
 var DESK_MQ = window.matchMedia('(min-width: 1024px)');
 function isNarrow() { return !DESK_MQ.matches; }
 var state = { type: new Set(), loc: new Set(), conf: new Set(), prec: new Set(), q: '', brush: null, undated: true, unmapped: true, sel: null,
-  chron: DESK_MQ.matches, tl: DESK_MQ.matches, sort: 'asc' };
+  chron: false, tl: false, sort: 'asc', openPlace: null, unc: true, star: false };
 // Types in each legend group, taken from the data.
 var LGTYPES = LEGEND.map(function () { return []; });
 (function () {
@@ -976,6 +1061,7 @@ function passBase(c) {
   if (state.loc.size && !state.loc.has(c.locality)) return false;
   if (state.conf.size && !state.conf.has(c.confidence)) return false;
   if (state.prec.size && !state.prec.has(c.precision)) return false;
+  if (state.star && !(c.hasLL && isStarred(PKEY[String(c.id)]))) return false;
   if (state.q) { var terms = state.q.toLowerCase().split(/\s+/); for (var i = 0; i < terms.length; i++) if (terms[i] && c.hay.indexOf(terms[i]) < 0) return false; }
   return true;
 }
@@ -999,25 +1085,41 @@ function tipHTML(c) { return esc(c.place || c.locality) + '<small>' + esc(c.date
 /* ---------- map ---------- */
 var map = null, layer = null, markers = {}, studyPoly = null;
 /* ---------- map overlays (hillshade relief + historical maps) ---------- */
-var ovLayers = {}, ovCtl = null, ovOpacity = 70, initOv = [];
+var OV_OP = 70, BASE_OP = 100, GEO_OP = 45;
+var ovLayers = {}, ovOp = {}, baseOp = {}, initOv = [];
 var RELIEF_URL = 'https://blog.tmck.io/goldfield-relief-tiles/tiles/hillshade/{z}/{x}/{y}.png';
 var RELIEF_ATTR = 'Relief: &copy; State of Victoria (DEECA/DTP), Vicmap Elevation DEM 10 m, CC BY 4.0 &mdash; modified';
 var baseLayers = {}, curBase = 'dark', initBase = 'dark';
 var BASES = [['dark', 'Gold & ink (offline)'], ['sat', 'Satellite (online)'], ['topo', 'Topographic (online)']];
 function activeOverlays() { return Object.keys(ovLayers).filter(function (id) { return map && map.hasLayer(ovLayers[id]); }); }
-function updateOvCtl() { if (ovCtl && ovCtl.getContainer()) ovCtl.getContainer().style.display = activeOverlays().length ? '' : 'none'; }
-function setOvOpacity(v) {
-  ovOpacity = Math.max(0, Math.min(100, Math.round(+v || 0)));
-  Object.keys(ovLayers).forEach(function (id) { ovLayers[id].setOpacity(ovOpacity / 100); });
-  var r = $('ovrange'); if (r && +r.value !== ovOpacity) r.value = ovOpacity;
-  var p = $('ovpct'); if (p) p.textContent = ovOpacity + '%';
+/* per-layer opacity, in percent */
+function clampPct(v) { return Math.max(0, Math.min(100, Math.round(+v || 0))); }
+function ovOpOf(id) { return ovOp[id] == null ? OV_OP : ovOp[id]; }
+function baseOpOf(key) { return baseOp[key] == null ? BASE_OP : baseOp[key]; }
+// Slider row placed directly after a layer switch or base radio. `key` is "ov:<id>", "base:<key>" or "gsv:geology".
+function opRow(key, name, v) {
+  return '<label class="oprow" hidden><span>Opacity</span><input type="range" min="0" max="100" step="5" value="' + v + '" data-op="' + esc(key) + '" aria-label="Opacity, ' + esc(name) + '"><span class="oppct">' + v + '%</span></label>';
+}
+function setOpacity(key, v) {
+  var at = key.indexOf(':'), kind = key.slice(0, at), id = key.slice(at + 1);
+  if (kind === 'ov') { ovOp[id] = v; if (ovLayers[id]) ovLayers[id].setOpacity(v / 100); }
+  else if (kind === 'base') { baseOp[id] = v; if (baseLayers[id]) baseLayers[id].setOpacity(v / 100); }
+  else { gsvGeoOp = v; gsvRestyle('geology'); }
   writeHash();
 }
+$('lgbody').addEventListener('input', function (e) {
+  var r = e.target.closest('[data-op]'); if (!r) return;
+  var v = clampPct(r.value); r.nextElementSibling.textContent = v + '%';
+  setOpacity(r.getAttribute('data-op'), v);
+});
 // "Show on map" from the Maps tab: switch tab, turn the overlay on, frame its bounds.
 function buildOvSwitches() {
   var box = $('lgovlist'), h = '';
-  if (ovLayers.relief) h += '<button class="switch" type="button" role="switch" aria-checked="false" data-ovs="relief"><span class="trk"></span><span class="ellip" title="Hillshade relief derived from the Vicmap 10 m DEM (online)">Hillshade relief (10 m)</span></button>';
-  MAPS.forEach(function (m) { if (ovLayers[String(m.id)]) h += '<button class="switch" type="button" role="switch" aria-checked="false" data-ovs="' + esc(m.id) + '"><span class="trk"></span><span class="ellip" title="' + esc((m.date ? String(m.date).slice(0, 4) + ' ' : '') + (m.title || m.id)) + '">' + esc((m.date ? String(m.date).slice(0, 4) + ' ' : '') + (m.title || m.id)) + '</span></button>'; });
+  function item(id, tip, label) {
+    return '<div class="lyr"><button class="switch" type="button" role="switch" aria-checked="false" data-ovs="' + esc(id) + '"><span class="trk"></span><span class="ellip" title="' + esc(tip) + '">' + esc(label) + '</span></button>' + opRow('ov:' + id, label, ovOpOf(id)) + '</div>';
+  }
+  if (ovLayers.relief) h += item('relief', 'Hillshade relief derived from the Vicmap 10 m DEM (online)', 'Hillshade relief (10 m)');
+  MAPS.forEach(function (m) { var name = (m.date ? String(m.date).slice(0, 4) + ' ' : '') + (m.title || m.id); if (ovLayers[String(m.id)]) h += item(String(m.id), name, name); });
   box.innerHTML = h; $('lgov').hidden = !h;
   box.addEventListener('click', function (e) {
     var b = e.target.closest('[data-ovs]'); if (!b) return;
@@ -1027,12 +1129,18 @@ function buildOvSwitches() {
   syncOvSwitches();
 }
 function syncOvSwitches() {
-  $('lgovlist').querySelectorAll('[data-ovs]').forEach(function (b) { var l = ovLayers[b.getAttribute('data-ovs')]; b.setAttribute('aria-checked', String(!!(l && map && map.hasLayer(l)))); });
+  $('lgovlist').querySelectorAll('[data-ovs]').forEach(function (b) {
+    var l = ovLayers[b.getAttribute('data-ovs')], on = !!(l && map && map.hasLayer(l));
+    b.setAttribute('aria-checked', String(on)); b.nextElementSibling.hidden = !on;
+  });
   lgSecSync();
 }
 function syncBase() {
-  $('lgbaselist').querySelectorAll('[data-base]').forEach(function (b) { var on = b.getAttribute('data-base') === curBase; b.setAttribute('aria-checked', String(on)); b.tabIndex = on ? 0 : -1; });
-  var cb = BASES.filter(function (x) { return x[0] === curBase; })[0], sm = $('lgbasesum'); if (sm) sm.textContent = cb ? '\u00b7 ' + cb[1] : '';
+  $('lgbaselist').querySelectorAll('[data-base]').forEach(function (b) {
+    var on = b.getAttribute('data-base') === curBase; b.setAttribute('aria-checked', String(on)); b.tabIndex = on ? 0 : -1;
+    if (b.nextElementSibling) b.nextElementSibling.hidden = !on;
+  });
+  lgSecSync();
 }
 function setBase(key) {
   var lyr = baseLayers[key]; if (!lyr || !map) return;
@@ -1043,11 +1151,13 @@ function setBase(key) {
 }
 function buildBaseRadios() {
   var box = $('lgbaselist'), h = '';
-  BASES.forEach(function (b) { h += '<button class="radio" type="button" role="radio" aria-checked="false" tabindex="-1" data-base="' + b[0] + '"><span class="dot"></span><span>' + esc(b[1]) + '</span></button>'; });
+  BASES.forEach(function (b) {
+    h += '<div class="lyr"><button class="radio" type="button" role="radio" aria-checked="false" tabindex="-1" data-base="' + b[0] + '"><span class="dot"></span><span>' + esc(b[1]) + '</span></button>' + (b[0] === 'dark' ? '' : opRow('base:' + b[0], b[1], baseOpOf(b[0]))) + '</div>';
+  });
   box.innerHTML = h;
   box.addEventListener('click', function (e) { var b = e.target.closest('[data-base]'); if (b) setBase(b.getAttribute('data-base')); });
   box.addEventListener('keydown', function (e) {
-    var d = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key]; if (!d) return;
+    var d = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key]; if (!d || !e.target.closest('[data-base]')) return; // sliders keep their own arrow keys
     e.preventDefault();
     var i = BASES.findIndex(function (b) { return b[0] === curBase; }), n = BASES[(i + d + BASES.length) % BASES.length][0];
     setBase(n); var nb = box.querySelector('[data-base="' + n + '"]'); if (nb) nb.focus();
@@ -1059,14 +1169,14 @@ function showOverlay(id) {
   showTab('map');
   if (!map.hasLayer(lyr)) lyr.addTo(map);
   fitting = true; map.fitBounds(lyr.getBounds(), { padding: [10, 10], animate: false }); flushView();
-  updateOvCtl(); syncOvSwitches(); writeHash();
+  syncOvSwitches(); writeHash();
 }
 /* ---------- GSV Earth Resources layers (lazy-loaded from gsv.js) ---------- */
 var GSV_KEYS = [['minsite', 'Mine sites', 'pt'], ['shafts', 'Shafts and pits', 'pt'], ['deposits', 'Mineral deposits', 'pt'], ['tenements', 'Mining tenements', 'fl'], ['geology', 'Geology units', 'fl'], ['faults', 'Faults', 'ln']];
 var GSV_Z = { geology: 351, tenements: 352, faults: 353, deposits: 354, shafts: 355, minsite: 356 };
 var GSV_SRC = 'Source: GSV via opendata.maps.vic.gov.au';
 var GSV_ATTR = '&copy; State of Victoria (DEECA / GSV), <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, via opendata.maps.vic.gov.au';
-var gsvState = 'idle', gsvWaiters = [], gsvWant = {}, gsvLayers = {}, initGsv = [], gsvGeoOp = 45, gsvGeoBuilt = false;
+var gsvState = 'idle', gsvWaiters = [], gsvWant = {}, gsvLayers = {}, initGsv = [], gsvGeoOp = GEO_OP, gsvGeoBuilt = false;
 function gsvLoad(cb) {
   if (window.GSV_DATA) { gsvState = 'ready'; if (cb) cb(true); return; }
   if (cb) gsvWaiters.push(cb);
@@ -1208,23 +1318,48 @@ var LG_KEY = 'ng-legend-sections', lgPrev = {}, lgState = {};
 try { lgState = JSON.parse(sessionStorage.getItem(LG_KEY) || '{}') || {}; } catch (e) { lgState = {}; }
 function lgSecCount(sec) {
   if (sec === 'gsv') return GSV_KEYS.filter(function (k) { return gsvWant[k[0]]; }).length;
-  if (sec === 'ov') return Object.keys(ovLayers).filter(function (k) { return map && map.hasLayer(ovLayers[k]); }).length;
+  if (sec === 'ov') return activeOverlays().length;
+  if (sec === 'base') return curBase === 'dark' ? 0 : 1;
+  if (sec === 'pos') return state.prec.size;
   return 0;
+}
+// Header text of a sub-section, shown while it is closed.
+function lgSecText(sec) {
+  if (sec === 'gsv') return lgSecCount(sec) + ' of ' + GSV_KEYS.length + ' on';
+  if (sec === 'ov') return lgSecCount(sec) + ' of ' + Object.keys(ovLayers).length + ' on';
+  if (sec === 'base') { var cb = BASES.filter(function (x) { return x[0] === curBase; })[0]; return cb ? cb[1].replace(/ \(.*\)$/, '') : ''; }
+  return state.prec.size ? Array.from(state.prec).map(function (p) { return p === 'approx' ? 'approximate' : p; }).join(', ') : 'all';
+}
+function lgSecLabel(el) {
+  var open = !el.classList.contains('closed'), btn = el.querySelector('.lgsec'), name = el.querySelector('.ptitle').textContent, sum = el.querySelector('.lgsum');
+  sum.textContent = ': ' + lgSecText(el.getAttribute('data-sec'));
+  btn.setAttribute('aria-expanded', String(open));
+  btn.setAttribute('aria-label', (open ? 'Collapse ' : 'Expand ') + name + sum.textContent);
+  chevron(btn.querySelector('.chevbtn'), open ? 'up' : 'down');
 }
 function lgSetOpen(el, open, save) {
   el.classList.toggle('closed', !open);
-  el.querySelector('.lgsec').setAttribute('aria-expanded', String(open));
+  lgSecLabel(el);
   if (save) { lgState[el.getAttribute('data-sec')] = open ? 1 : 0; try { sessionStorage.setItem(LG_KEY, JSON.stringify(lgState)); } catch (e) { /* storage unavailable */ } }
 }
 var lgReady = false;
 function lgSecSync() {
   if (!lgReady) return;
   Array.prototype.forEach.call(document.querySelectorAll('.lgov[data-sec]'), function (el) {
-    var sec = el.getAttribute('data-sec'), n = lgSecCount(sec), bd = el.querySelector('.lgbadge');
-    if (bd) { bd.textContent = n + ' on'; bd.hidden = !n; }
+    var sec = el.getAttribute('data-sec'), n = lgSecCount(sec);
     if (n > (lgPrev[sec] || 0) && el.classList.contains('closed')) lgSetOpen(el, true, true);
+    else lgSecLabel(el);
     lgPrev[sec] = n;
   });
+  var on = lgSecCount('ov') + lgSecCount('gsv') + lgSecCount('base'), bd = $('lgbadge');
+  $('lgsumtext').textContent = LEGEND.length + ' marker groups, ' + (BASES.length + Object.keys(ovLayers).length + GSV_KEYS.length) + ' layers';
+  bd.textContent = on + ' on'; bd.hidden = !on;
+}
+/* the whole legend; collapsed on every load */
+function setLegend(open) {
+  $('legendbox').classList.toggle('lcol', !open);
+  setCollapse($('lgtoggle'), open, open ? 'up' : 'down', 'legend');
+  if (open) layoutFloats();
 }
 function lgSecInit() {
   Array.prototype.forEach.call(document.querySelectorAll('.lgov[data-sec]'), function (el) {
@@ -1257,7 +1392,7 @@ function gsvSync() {
     b.setAttribute('aria-busy', String(want && gsvState === 'loading'));
     b.querySelector('.gstat').textContent = want && gsvState === 'loading' ? ' loading…' : want && gsvState === 'error' ? ' could not load' : '';
   });
-  $('lggeo').hidden = !gsvWant.geology;
+  $('lggeo').hidden = $('lggeo').previousElementSibling.hidden = !gsvWant.geology;
   lgSecSync();
   if (gsvState === 'ready' && !gsvGeoBuilt && window.GSV_DATA) {
     gsvGeoBuilt = true;
@@ -1286,14 +1421,14 @@ function gsvPanelFill() {
 function buildGsvSwitches() {
   var box = $('lggsvlist'), h = '';
   GSV_KEYS.forEach(function (k) {
-    h += '<button class="switch" type="button" role="switch" aria-checked="false" data-ovs="gsv:' + k[0] + '" data-gsv="' + k[0] + '"><span class="trk"></span><span class="sw gsvsw ' + k[2] + '" style="--c:var(--gsv-' + k[0] + ')"></span><span>' + esc(k[1]) + '<span class="gstat"></span></span></button>';
+    h += '<div class="lyr"><button class="switch" type="button" role="switch" aria-checked="false" data-ovs="gsv:' + k[0] + '" data-gsv="' + k[0] + '"><span class="trk"></span><span class="sw gsvsw ' + k[2] + '" style="--c:var(--gsv-' + k[0] + ')"></span><span>' + esc(k[1]) + '<span class="gstat"></span></span></button>' +
+      (k[0] === 'geology' ? opRow('gsv:geology', k[1], gsvGeoOp) + '<div id="lggeo" hidden><ul id="lggeolist" aria-label="Geology colours"></ul></div>' : '') + '</div>';
   });
   box.innerHTML = h;
   box.addEventListener('click', function (e) {
     var b = e.target.closest('[data-gsv]'); if (!b) return;
     var k = b.getAttribute('data-gsv'); setGsv(k, !gsvWant[k]);
   });
-  $('gsvgeoop').addEventListener('input', function (e) { gsvGeoOp = +e.target.value; gsvRestyle('geology'); });
   Array.prototype.forEach.call(document.querySelectorAll('[data-gsv-show]'), function (b) { b.insertAdjacentHTML('afterbegin', ICON_LAYERS); });
   $('p-geology').addEventListener('click', function (e) {
     var b = e.target.closest('[data-gsv-show]'); if (!b) return;
@@ -1303,24 +1438,226 @@ function buildGsvSwitches() {
   initGsv.forEach(function (k) { setGsv(k, true); });
   gsvSync();
 }
-function jitter(c) {
-  if (c.precision !== 'locality') return [c.lat, c.lon];
-  var h = hashStr('j' + c.id), ang = (h % 360) * Math.PI / 180, r = 0.0015 + ((h >>> 9) % 100) / 100 * 0.0035;
-  return [c.lat + Math.sin(ang) * r, c.lon + Math.cos(ang) * r / 0.8];
+/* ---------- places: all mapped claims that share one coordinate ---------- */
+// PLACES[key] = {key, lat, lon, list (claims passing the filters, date order), marker, circle}; PKEY[claimId] = key.
+var PLACES = {}, PKEY = {}, PLACE_MAX = 2, hovPk = null, vline = null, vstops = {};
+SORTED.forEach(function (c) {
+  if (!c.hasLL) return;
+  var k = c.lat.toFixed(5) + ',' + c.lon.toFixed(5);
+  var p = PLACES[k] || (PLACES[k] = { key: k, lat: c.lat, lon: c.lon, list: [], all: [] });
+  PKEY[String(c.id)] = k;
+  p.all.push(c);
+  PLACE_MAX = Math.max(PLACE_MAX, p.all.length);
+});
+
+/* ---------- starred places ---------- */
+// STARS = [{k: place key, t: time added}] in the order added; kept for the session if storage is unavailable.
+var STAR_KEY = 'ng-starred', STARS = loadStars();
+function loadStars() {
+  var raw = [], seen = {};
+  try { raw = JSON.parse(localStorage.getItem(STAR_KEY)); } catch (e) { /* no storage or bad JSON */ }
+  return arr(raw).filter(function (s) {
+    if (!s || !Object.prototype.hasOwnProperty.call(PLACES, s.k) || seen[s.k]) return false;
+    return (seen[s.k] = true);
+  });
+}
+function isStarred(k) { return STARS.some(function (s) { return s.k === k; }); }
+// Newest first.
+function starredList() { return STARS.slice().reverse(); }
+function toggleStar(k) {
+  if (!PLACES[k]) return;
+  if (isStarred(k)) STARS = STARS.filter(function (s) { return s.k !== k; });
+  else STARS.push({ k: k, t: Date.now() });
+  syncStars();
+}
+function clearStars() { STARS = []; syncStars(); }
+var STAR_SVG = '<svg class="stsvg" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 1.6l1.9 4 4.4.5-3.3 3 .9 4.3L8 11.2l-3.9 2.2.9-4.3-3.3-3 4.4-.5z"/></svg>';
+// Emitted in the off state; syncStarBtns() sets the real one, so card and list markup never depend on the stars.
+function starBtn(k) { return '<button class="btn sm ghost sq pc-star" type="button" data-star="' + esc(k) + '" aria-pressed="false" aria-label="Star this place" title="Star this place">' + STAR_SVG + '</button>'; }
+function syncStarBtns(root) {
+  Array.prototype.forEach.call(root.querySelectorAll('[data-star]'), function (b) {
+    var on = isStarred(b.getAttribute('data-star')), label = on ? 'Remove star' : 'Star this place';
+    b.setAttribute('aria-pressed', String(on)); b.setAttribute('aria-label', label); b.title = label;
+  });
+}
+function markRows() {
+  var list = $('list');
+  Array.prototype.forEach.call(list.querySelectorAll('.row'), function (r) {
+    var on = isStarred(PKEY[r.getAttribute('data-id')]), mark = r.querySelector('.sstar');
+    if (on && !mark) {
+      mark = document.createElement('span');
+      mark.className = 'sstar'; mark.setAttribute('role', 'img'); mark.setAttribute('aria-label', 'Starred');
+      r.querySelector('.rplace').appendChild(mark);
+    } else if (!on && mark) mark.parentNode.removeChild(mark);
+  });
+  syncStarBtns(list);
+}
+// The one place every star-dependent element is updated from.
+function syncStars() {
+  try { localStorage.setItem(STAR_KEY, JSON.stringify(STARS)); } catch (e) { /* private mode or full */ }
+  stArm = false;
+  $('starn').textContent = STARS.length;
+  syncStarBtns($('popcard'));
+  markRows();
+  if (state.star) refresh({ nofit: true }); else styleMarkers();
+  if (!$('starpanel').hidden) renderStarPanel();
+}
+var PREC_SHORT = { exact: 'Exact', approx: 'Approximate', locality: 'Locality', unknown: 'Unknown precision' };
+var stArm = false; // "Remove all" has been clicked once
+function renderStarPanel() {
+  var el = $('starpanel'), top = el.querySelector('.stlist'), y = top ? top.scrollTop : 0, l = starredList();
+  var h = '<h2>Starred places</h2>';
+  if (!l.length) h += '<p class="stempty">No starred places yet. Open a place on the map and select the star.</p>';
+  else {
+    h += '<div class="stlist">' + l.map(function (s) {
+      var p = PLACES[s.k], n = p.all.length;
+      return '<div class="strow"><button class="stgo" type="button" data-st="go" data-k="' + esc(s.k) + '">' + esc(placeName(p.all)) +
+        '<span>' + n + ' claim' + (n > 1 ? 's' : '') + ', ' + whenText(p.all) + ', ' + PREC_SHORT[coarsest(p.all)] + '</span></button>' +
+        '<button class="btn sm ghost sq strm" type="button" data-st="rm" data-k="' + esc(s.k) + '" aria-label="Remove star" title="Remove star">' + STAR_SVG.replace('stsvg', 'stsvg on') + '</button></div>';
+    }).join('') + '</div><div class="stfoot"><button class="btn sm ghost" type="button" data-st="all">' + (stArm ? 'Remove all ' + l.length + '?' : 'Remove all') + '</button></div>';
+  }
+  el.innerHTML = h;
+  if (l.length) el.querySelector('.stlist').scrollTop = y;
+}
+// Keep the panel above the timeline; its list scrolls.
+function sizeStars() {
+  var el = $('starpanel'), mw = $('mapwrap');
+  if (el.hidden || !el.offsetParent) return;
+  el.style.setProperty('--st-max', Math.max(140, mw.getBoundingClientRect().bottom - el.getBoundingClientRect().top - FLOAT.b - 8) + 'px');
+}
+function setStarPanel(open) {
+  var el = $('starpanel'), b = $('starbtn');
+  if (el.hidden !== open) return;
+  stArm = false;
+  if (open && isNarrow()) setLegend(false);
+  el.hidden = !open; b.setAttribute('aria-expanded', String(open));
+  el.parentNode.parentNode.classList.toggle('stopen', open);
+  if (open) { renderStarPanel(); sizeStars(); }
+}
+// Show a starred place and open its card, clearing the filters first if they hide it.
+function goPlace(k, keyboard) {
+  var p = PLACES[k];
+  setStarPanel(false);
+  if (!p.list.length) { clearFilters(); refresh({ nofit: true }); }
+  if (!map) { goClaim(p.all[0].id); return; }
+  map.setView([p.lat, p.lon], Math.max(14, map.getZoom()), { animate: false });
+  flushView();
+  activatePlace(p, keyboard);
+  // Narrow: the card covers the lower map, so move the marker into the strip between the map tools and the card.
+  var card = $('popcard');
+  if (isNarrow() && card.classList.contains('on')) {
+    var y = ($('stwrap').getBoundingClientRect().bottom + card.getBoundingClientRect().top) / 2 - $('map').getBoundingClientRect().top;
+    map.panBy([0, map.latLngToContainerPoint([p.lat, p.lon]).y - y], { animate: false });
+  }
+}
+function starClick(e) {
+  var b = e.target.closest('[data-st]'); if (!b) return;
+  var act = b.getAttribute('data-st'), k = b.getAttribute('data-k'), el = $('starpanel');
+  if (act === 'go') { goPlace(k, e.detail === 0); return; }
+  if (act === 'rm') {
+    var i = starredList().map(function (s) { return s.k; }).indexOf(k);
+    toggleStar(k);
+    var rest = el.querySelectorAll('.strm');
+    (rest[Math.min(i, rest.length - 1)] || el).focus();
+  } else if (stArm) { clearStars(); el.focus(); }
+  else { stArm = true; renderStarPanel(); el.querySelector('[data-st="all"]').focus(); }
+}
+$('starbtn').addEventListener('click', function () { setStarPanel($('starpanel').hidden); });
+$('starpanel').addEventListener('click', starClick);
+// Capture phase: runs before a row is re-rendered, and Escape closes the panel ahead of the card.
+document.addEventListener('click', function (e) { if (!$('stwrap').contains(e.target)) setStarPanel(false); }, true);
+document.addEventListener('keydown', function (e) {
+  if (e.key !== 'Escape' || $('starpanel').hidden || TAB !== 'map' || !$('lightbox').hidden || $('drawer').classList.contains('open')) return;
+  e.preventDefault(); e.stopPropagation(); setStarPanel(false); $('starbtn').focus();
+}, true);
+$('starn').textContent = STARS.length;
+var PREC_RANK = { exact: 0, unknown: 1, approx: 1, locality: 2 };
+var PREC_WORDS = { exact: 'Exact position: within about 50 m', approx: 'Approximate position: within about 500 m', locality: 'Locality position: centre of the named place', unknown: 'Position precision not recorded' };
+var UNC_M = { approx: 500, locality: 1500 };
+function coarsest(list) { return list.reduce(function (a, c) { return PREC_RANK[c.precision] > PREC_RANK[a] ? c.precision : a; }, 'exact'); }
+function placeName(list) {
+  var n = {}, best = '';
+  list.forEach(function (c) { var s = c.place || c.locality; n[s] = (n[s] || 0) + 1; if (!best || n[s] > n[best]) best = s; });
+  return best;
+}
+function groupCounts(list) {
+  var g = LEGEND.map(function () { return 0; });
+  list.forEach(function (c) { g[lgIndex(c.type)]++; });
+  return g;
+}
+function badgeSize(n) {
+  if (n < 2) return 12;
+  var lo = Math.sqrt(2), hi = Math.sqrt(PLACE_MAX);
+  return Math.round(16 + 18 * Math.min(1, (Math.sqrt(n) - lo) / (hi - lo || 1)));
+}
+function placeIcon(p) {
+  var n = p.list.length, d = badgeSize(n), hit = Math.max(isNarrow() ? 28 : 16, d), at = 0, stops = [];
+  groupCounts(p.list).forEach(function (v, i) {
+    if (!v) return;
+    var from = at; at += v / n * 360;
+    stops.push(LEGEND[i][0] + ' ' + from.toFixed(1) + 'deg ' + at.toFixed(1) + 'deg');
+  });
+  var fill = stops.length > 1 ? 'conic-gradient(' + stops.join(',') + ')' : stops[0].split(' ')[0];
+  var html = '<span class="pm-b ' + coarsest(p.list) + '" style="width:' + d + 'px;height:' + d + 'px;background:' + fill + '">' + (n > 1 ? n : '') + '</span>';
+  return { sig: hit + html, size: d, icon: L.divIcon({ className: 'pm', html: html, iconSize: [hit, hit], tooltipAnchor: [0, -d / 2] }) };
+}
+function whenText(l) {
+  var lo = Infinity, hi = -Infinity;
+  l.forEach(function (c) { if (c.rng) { lo = Math.min(lo, Math.floor(c.rng.s)); hi = Math.max(hi, Math.ceil(c.rng.e) - 1); } });
+  return lo === Infinity ? 'Undated' : hi > lo ? lo + ' to ' + hi : String(lo);
+}
+function placeTip(p) {
+  var l = p.list;
+  if (l.length === 1) return tipHTML(l[0]);
+  var when = whenText(l);
+  var groups = groupCounts(l).map(function (v, i) { return v ? esc(LEGEND[i][1]) + ': ' + v : ''; }).filter(Boolean).join('<br>');
+  return '<strong>' + l.length + ' claims at ' + esc(placeName(l)) + '</strong><br><small>' + when + '<br>' + groups + '</small>';
+}
+// The place whose card is open (claim card or place list), and the hovered place.
+function openKey() { return state.sel != null ? PKEY[String(state.sel)] || null : state.openPlace; }
+function hovKey() { return hov != null ? PKEY[hov] || null : hovPk; }
+function passingOfVideo(vid) {
+  return passing.filter(function (c) { return c.hasLL && String(c.video_id) === String(vid); })
+    .sort(function (a, b) { return (a.timestamp_s || 0) - (b.timestamp_s || 0); });
+}
+// Distinct places of a video in timestamp order, each with the first claim made there.
+function videoStops(vid) {
+  var seen = {};
+  return passingOfVideo(vid).filter(function (c) { var k = PKEY[String(c.id)]; return seen[k] ? false : (seen[k] = true); });
+}
+function activeVideo() {
+  if (state.sel != null) return BY[String(state.sel)].video_id || '';
+  var p = state.openPlace && PLACES[state.openPlace]; if (!p) return '';
+  var ids = p.list.map(function (c) { return c.video_id; }).filter(function (v, i, a) { return v && a.indexOf(v) === i; });
+  return ids.length === 1 ? ids[0] : '';
+}
+function syncVideoLine() {
+  var vid = activeVideo(), stops = vid ? videoStops(vid) : [];
+  var pts = stops.map(function (c) { var p = PLACES[PKEY[String(c.id)]]; return [p.lat, p.lon]; });
+  vstops = {};
+  stops.forEach(function (c) { vstops[PKEY[String(c.id)]] = true; });
+  if (pts.length < 2) { if (vline) { map.removeLayer(vline); vline = null; } return; }
+  var col = MK[isLight() ? 'light' : 'dark'].sel;
+  if (!vline) vline = L.polyline(pts, { pane: 'vline', color: col, weight: 2, dashArray: '6 6', interactive: false, className: 'vline' }).addTo(map);
+  else vline.setLatLngs(pts).setStyle({ color: col });
+}
+function syncUnc() {
+  var all = map.getZoom() >= 13, hk = hovKey(), sk = openKey();
+  var col = MK[isLight() ? 'light' : 'dark'].loc;
+  Object.keys(PLACES).forEach(function (k) {
+    var p = PLACES[k], prec = p.list.length ? coarsest(p.list) : '';
+    var emph = k === hk || k === sk, want = state.unc && UNC_M[prec] && (all || emph), sig = prec + col + (emph ? 1 : 0);
+    if (p.circle && (!want || p.circleSig !== sig)) { map.removeLayer(p.circle); p.circle = null; }
+    if (want && !p.circle) {
+      p.circle = L.circle([p.lat, p.lon], { pane: 'unc', radius: UNC_M[prec], interactive: false, color: col, weight: emph ? 1.5 : 1, opacity: emph ? 0.7 : 0.28, fill: emph, fillColor: col, fillOpacity: 0.1, dashArray: prec === 'approx' ? '6 4' : '2 5' }).addTo(map);
+      p.circleSig = sig;
+    }
+  });
 }
 function inView(c) {
   if (!c.hasLL) return state.unmapped;
   var m = markers[String(c.id)];
   return !viewB || !m ? true : viewB.contains(m.getLatLng());
-}
-function markerStyle(c, sel, hv) {
-  var col = colOf(c.type), cf = c.confidence;
-  var rad = cf === 'high' ? 5.5 : cf === 'low' ? 3.5 : 4.5, op = cf === 'high' ? 0.95 : cf === 'low' ? 0.45 : 0.7;
-  var loc = c.precision === 'locality', mk = MK[isLight() ? 'light' : 'dark'];
-  var st = { radius: rad, fillColor: col, fillOpacity: loc ? op * 0.55 : op, color: loc ? mk.loc : mk.ring, weight: loc ? 1.5 : 1, dashArray: loc ? '3 3' : null, opacity: 1 };
-  if (sel) { st.radius = rad + 3; st.color = mk.sel; st.weight = 3; st.dashArray = null; st.fillOpacity = 1; }
-  if (hv) { st.radius += 1.5; st.color = mk.hov; st.weight = 2.5; st.dashArray = null; st.fillOpacity = Math.max(st.fillOpacity, 0.9); }
-  return st;
 }
 function initMap() {
   var el = $('map');
@@ -1381,28 +1718,20 @@ function initMap() {
   var topo = L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', { subdomains: 'abc', maxZoom: 17, attribution: 'Map data &copy; OpenStreetMap contributors, SRTM | Style &copy; <a href="https://opentopomap.org">OpenTopoMap</a> (CC-BY-SA)' });
   // Hillshade relief sits below the historical overlays so claims and maps stay legible.
   map.createPane('relief').style.zIndex = 340;
-  ovLayers.relief = L.tileLayer(RELIEF_URL, { pane: 'relief', maxNativeZoom: 14, maxZoom: 19, opacity: ovOpacity / 100, attribution: RELIEF_ATTR });
+  ovLayers.relief = L.tileLayer(RELIEF_URL, { pane: 'relief', maxNativeZoom: 14, maxZoom: 19, opacity: ovOpOf('relief') / 100, attribution: RELIEF_ATTR });
   // Georeferenced historical maps as image overlays, in a pane below the markers (markerPane is 600, overlayPane 400).
   map.createPane('overlays').style.zIndex = 350;
   MAPS.forEach(function (m) {
     if (!hasBounds(m)) return;
-    var lyr = L.imageOverlay(m.overlay_file || m.file, m.bounds, { opacity: ovOpacity / 100, pane: 'overlays', interactive: false, alt: m.title || '', attribution: m.credit ? esc(m.credit) : null });
+    var lyr = L.imageOverlay(m.overlay_file || m.file, m.bounds, { opacity: ovOpOf(String(m.id)) / 100, pane: 'overlays', interactive: false, alt: m.title || '', attribution: m.credit ? esc(m.credit) : null });
     ovLayers[String(m.id)] = lyr;
   });
-  baseLayers = { dark: dark, sat: sat, topo: topo }; buildBaseRadios();
+  baseLayers = { dark: dark, sat: sat, topo: topo }; sat.setOpacity(baseOpOf('sat') / 100); topo.setOpacity(baseOpOf('topo') / 100); buildBaseRadios();
   if (initBase !== 'dark' && baseLayers[initBase]) setBase(initBase);
   if (Object.keys(ovLayers).length) {
-    var OvCtl = L.Control.extend({ options: { position: 'bottomleft' }, onAdd: function () {
-      var d = L.DomUtil.create('div', 'ovctl');
-      d.innerHTML = '<label for="ovrange">Overlay opacity</label><input type="range" id="ovrange" min="0" max="100" step="5" value="' + ovOpacity + '" aria-label="Overlay opacity"><span id="ovpct">' + ovOpacity + '%</span>';
-      L.DomEvent.disableClickPropagation(d); L.DomEvent.disableScrollPropagation(d);
-      d.querySelector('input').addEventListener('input', function (e) { setOvOpacity(+e.target.value); });
-      return d;
-    } });
-    ovCtl = new OvCtl().addTo(map);
-    map.on('layeradd layerremove', function (e) { if (Object.keys(ovLayers).every(function (k) { return ovLayers[k] !== e.layer; })) return; updateOvCtl(); syncOvSwitches(); writeHash(); });
+    map.on('layeradd layerremove', function (e) { if (Object.keys(ovLayers).every(function (k) { return ovLayers[k] !== e.layer; })) return; syncOvSwitches(); writeHash(); });
     initOv.forEach(function (id) { if (ovLayers[id]) ovLayers[id].addTo(map); });
-    updateOvCtl(); buildOvSwitches();
+    buildOvSwitches();
   }
   buildGsvSwitches();
   studyPoly = L.polygon([[-37.49, 144.93], [-37.49, 145.48], [-37.86, 145.48], [-37.86, 144.93]], { color: BM_PAL[isLight() ? 'light' : 'dark'].study, weight: 1, dashArray: '6 6', fill: false, interactive: false }).addTo(map);
@@ -1414,16 +1743,29 @@ function initMap() {
     restyleBasemap();
   });
   layer = L.layerGroup().addTo(map);
-  CLAIMS.forEach(function (c) {
-    if (!c.hasLL) return;
-    var p = jitter(c);
-    var m = L.circleMarker(p, markerStyle(c, false));
-    m.bindTooltip(tipHTML(c), { direction: 'top', offset: [0, -4] });
-    m.on('click', function () { select(c.id, { pan: false, card: true }); });
-    m.on('mouseover', function () { hoverClaim(c.id); });
-    m.on('mouseout', function () { hoverClaim(null); });
-    markers[String(c.id)] = m;
+  map.createPane('unc').style.zIndex = 390;
+  map.createPane('vline').style.zIndex = 395;
+  map.getPane('unc').style.pointerEvents = map.getPane('vline').style.pointerEvents = 'none';
+  Object.keys(PLACES).forEach(function (k) {
+    var p = PLACES[k];
+    var m = p.marker = L.marker([p.lat, p.lon], { keyboard: true, bubblingMouseEvents: false });
+    m.bindTooltip(function () { return placeTip(p); }, { direction: 'top' });
+    // no hover tooltip for the place whose card is open
+    m.on('tooltipopen', function () { if (openKey() === k) m.closeTooltip(); });
+    m.on('click', function () { activatePlace(p); });
+    m.on('mouseover', function () { if (p.list.length === 1) hoverClaim(p.list[0].id); else { hovPk = k; styleMarkers(); } });
+    m.on('mouseout', function () { hovPk = null; hoverClaim(null); styleMarkers(); });
   });
+  Object.keys(PKEY).forEach(function (id) { markers[id] = PLACES[PKEY[id]].marker; });
+  el.addEventListener('keydown', function (e) {
+    var k = e.target.getAttribute && e.target.getAttribute('data-pk');
+    if (!k || (e.key !== 'Enter' && e.key !== ' ')) return;
+    e.preventDefault(); e.stopPropagation(); activatePlace(PLACES[k], true);
+  });
+  // A click on empty map closes whatever is open (a drag is not a click).
+  map.on('click', function () { closeCard(); if (isNarrow() && state.chron) setChron(false); });
+  map.on('popupopen', function () { closeCard(); if (isNarrow() && state.chron) setChron(false); });
+  map.on('zoomend', syncUnc);
   map.on('move zoom resize', placeCard);
   map.on('moveend zoomend', function () {
     fitting = false;
@@ -1433,24 +1775,42 @@ function initMap() {
 function updateMap() {
   if (!map) return;
   var pset = new Set(passing);
-  Object.keys(markers).forEach(function (k) {
-    var c = BY[k], m = markers[k], on = pset.has(c);
-    if (on && !layer.hasLayer(m)) layer.addLayer(m);
-    if (!on && layer.hasLayer(m)) layer.removeLayer(m);
+  Object.keys(PLACES).forEach(function (k) {
+    var p = PLACES[k];
+    p.list = p.all.filter(function (c) { return pset.has(c); });
+    var on = p.list.length > 0;
+    if (on) paintPlace(p);
+    if (on && !layer.hasLayer(p.marker)) layer.addLayer(p.marker);
+    if (!on && layer.hasLayer(p.marker)) layer.removeLayer(p.marker);
   });
+  if (state.openPlace && !PLACES[state.openPlace].list.length) state.openPlace = null;
   styleMarkers();
+}
+// Rebuild the badge only when its look changes, then apply the state classes.
+function paintPlace(p) {
+  var ic = placeIcon(p);
+  if (p.sig !== ic.sig) { p.sig = ic.sig; p.marker.setIcon(ic.icon); }
 }
 function styleMarkers() {
   if (!map) return;
-  Object.keys(markers).forEach(function (k) {
-    var h = hov === k, m = markers[k];
-    m.setStyle(markerStyle(BY[k], String(state.sel) === k, h));
-    if (m.getElement()) m.getElement().classList.toggle('hov', h);
+  syncVideoLine();
+  var sk = openKey(), hk = hovKey();
+  Object.keys(PLACES).forEach(function (k) {
+    var p = PLACES[k], el = p.marker.getElement();
+    if (!p.list.length) return;
+    paintPlace(p);
+    p.marker.setZIndexOffset(k === sk ? 2000 : k === hk ? 1000 : 0);
+    if (!(el = p.marker.getElement())) return;
+    el.setAttribute('data-pk', k);
+    var st = isStarred(k);
+    el.setAttribute('aria-label', (p.list.length === 1 ? placeName(p.list) + ', ' + (p.list[0].date || 'undated') + ', ' + p.list[0].type : p.list.length + ' claims at ' + placeName(p.list)) + (st ? ', starred' : ''));
+    el.classList.toggle('starred', st);
+    el.classList.toggle('sel', k === sk);
+    el.classList.toggle('hov', k === hk);
+    el.classList.toggle('vstop', !!vstops[k]);
+    if (k === sk) p.marker.closeTooltip();
   });
-  var s = markers[String(state.sel)];
-  if (s && layer.hasLayer(s)) s.bringToFront();
-  var hm = hov != null && markers[hov];
-  if (hm && layer.hasLayer(hm)) hm.bringToFront();
+  syncUnc();
 }
 /* Hover highlight shared by map marker, timeline item and chronicle row. */
 function hoverClaim(id) {
@@ -1459,16 +1819,16 @@ function hoverClaim(id) {
   var prev = hov; hov = id;
   [prev, id].forEach(function (k) {
     if (k == null) return;
-    var on = k === hov, q = '[data-id="' + (window.CSS && CSS.escape ? CSS.escape(k) : k) + '"]', m = markers[k];
-    if (m) { m.setStyle(markerStyle(BY[k], String(state.sel) === k, on)); if (m.getElement()) m.getElement().classList.toggle('hov', on); if (on && layer.hasLayer(m)) m.bringToFront(); }
+    var on = k === hov, q = '[data-id="' + (window.CSS && CSS.escape ? CSS.escape(k) : k) + '"]';
     var d = items.querySelector('.dot' + q); if (d) d.classList.toggle('hov', on);
     var r = $('list').querySelector('.row' + q); if (r) r.classList.toggle('hov', on);
   });
+  styleMarkers();
 }
 function pulse(id) {
   var m = markers[String(id)];
   if (!m || REDUCED || !m.getElement()) return;
-  var el = m.getElement(); el.classList.remove('pulse'); void el.getBoundingClientRect(); el.classList.add('pulse');
+  var el = m.getElement(); el.classList.remove('pulse'); void el.offsetWidth; el.classList.add('pulse');
 }
 function fitPts() {
   var pts = [];
@@ -1493,7 +1853,9 @@ function wholeArea() { if (map && studyPoly) { fitting = true; map.fitBounds(stu
 function maybeFit() {
   if (!map || !inited || fitting) return;
   var pts = fitPts();
-  if (!pts.length || map.getBounds().contains(L.latLngBounds(pts))) return;
+  // Keep the reader's view. Refit only when a filter change leaves nothing to see in the current view.
+  var vb = map.getBounds();
+  if (!pts.length || pts.some(function (q) { return vb.contains(q); })) return;
   fitting = true;
   setTimeout(function () { fitting = false; }, 800);
   map.fitBounds(L.latLngBounds(pts), fitOpts({ animate: !REDUCED }));
@@ -1576,7 +1938,7 @@ function updateBrushUI() {
   var b = state.brush;
   brushEl.hidden = !b;
   $('brushclear').hidden = !b;
-  $('brushtxt').textContent = Math.round(b ? b.a : minY) + ' – ' + Math.round(b ? b.b : MAXY);
+  $('brushtxt').textContent = b ? Math.round(b.a) + ' to ' + Math.round(b.b) : ''; // the full range is part of #tlcount
   if (b) { brushEl.style.left = frac(b.a) * 100 + '%'; brushEl.style.width = (frac(b.b) - frac(b.a)) * 100 + '%'; brushEl.firstChild.nextSibling.setAttribute('aria-valuenow', Math.round(b.a)); }
 }
 function yearAtX(cx) { var r = track.getBoundingClientRect(); return yearOf((cx - r.left) / r.width); }
@@ -1705,7 +2067,7 @@ function thumbClick(e) {
   return true;
 }
 function detailHTML(c) {
-  var h = '<div class="detail' + (c.hasLL ? '' : ' nomap') + '"><p class="d-text">' + esc(c.text) + '</p>';
+  var h = '<div class="detail' + (c.hasLL ? '' : ' nomap') + '">' + (c.hasLL ? '<div class="d-star">' + starBtn(PKEY[String(c.id)]) + '</div>' : '') + '<p class="d-text">' + esc(c.text) + '</p>';
   if (c.quote) h += '<blockquote class="d-quote">' + esc(c.quote) + '</blockquote>';
   h += '<div class="d-pills"><span class="pill">' + esc(c.type) + '</span><span class="pill">' + esc(c.date || 'Undated') + '</span>' +
     confPill(c) +
@@ -1716,27 +2078,127 @@ function detailHTML(c) {
   }
   return h + mediaHTML(c) + srcHTML(c) + '</div>';
 }
-/* Popup card above the selected marker (desktop only; narrow screens use the chronicle row detail). */
+/* One card in #popcard: a claim, or the list of claims at a place. Narrow screens with the chronicle open use the sheet instead. */
+// Card order: other claims by date, then each video's claims under its title.
+function placeGroups(list) {
+  var groups = [{ vid: '', claims: [] }], by = {};
+  list.forEach(function (c) {
+    var v = c.video_id;
+    if (!v) { groups[0].claims.push(c); return; }
+    if (!by[v]) groups.push(by[v] = { vid: v, claims: [] });
+    by[v].claims.push(c);
+  });
+  return groups.filter(function (g) { return g.claims.length; });
+}
+function placeOrder(list) { return placeGroups(list).reduce(function (a, g) { return a.concat(g.claims); }, []); }
+function navBtn(act, label, off) { return '<button class="btn sm ghost" type="button" data-act="' + act + '"' + (off ? ' disabled' : '') + '>' + label + '</button>'; }
+function xBtn(label) { return '<button class="btn sm ghost sq pc-x" id="pcx" type="button" aria-label="' + label + '" title="Close">&times;</button>'; }
+// "Stop i of n" for a video claim, with the first claim of the previous and next stop.
+function stopInfo(c) {
+  var stops = c.video_id && c.hasLL ? videoStops(c.video_id) : [];
+  if (stops.length < 2) return null;
+  var keys = stops.map(function (s) { return PKEY[String(s.id)]; }), i = keys.indexOf(PKEY[String(c.id)]);
+  return i < 0 ? null : { i: i, n: stops.length, prev: stops[i - 1], next: stops[i + 1] };
+}
+function claimCardHTML(c, p) {
+  var h = starBtn(p.key) + xBtn('Close claim card'), order = placeOrder(p.list), i = order.indexOf(c), s = stopInfo(c);
+  if (order.length > 1) {
+    h += '<button class="btn sm ghost pc-back" type="button" data-act="back">\u2190 Back to all ' + order.length + ' here</button>' +
+      '<div class="pc-nav">' + navBtn('prev', 'Previous', i <= 0) + '<span>' + (i + 1) + ' of ' + order.length + '</span>' + navBtn('next', 'Next', i >= order.length - 1) + '</div>';
+  }
+  h += '<div class="eyebrow">' + esc((c.date || 'Undated') + ' · ' + c.type) + '</div><h3>' + esc(c.place || c.locality) + '</h3>' +
+    '<p class="pc-prec">' + (PREC_WORDS[c.precision] || PREC_WORDS.unknown) + '</p>';
+  if (s) h += '<div class="pc-nav">' + navBtn('sprev', 'Previous stop', !s.prev) + '<span>Stop ' + (s.i + 1) + ' of ' + s.n + ' in this video</span>' + navBtn('snext', 'Next stop', !s.next) + '</div>';
+  return h + '<p class="pc-body">' + esc(c.text) + '</p><div class="pc-badges">' + confPill(c) +
+    (c.corrections.length ? '<span class="pill conf-low">' + c.corrections.length + ' correction' + (c.corrections.length > 1 ? 's' : '') + '</span>' : '') + '<button class="btn sm ghost pc-det" id="pcdet" type="button">Details \u2192</button></div>' + vblockHTML(c, 'pc') + mediaHTML(c) + srcHTML(c);
+}
+function placeCardHTML(p) {
+  var l = p.list, worst = coarsest(l), mixed = l.some(function (c) { return c.precision !== worst; });
+  var h = starBtn(p.key) + xBtn('Close place card') +'<h3>' + l.length + ' claim' + (l.length > 1 ? 's' : '') + ' at ' + esc(placeName(l)) + '</h3>' +
+    '<p class="pc-prec">' + (mixed ? 'Mixed precision. Least precise: ' : '') + PREC_WORDS[worst] + '</p><div class="pc-list">';
+  placeGroups(l).forEach(function (g) {
+    if (g.vid) h += '<div class="pc-sub">Video: ' + esc(VBY[g.vid] && VBY[g.vid].title || 'Field video') + '</div>';
+    g.claims.forEach(function (c) {
+      h += '<button class="prow" type="button" data-act="row" data-cid="' + esc(c.id) + '"><span class="pm-meta"><i style="background:' + colOf(c.type) + '"></i>' + esc((c.date || 'Undated') + ', ' + c.type) + '</span><span class="pm-line">' + esc(c.text) + '</span></button>';
+    });
+  });
+  return h + '</div>';
+}
+// The place behind the open card, or null when there is nothing to show.
+function cardPlace() {
+  var k = openKey(), p = k && PLACES[k];
+  if (!p || !map || !layer.hasLayer(p.marker)) return null;
+  return state.sel == null || p.list.indexOf(BY[String(state.sel)]) >= 0 ? p : null;
+}
 function renderCard() {
-  var el = $('popcard'), c = state.sel != null ? BY[String(state.sel)] : null, m = c && markers[String(c.id)];
-  if (!el || !map || (isNarrow() && state.chron) || !c || !m || !layer.hasLayer(m)) { if (el) { el.classList.remove('on'); el.innerHTML = ''; el.removeAttribute('data-id'); } return; }
-  if (el.getAttribute('data-id') !== String(c.id)) {
-    el.setAttribute('data-id', String(c.id));
-    el.innerHTML = '<button class="btn sm ghost sq pc-x" id="pcx" type="button" aria-label="Close claim card" title="Close">&times;</button>' +
-      '<div class="eyebrow">' + esc((c.date || 'Undated') + ' · ' + c.type) + '</div><h3>' + esc(c.place || c.locality) + '</h3>' +
-      '<p class="pc-body">' + esc(c.text) + '</p><div class="pc-badges">' + confPill(c) + '<span class="pill">' + esc(c.precision) + ' position</span>' +
-      (c.corrections.length ? '<span class="pill conf-low">' + c.corrections.length + ' correction' + (c.corrections.length > 1 ? 's' : '') + '</span>' : '') + '<button class="btn sm ghost pc-det" id="pcdet" type="button">Details \u2192</button></div>' + vblockHTML(c, 'pc') + mediaHTML(c) + srcHTML(c);
+  var el = $('popcard'), p = cardPlace();
+  if (!el) return;
+  if (!p || (isNarrow() && state.chron)) { el.classList.remove('on'); el.innerHTML = ''; el.removeAttribute('data-id'); el.removeAttribute('data-key'); return; }
+  var c = state.sel != null ? BY[String(state.sel)] : null, s = c && stopInfo(c);
+  var key = (c ? 'c:' + c.id : 'p:' + p.key + ':' + colOf('video')) + '|' + p.list.map(function (x) { return x.id; }).join(',') + (s ? '|' + s.i + '/' + s.n : '');
+  if (el.getAttribute('data-key') !== key) {
+    var had = el.contains(document.activeElement), act = had && document.activeElement.getAttribute('data-act');
+    el.setAttribute('data-key', key);
+    if (c) el.setAttribute('data-id', String(c.id)); else el.removeAttribute('data-id');
+    el.setAttribute('aria-label', c ? 'Selected claim' : 'Claims at this place');
+    el.innerHTML = c ? claimCardHTML(c, p) : placeCardHTML(p);
+    syncStarBtns(el);
+    el.scrollTop = 0;
+    if (had) { var f = (act && el.querySelector('[data-act="' + act + '"]:not([disabled])')) || el.querySelector('[data-act="back"], [data-act="row"], #pcx'); if (f) f.focus(); }
   }
   el.classList.add('on'); placeCard();
 }
 function placeCard() {
-  var el = $('popcard'), c = state.sel != null ? BY[String(state.sel)] : null, m = c && markers[String(c.id)];
-  if (!el || !el.classList.contains('on') || !m || isNarrow()) return;
-  var p = map.latLngToContainerPoint(m.getLatLng()), W = $('map').clientWidth, H = $('map').clientHeight, h = el.offsetHeight;
-  var left = Math.max(8, Math.min(W - 328, p.x - 160)), top = p.y - 22 - h;
-  if (top < 8) top = Math.min(p.y + 22, H - h - 8);
+  var el = $('popcard'), p = cardPlace();
+  if (!el || !el.classList.contains('on') || !p || isNarrow()) return;
+  var pt = map.latLngToContainerPoint(p.marker.getLatLng()), W = $('map').clientWidth, H = $('map').clientHeight, h = el.offsetHeight, gap = badgeSize(p.list.length) / 2 + 10;
+  var left = Math.max(8, Math.min(W - 328, pt.x - 160)), top = pt.y - gap - h;
+  if (top < 8) {
+    top = pt.y + gap;
+    // too tall for above or below: sit beside the marker so it stays visible
+    if (top + h > H - 8) { top = pt.y - h / 2; left = pt.x + gap + 320 <= W - 8 ? pt.x + gap : Math.max(8, pt.x - gap - 320); top = Math.min(top, H - h - 8); }
+  }
   el.style.left = left + 'px'; el.style.top = Math.max(8, top) + 'px';
 }
+function openPlaceCard(k) {
+  setStarPanel(false);
+  state.sel = null; state.openPlace = k;
+  if (map) map.closePopup();
+  renderList(); styleMarkers(); updateDots(); renderCard(); writeHash();
+}
+function closeCard() { if (state.sel != null || state.openPlace) select(null); }
+function activatePlace(p, keyboard) {
+  if (!p.list.length) return;
+  if (p.list.length === 1) select(p.list[0].id, { pan: false, card: true });
+  else {
+    if (isNarrow() && state.chron) setChron(false);
+    openPlaceCard(p.key);
+  }
+  if (keyboard && $('pcx')) $('pcx').focus();
+}
+function cardAction(btn) {
+  var act = btn.getAttribute('data-act'), k = openKey(), c = state.sel != null ? BY[String(state.sel)] : null;
+  if (act === 'back') { openPlaceCard(k); return; }
+  if (act === 'row') { select(BY[btn.getAttribute('data-cid')].id, { pan: false, card: true }); return; }
+  if (!c) return;
+  if (act === 'prev' || act === 'next') {
+    var order = placeOrder(PLACES[k].list), to = order[order.indexOf(c) + (act === 'next' ? 1 : -1)];
+    if (to) select(to.id, { pan: false, card: true });
+  } else {
+    var s = stopInfo(c), stop = s && (act === 'snext' ? s.next : s.prev);
+    if (stop) select(stop.id, { pan: true, card: true });
+  }
+}
+// Escape closes the open card and returns focus to its marker (the lightbox and filter drawer take priority).
+document.addEventListener('keydown', function (e) {
+  if (e.key !== 'Escape' || TAB !== 'map' || !map || !$('lightbox').hidden || $('drawer').classList.contains('open')) return;
+  if (map._popup && map._popup.isOpen()) { map.closePopup(); return; }
+  var k = openKey();
+  if (state.sel == null && !k) return;
+  select(null);
+  var m = k && PLACES[k].marker;
+  if (m && m.getElement()) { m.getElement().focus({ preventScroll: true }); m.closeTooltip(); }
+}, true);
 function firstLine(t) { var m = String(t).match(/^.*?[.!?](?=\s|$)/); var s = m ? m[0] : t; return s.length > 220 ? s.slice(0, 217) + '…' : s; }
 function decadeOf(c) { return c.rng ? (Math.floor(c.rng.s / 10) * 10) + 's' : 'Undated'; }
 function emptyHTML() {
@@ -1761,6 +2223,7 @@ function renderList() {
   if (html === listKey && list.children.length) return; // unchanged: keep any playing video
   list.innerHTML = html; list.scrollTop = top;
   listKey = html;
+  markRows();
 }
 function reveal(box, el, pad) {
   if (!el) return;
@@ -1779,16 +2242,22 @@ function layoutFloats() {
   FLOAT.r = 0; // desktop chronicle is docked beside the map, so nothing overlaps the map's right edge
   FLOAT.b = narrow ? (state.chron ? $('chron').offsetHeight + 8 : 62 + $('tl').offsetHeight + 8) : 12 + $('tl').offsetHeight + 4;
   pm.style.setProperty('--ctl-r', FLOAT.r + 'px'); pm.style.setProperty('--ctl-b', FLOAT.b + 'px');
+  // Narrow: the open legend scrolls inside the map area above the map buttons and the timeline.
+  var lg = $('legendbox'), mw = $('mapwrap');
+  sizeStars();
+  if (narrow && lg.offsetParent) pm.style.setProperty('--lg-max', Math.max(160, mw.clientHeight - (lg.getBoundingClientRect().top - mw.getBoundingClientRect().top) - FLOAT.b - document.querySelector('.maptools').offsetHeight - 8) + 'px');
 }
 function paintChron() {
   var c = $('chron'), on = state.chron;
-  // Desktop: "closed" is a 52px rail whose + button stays operable. Narrow: the sheet slides away and is inert.
+  // Desktop: "closed" is a 52px rail whose chevron button stays operable. Narrow: a 56px bar at the bottom.
   // The sheet handle and rail stay operable; the collapsed list body is inert so it cannot take focus.
   var cb = $('cbody');
   c.classList.toggle('closed', !on); cb.inert = !on; if (!on) cb.setAttribute('aria-hidden', 'true'); else cb.removeAttribute('aria-hidden');
   $('p-map').classList.toggle('chron-open', on);
   $('cbtn').setAttribute('aria-pressed', String(on));
-  $('chronx').setAttribute('aria-expanded', String(on)); $('chronopen').setAttribute('aria-expanded', String(on)); $('chronhandle').setAttribute('aria-expanded', String(on));
+  setCollapse($('chronx'), on, isNarrow() ? 'down' : 'left', 'chronicle');
+  setCollapse($('chronopen'), on, isNarrow() ? 'up' : 'right', 'chronicle');
+  $('chronhandle').setAttribute('aria-expanded', String(on));
   // With the sheet open the visible map is a thin strip, so let the map pan past its bounds to bring the marker into it.
   if (map) map.setMaxBounds(isNarrow() && on ? null : L.latLngBounds([[-37.95, 144.85], [-37.40, 145.60]]));
   layoutFloats(); renderCard();
@@ -1798,6 +2267,7 @@ function setChron(on) {
   if (on === state.chron) return;
   var had = $('chron').contains(document.activeElement), fromBtn = document.activeElement === $('chronopen') || document.activeElement === $('chronx');
   state.chron = on;
+  if (on && isNarrow()) setStarPanel(false); // the sheet hides the map tools
   if (!on) stopVideos();
   paintChron(); writeHash();
   if (isNarrow()) { if (!on && had) $('chronhandle').focus(); }
@@ -1808,8 +2278,7 @@ function setChron(on) {
 function paintTl() {
   var on = state.tl;
   $('tl').classList.toggle('collapsed', !on);
-  var b = $('tltoggle'), t = on ? 'Collapse timeline' : 'Expand timeline';
-  b.setAttribute('aria-expanded', String(on)); b.setAttribute('aria-label', t); b.title = t; b.textContent = on ? '−' : '+';
+  setCollapse($('tltoggle'), on, on ? 'down' : 'up', 'timeline');
   $('tlwrap').hidden = !on && !isNarrow();
   layoutFloats();
 }
@@ -1819,7 +2288,10 @@ function setTl(on) {
 }
 function select(id, opts) {
   opts = opts || {};
+  if (id != null) setStarPanel(false);
   state.sel = id == null ? null : id;
+  state.openPlace = null;
+  if (map && id != null) map.closePopup();
   var c = id != null ? BY[String(id)] : null;
   if (c && (opts.open || (isNarrow() && !opts.card))) setChron(true);
   renderList(); styleMarkers(); updateDots(); renderCard(); writeHash();
@@ -1845,6 +2317,8 @@ $('list').addEventListener('click', function (e) {
   if (claimPlayerClick(e)) return;
   if (thumbClick(e)) return;
   if (e.target.closest('a')) return;
+  var star = e.target.closest('[data-star]');
+  if (star) { toggleStar(star.getAttribute('data-star')); return; }
   var row = e.target.closest('.row'); if (!row) return;
   var id = BY[row.getAttribute('data-id')].id;
   if (String(state.sel) === String(id)) { if (e.target.closest('.detail')) return; select(null); } else select(id, { pan: true });
@@ -1887,16 +2361,24 @@ function syncChips() {
   [['f-type', state.type], ['f-loc', state.loc], ['f-conf', state.conf], ['f-prec', state.prec]].forEach(function (p) {
     $(p[0]).querySelectorAll('.chip').forEach(function (b) { b.setAttribute('aria-pressed', p[1].has(b.dataset.v)); });
   });
-  $('q').value = state.q; $('qclear').hidden = !state.q; syncLegend();
+  $('q').value = state.q; $('qclear').hidden = !state.q; $('fstar').setAttribute('aria-pressed', String(state.star)); syncLegend();
 }
 
 /* ---------- legend (type filter) ---------- */
+var PRECS = [['exact', 'Exact (about 50 m)'], ['approx', 'Approximate (about 500 m)'], ['locality', 'Locality (centre of the named place)']];
 var LGCOUNT = LEGEND.map(function () { return 0; });
 CLAIMS.forEach(function (c) { LGCOUNT[lgIndex(c.type)]++; });
 function buildLegend() {
+  var clips = CLAIMS.filter(function (c) { return c.video_id; }), vids = clips.map(function (c) { return String(c.video_id); }).filter(function (v, i, a) { return a.indexOf(v) === i; });
   $('legend').innerHTML = LEGEND.map(function (l, i) {
-    return '<li><button class="lg" type="button" data-g="' + i + '" aria-pressed="false" aria-label="' + esc(l[1]) + '" style="--c:' + l[0] + '"><i class="sw"></i><span class="lgtext">' + esc(l[1]) + '</span><span class="lgn">' + LGCOUNT[i] + '</span></button></li>';
-  }).join('') + '<li class="lgnote"><i class="sw dash"></i><span class="lgtext">Dashed ring = locality-level position</span></li>';
+    var sub = i === GROUP_OF.video ? vids.length + ' videos, ' + clips.length + ' clips' : '';
+    return '<li><button class="lg" type="button" data-g="' + i + '" aria-pressed="false" aria-label="' + esc(l[1] + (sub ? ', ' + sub : '')) + '" style="--c:' + l[0] + '"><i class="sw"></i><span class="lgtext">' + esc(l[1]) + (sub ? '<span class="lgsub">' + sub + '</span>' : '') + '</span><span class="lgn">' + LGCOUNT[i] + '</span></button></li>';
+  }).join('');
+  $('lgdots').innerHTML = LEGEND.map(function (l) { return '<i class="sw" style="--c:' + l[0] + '"></i>'; }).join('');
+  $('lgprec').innerHTML = PRECS.map(function (p) {
+    var n = CLAIMS.filter(function (c) { return c.precision === p[0]; }).length;
+    return '<li><button class="lg" type="button" data-p="' + p[0] + '" aria-pressed="false" aria-label="' + p[1] + ', ' + n + ' claims"><i class="psw ' + p[0] + '"></i><span class="lgtext">' + p[1] + '</span><span class="lgn">' + n + '</span></button></li>';
+  }).join('');
 }
 function groupOn(i) { var t = LGTYPES[i]; return t.length > 0 && t.every(function (x) { return state.type.has(x); }); }
 function syncLegend() {
@@ -1905,7 +2387,23 @@ function syncLegend() {
     var on = groupOn(+b.getAttribute('data-g'));
     b.setAttribute('aria-pressed', String(on)); b.classList.toggle('off', any && !on);
   });
+  $('lgprec').querySelectorAll('.lg').forEach(function (b) {
+    var on = state.prec.has(b.getAttribute('data-p'));
+    b.setAttribute('aria-pressed', String(on)); b.classList.toggle('off', state.prec.size > 0 && !on);
+  });
+  lgSecSync();
 }
+$('lgprec').addEventListener('click', function (e) {
+  var b = e.target.closest('.lg'); if (!b) return;
+  var p = b.getAttribute('data-p');
+  if (state.prec.has(p)) state.prec.delete(p); else state.prec.add(p);
+  syncChips(); refresh();
+});
+$('lgunc').addEventListener('click', function () {
+  state.unc = !state.unc; this.setAttribute('aria-checked', String(state.unc));
+  if (map) syncUnc();
+  writeHash();
+});
 $('legend').addEventListener('click', function (e) {
   var b = e.target.closest('.lg'); if (!b) return;
   var i = +b.getAttribute('data-g'), on = groupOn(i);
@@ -1918,7 +2416,9 @@ function computeGeo() { viewB = map ? map.getBounds() : null; geo = base.filter(
 function applyView() {
   passing = base.filter(passTime);
   shown = geo.filter(passTime); shownSet = new Set(shown);
-  if (state.sel != null && !shownSet.has(BY[String(state.sel)])) state.sel = null;
+  // Panning away must not close the card, so test the filters here, not the viewport.
+  var picked = state.sel != null && BY[String(state.sel)];
+  if (picked && (passing.indexOf(picked) < 0 || (!picked.hasLL && !state.unmapped))) state.sel = null;
   if (hov != null && !shownSet.has(BY[hov])) hoverClaim(null);
   var und = geo.filter(function (c) { return !c.rng; }).length;
   $('undated').textContent = 'undated ' + und;
@@ -1926,12 +2426,12 @@ function applyView() {
   $('unmapped').textContent = 'unmapped ' + base.filter(function (c) { return !c.hasLL; }).length;
   $('unmapped').setAttribute('aria-pressed', state.unmapped);
   $('count').innerHTML = '<b>' + shown.length + '</b> of ' + CLAIMS.length + ' in view';
-  $('tlcount').textContent = '· ' + shown.length + ' claims';
-  $('railcount').innerHTML = 'Chronicle<span class="sep"> · </span><b>' + shown.length + '</b><span class="inview"> in view</span>';
+  $('tlcount').textContent = (state.brush ? '' : minY + ' to ' + MAXY + ', ') + shown.length + ' claims';
+  $('railcount').innerHTML = 'Chronicle <b>' + shown.length + '</b><span class="inview"> in view</span>';
   updateMap(); updateDots(); renderList(); renderCard(); writeHash();
 }
 function updateBadge() {
-  var n = state.type.size + state.loc.size + state.conf.size + state.prec.size, b = $('fbadge');
+  var n = state.type.size + state.loc.size + state.conf.size + state.prec.size + (state.star ? 1 : 0), b = $('fbadge');
   b.textContent = n; b.hidden = !n;
   syncLegend();
 }
@@ -1940,10 +2440,14 @@ function refresh(o) {
   renderTimeline(); applyView();
   if (!(o && o.nofit)) maybeFit();
 }
-function resetAll() {
-  state.type.clear(); state.loc.clear(); state.conf.clear(); state.prec.clear(); state.q = ''; state.brush = null; state.undated = true; state.unmapped = true;
-  syncChips(); refresh();
+function clearFilters() {
+  state.type.clear(); state.loc.clear(); state.conf.clear(); state.prec.clear(); state.q = ''; state.brush = null; state.undated = true; state.unmapped = true; state.star = false;
+  syncChips();
 }
+function resetAll() { clearFilters(); refresh(); }
+$('fstar').addEventListener('click', function () {
+  state.star = !state.star; this.setAttribute('aria-pressed', String(state.star)); refresh();
+});
 function setDrawer(open) {
   var d = $('drawer');
   d.classList.toggle('open', open); d.setAttribute('aria-hidden', String(!open)); d.inert = !open;
@@ -1966,24 +2470,30 @@ function writeHash() {
   if (state.q) p.push('q=' + encodeURIComponent(state.q));
   if (!state.undated) p.push('und=0');
   if (!state.unmapped) p.push('unm=0');
-  if (state.chron !== DESK_MQ.matches) p.push('chron=' + (state.chron ? 1 : 0));
-  if (state.tl !== DESK_MQ.matches) p.push('tl=' + (state.tl ? 1 : 0));
+  if (state.chron) p.push('chron=1');
+  if (state.tl) p.push('tl=1');
+  if (!state.unc) p.push('unc=0');
+  if (state.star) p.push('star=1');
   if (map && inited) { var bb = map.getBounds(); if (bb.getSouth() < bb.getNorth()) p.push('bbox=' + [bb.getSouth(), bb.getWest(), bb.getNorth(), bb.getEast()].map(function (x) { return x.toFixed(4); }).join(',')); }
   if (state.sel != null) p.push('sel=' + encodeURIComponent(state.sel));
   if (curBase !== 'dark') p.push('base=' + curBase);
+  if (curBase !== 'dark' && baseOpOf(curBase) !== BASE_OP) p.push('bop=' + baseOpOf(curBase));
+  if (gsvGeoOp !== GEO_OP) p.push('gop=' + gsvGeoOp);
   var gk = GSV_KEYS.filter(function (k) { return gsvWant[k[0]]; }).map(function (k) { return k[0]; });
   if (gk.length) p.push('gsv=' + gk.join(','));
   var act = activeOverlays();
-  if (act.length) p.push('ov=' + act.map(function (id) { return encodeURIComponent(id) + ':' + ovOpacity; }).join(','));
+  if (act.length) p.push('ov=' + act.map(function (id) { return encodeURIComponent(id) + ':' + ovOpOf(id); }).join(','));
   try { history.replaceState(null, '', p.length ? '#' + p.join('&') : location.pathname + location.search); } catch (e) { /* file:// or sandbox */ }
 }
 function readHash() {
-  var h = location.hash.replace(/^#/, ''), sel = null;
+  var h = location.hash.replace(/^#/, ''), sel = null, bop = null;
   h.split('&').forEach(function (kv) {
     var i = kv.indexOf('='); if (i < 0) return;
     var k = kv.slice(0, i), v = kv.slice(i + 1), list = v.split(',').map(function (x) { try { return decodeURIComponent(x); } catch (e) { return x; } }).filter(Boolean);
     if (k === 'tab' && TABS.indexOf(v) >= 0) TAB = v;
-    else if (k === 'ov') list.forEach(function (x) { var q = x.split(':'); if (q[0]) initOv.push(q[0]); if (q[1] != null && q[1] !== '' && isFinite(+q[1])) ovOpacity = Math.max(0, Math.min(100, Math.round(+q[1]))); });
+    else if (k === 'ov') list.forEach(function (x) { var q = x.split(':'); if (q[0]) initOv.push(q[0]); if (q[1] != null && q[1] !== '' && isFinite(+q[1])) ovOp[q[0]] = clampPct(q[1]); });
+    else if (k === 'bop') { if (v !== '' && isFinite(+v)) bop = clampPct(v); }
+    else if (k === 'gop') { if (v !== '' && isFinite(+v)) gsvGeoOp = clampPct(v); }
     else if (k === 'gsv') list.forEach(function (x) { if (GSV_Z[x] && initGsv.indexOf(x) < 0) initGsv.push(x); });
     else if (k === 'base') { if (v === 'sat' || v === 'topo') initBase = v; }
     else if (k === 'brush') { var m = v.match(/^(\d{4})-(\d{4})$/); if (m && +m[2] > +m[1]) state.brush = { a: +m[1], b: +m[2] }; }
@@ -1996,9 +2506,12 @@ function readHash() {
     else if (k === 'unm') state.unmapped = v !== '0';
     else if (k === 'chron') state.chron = v !== '0';
     else if (k === 'tl') state.tl = v !== '0';
+    else if (k === 'unc') state.unc = v !== '0';
+    else if (k === 'star') state.star = v === '1';
     else if (k === 'bbox') { var bn = v.split(',').map(Number); if (bn.length === 4 && bn.every(isFinite) && bn[0] < bn[2] && bn[1] < bn[3]) initBbox = bn; }
     else if (k === 'sel') sel = list[0];
   });
+  if (bop != null && initBase !== 'dark') baseOp[initBase] = bop;
   return sel;
 }
 
@@ -2032,7 +2545,7 @@ document.addEventListener('click', function (e) {
 function goClaim(id) {
   var c = BY[String(id)]; if (!c) return;
   showTab('map');
-  if (!shownSet.has(c)) { state.type.clear(); state.loc.clear(); state.conf.clear(); state.prec.clear(); state.q = ''; state.brush = null; state.undated = true; state.unmapped = true; syncChips(); refresh({ nofit: true }); }
+  if (!shownSet.has(c)) { clearFilters(); refresh({ nofit: true }); }
   if (map && c.hasLL && !map.getBounds().contains(markers[String(c.id)].getLatLng())) { map.setView(markers[String(c.id)].getLatLng(), map.getZoom(), { animate: false }); flushView(); }
   select(c.id, { pan: true, open: true });
 }
@@ -2338,6 +2851,13 @@ function claimPlayerClick(e) {
 /* ---------- init ---------- */
 buildStatic();
 var initSel = readHash();
+// Size the panels before the map measures its container (no transition on load).
+$('chron').style.transition = 'none';
+$('chron').classList.toggle('closed', !state.chron); $('tl').classList.toggle('collapsed', !state.tl);
+void $('chron').offsetWidth;
+$('chron').style.transition = '';
+setLegend(false);
+$('lgunc').setAttribute('aria-checked', String(state.unc));
 buildFilters(); syncChips(); initMap(); initBrush();
 $('q').addEventListener('input', function (e) { state.q = e.target.value.trim(); $('qclear').hidden = !e.target.value; refresh(); });
 $('qclear').addEventListener('click', function () { $('q').value = ''; state.q = ''; $('qclear').hidden = true; refresh(); $('q').focus(); });
@@ -2350,7 +2870,10 @@ $('chronopen').addEventListener('click', function () { setChron(true); });
 if (window.L) { L.DomEvent.disableClickPropagation($('popcard')); L.DomEvent.disableScrollPropagation($('popcard')); }
 $('popcard').addEventListener('click', function (e) {
   if (claimPlayerClick(e) || thumbClick(e)) return;
-  if (e.target.closest('#pcx')) select(null);
+  var act = e.target.closest('[data-act]');
+  if (act) cardAction(act);
+  else if (e.target.closest('[data-star]')) toggleStar(e.target.closest('[data-star]').getAttribute('data-star'));
+  else if (e.target.closest('#pcx')) select(null);
   else if (e.target.closest('#pcdet') && state.sel != null) select(state.sel, { open: true });
 });
 $('chronhandle').addEventListener('click', function () { setChron(!state.chron); });
@@ -2360,17 +2883,17 @@ lgSecInit();
   var set = function () { mw.style.setProperty('--tlh', tl.offsetHeight + 'px'); };
   set(); if (window.ResizeObserver) new ResizeObserver(set).observe(tl); else window.addEventListener('resize', set);
 })();
-$('lgtoggle').addEventListener('click', function () {
-  var box = $('legendbox'), col = !box.classList.contains('lcol'), b = $('lgtoggle'), t = col ? 'Expand legend' : 'Collapse legend';
-  box.classList.toggle('lcol', col); b.setAttribute('aria-expanded', String(!col)); b.setAttribute('aria-label', t); b.title = t; b.textContent = col ? '+' : '\u2212';
-});
+// Header rows are a second click target for their chevron button; buttons inside them keep their own action.
+function onHeader(el, fn) { el.addEventListener('click', function (e) { if (!e.target.closest('button')) fn(); }); }
+function toggleLegend() { setLegend($('legendbox').classList.contains('lcol')); }
+$('lgtoggle').addEventListener('click', toggleLegend);
+onHeader($('lghead'), toggleLegend);
 $('tltoggle').addEventListener('click', function () { setTl(!state.tl); });
+onHeader(document.querySelector('.tlctl'), function () { setTl(!state.tl); });
+onHeader(document.querySelector('.ctop'), function () { setChron(false); });
+onHeader(document.querySelector('.crail'), function () { setChron(true); });
 $('sort-asc').addEventListener('click', function () { setSort('asc'); });
 $('sort-desc').addEventListener('click', function () { setSort('desc'); });
-$('lgmore').addEventListener('click', function () {
-  var open = !$('legendbox').classList.contains('open');
-  $('legendbox').classList.toggle('open', open); $('lgmore').setAttribute('aria-expanded', String(open)); $('lgmore').textContent = open ? '\u2212' : '+'; var lt = open ? 'Hide marker labels' : 'Show marker labels'; $('lgmore').title = lt; $('lgmore').setAttribute('aria-label', lt);
-});
 document.addEventListener('keydown', function (e) {
   if ((e.key !== 'c' && e.key !== 'C') || e.ctrlKey || e.metaKey || e.altKey || TAB !== 'map') return;
   var t = e.target;
@@ -2387,7 +2910,8 @@ if (map && initBbox) map.fitBounds([[initBbox[0], initBbox[1]], [initBbox[2], in
 else if (map && passing.length > 1) { map.fitBounds(L.latLngBounds(fitPts()), fitOpts({ animate: false })); }
 inited = true; fitting = false;
 if (map) flushView();
-if (initSel != null && BY[String(initSel)]) select(BY[String(initSel)].id, { pan: !initBbox });
+// A linked claim must be visible: without a marker there is no popup card, so open the chronicle for it.
+if (initSel != null && BY[String(initSel)]) select(BY[String(initSel)].id, { pan: !initBbox, open: !map || !BY[String(initSel)].hasLL });
 /* theme switch: redraw everything that was built with theme-dependent colours */
 themeHooks.push(function () {
   buildLegend(); syncLegend();
@@ -2413,7 +2937,7 @@ themeHooks.push(function () {
 })();
 var lastW = 0;
 function onResize() { placeCard(); var w = track.clientWidth; if (w && w !== lastW) { lastW = w; renderTimeline(); } layoutFloats(); if (map) map.invalidateSize(); }
-if (DESK_MQ.addEventListener) DESK_MQ.addEventListener('change', function () { paintChron(); paintTl(); renderCard(); });
+if (DESK_MQ.addEventListener) DESK_MQ.addEventListener('change', function () { setStarPanel(false); paintChron(); paintTl(); styleMarkers(); renderCard(); });
 if (window.ResizeObserver) { var ro = new ResizeObserver(function () { requestAnimationFrame(onResize); }); ro.observe(scroller); ro.observe($('p-map')); ro.observe($('mapwrap')); } else addEventListener('resize', onResize);
 })();
 </script>
