@@ -350,6 +350,35 @@
   .vblock .vfall { display: none; margin: 6px 0 0; }
   .vblock .vplay:focus-visible { outline: 2px solid var(--accent); outline-offset: -4px; }
   .pc-x { position: absolute; top: 8px; right: 8px; }
+  /* starred places: card toggle, marker and row star, list panel */
+  .pc-star { position: absolute; top: 8px; right: 42px; }
+  #popcard h3 + .pc-prec { clear: both; }
+  #popcard .eyebrow { margin-right: 68px; }
+  .stsvg path { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linejoin: round; }
+  .btn[aria-pressed="true"] .stsvg path, .stsvg.on path { fill: var(--accent); stroke: var(--accent); }
+  .btn.sq.pc-star svg, .btn.sq.strm svg { width: 16px; height: 16px; }
+  .pm.starred .pm-b { position: relative; }
+  .pm.starred .pm-b::before, .pm.starred .pm-b::after, .sstar::after { content: ""; pointer-events: none; clip-path: polygon(50% 0, 63% 33%, 98% 35%, 71% 57%, 80% 91%, 50% 72%, 20% 91%, 29% 57%, 2% 35%, 37% 33%); }
+  .pm.starred .pm-b::before { position: absolute; top: -8px; right: -8px; width: 15px; height: 15px; background: var(--bg-canvas); }
+  .pm.starred .pm-b::after { position: absolute; top: -6px; right: -6px; width: 11px; height: 11px; background: var(--accent); }
+  .sstar::after { display: inline-block; width: 11px; height: 11px; margin-left: 6px; background: var(--accent); }
+  .d-star { display: flex; justify-content: flex-end; }
+  .d-star .pc-star { position: relative; top: auto; right: auto; }
+  .stwrap { position: relative; display: flex; }
+  #starbtn { gap: 6px; }
+  #starn { font-family: var(--font-mono); }
+  .maptools.stopen { z-index: 1080; }
+  .starpanel { position: absolute; top: calc(100% + 6px); right: 0; z-index: 20; display: flex; flex-direction: column; box-sizing: border-box; width: 300px; max-height: var(--st-max, 320px); padding: 8px 10px; box-shadow: var(--shadow-lg); text-align: left; }
+  .starpanel[hidden] { display: none; }
+  .starpanel h2 { flex: none; margin: 0; padding: 4px 6px 8px; font-size: 14px; font-weight: 600; }
+  .stlist { min-height: 0; margin-right: -8px; padding-right: 8px; overflow: hidden auto; } /* the padding holds the remove button's hit area */
+  .stempty { margin: 0; padding: 0 6px 6px; font-size: 13px; line-height: 1.5; color: var(--text-secondary); }
+  .strow { display: flex; align-items: center; gap: 4px; border-top: 1px solid var(--border-subtle); }
+  .stgo { flex: 1; min-width: 0; padding: 7px 6px; background: none; border: 0; text-align: left; cursor: pointer; font-size: 13px; line-height: 1.4; color: var(--text-primary); }
+  .stgo:hover { background: var(--accent-soft); }
+  .stgo span { display: block; color: var(--text-muted); font-size: 12px; }
+  .btn.sq.strm { position: relative; flex: none; }
+  .stfoot { flex: none; padding-top: 8px; border-top: 1px solid var(--border-subtle); }
   /* source excerpts and photos in the popup card, chronicle and Sources tab */
   .clipfig { margin: 10px 0 2px; cursor: auto; }
   .clipfig a.cthumb, .srcrow a.cthumb { display: block; overflow: hidden; border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); background: var(--paper-100); cursor: zoom-in; }
@@ -527,7 +556,7 @@
     .mapleft { display: contents; }
     .legend { position: absolute; left: 12px; top: 12px; z-index: 10; max-height: calc(100% - var(--tlh, 200px) - 36px); }
     .maptools { position: absolute; right: 12px; top: 12px; z-index: 10; flex-direction: column; align-items: flex-end; gap: 8px; }
-    .leaflet-top.leaflet-right { margin-top: 78px; }
+    .leaflet-top.leaflet-right { margin-top: 116px; }
     .leaflet-right .leaflet-control { margin-right: 12px; }
     .tl { z-index: 10; }
     .tl.collapsed { flex-direction: column; gap: 0; min-height: 0; padding: 8px 10px 8px 16px; }
@@ -608,6 +637,13 @@
     .legend { max-height: var(--lg-max, calc(100dvh - 220px)); }
     .btn.sq.chevbtn, .chevbtn { width: 44px; height: 44px; }
     .lghead, .lgsec { min-height: 44px; }
+    /* 44px hit areas; the extra gap keeps the star and close areas from overlapping */
+    .pc-star { right: 52px; }
+    .pc-star::after, .pc-x::after, .btn.sq.strm::after { content: ""; position: absolute; inset: -8px; }
+    #popcard h3 { margin-right: 74px; }
+    #popcard .eyebrow { margin-right: 80px; }
+    .starpanel { right: auto; left: 0; width: min(320px, calc(100vw - 24px)); }
+    .strow { min-height: 46px; }
     .oprow input { height: 32px; }
   }
   @media (max-width: 719px) {
@@ -710,7 +746,7 @@
           <div class="lgov sc closed" id="lggsv" data-sec="gsv"><button class="lgsec" type="button" aria-expanded="false" aria-controls="lggsvlist"><span class="ptitle">GSV Earth Resources</span><span class="lgsum"></span><span class="chevbtn" aria-hidden="true"></span></button><div id="lggsvlist" role="group" aria-label="Geological Survey of Victoria layers"></div></div>
           </div>
         </div>
-        <div class="maptools"><button class="btn sm" id="whole" type="button">Whole area</button><button class="btn sm" id="fit" type="button">Fit to results</button></div>
+        <div class="maptools"><div class="stwrap" id="stwrap"><button class="btn sm" id="starbtn" type="button" aria-expanded="false" aria-controls="starpanel"><svg class="stsvg on" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 1.6l1.9 4 4.4.5-3.3 3 .9 4.3L8 11.2l-3.9 2.2.9-4.3-3.3-3 4.4-.5z"/></svg><span>Starred</span> <span id="starn">0</span></button><div class="panel starpanel" id="starpanel" role="region" aria-label="Starred places" tabindex="-1" hidden></div></div><button class="btn sm" id="whole" type="button">Whole area</button><button class="btn sm" id="fit" type="button">Fit to results</button></div>
       </div>
       <div id="popcard" role="region" aria-label="Selected claim" aria-live="polite"></div>
       <section class="tl panel collapsed" id="tl" aria-label="Timeline">
@@ -860,6 +896,7 @@
   <div class="frow" id="f-loc" role="group" aria-label="Filter by locality"></div>
   <div class="frow" id="f-conf" role="group" aria-label="Filter by confidence"></div>
   <div class="frow" id="f-prec" role="group" aria-label="Filter by precision"></div>
+  <div class="frow" id="f-star" role="group" aria-label="Filter by star"><span class="flabel eyebrow">Starred</span><button class="chip" id="fstar" type="button" aria-pressed="false">Starred only</button></div>
   <div class="dfoot"><button class="btn" id="reset" type="button">Reset all</button></div>
 </aside>
 <div id="lightbox" role="dialog" aria-label="Map image" hidden><button class="btn x" id="lbx" type="button">Close</button><img id="lbimg" alt=""><span class="cap" id="lbcap"></span></div>
@@ -990,7 +1027,7 @@ var TABS = ['map', 'maps', 'videos', 'report', 'sources', 'contested', 'geology'
 var DESK_MQ = window.matchMedia('(min-width: 1024px)');
 function isNarrow() { return !DESK_MQ.matches; }
 var state = { type: new Set(), loc: new Set(), conf: new Set(), prec: new Set(), q: '', brush: null, undated: true, unmapped: true, sel: null,
-  chron: false, tl: false, sort: 'asc', openPlace: null, unc: true };
+  chron: false, tl: false, sort: 'asc', openPlace: null, unc: true, star: false };
 // Types in each legend group, taken from the data.
 var LGTYPES = LEGEND.map(function () { return []; });
 (function () {
@@ -1024,6 +1061,7 @@ function passBase(c) {
   if (state.loc.size && !state.loc.has(c.locality)) return false;
   if (state.conf.size && !state.conf.has(c.confidence)) return false;
   if (state.prec.size && !state.prec.has(c.precision)) return false;
+  if (state.star && !(c.hasLL && isStarred(PKEY[String(c.id)]))) return false;
   if (state.q) { var terms = state.q.toLowerCase().split(/\s+/); for (var i = 0; i < terms.length; i++) if (terms[i] && c.hay.indexOf(terms[i]) < 0) return false; }
   return true;
 }
@@ -1411,6 +1449,128 @@ SORTED.forEach(function (c) {
   p.all.push(c);
   PLACE_MAX = Math.max(PLACE_MAX, p.all.length);
 });
+
+/* ---------- starred places ---------- */
+// STARS = [{k: place key, t: time added}] in the order added; kept for the session if storage is unavailable.
+var STAR_KEY = 'ng-starred', STARS = loadStars();
+function loadStars() {
+  var raw = [], seen = {};
+  try { raw = JSON.parse(localStorage.getItem(STAR_KEY)); } catch (e) { /* no storage or bad JSON */ }
+  return arr(raw).filter(function (s) {
+    if (!s || !Object.prototype.hasOwnProperty.call(PLACES, s.k) || seen[s.k]) return false;
+    return (seen[s.k] = true);
+  });
+}
+function isStarred(k) { return STARS.some(function (s) { return s.k === k; }); }
+// Newest first.
+function starredList() { return STARS.slice().reverse(); }
+function toggleStar(k) {
+  if (!PLACES[k]) return;
+  if (isStarred(k)) STARS = STARS.filter(function (s) { return s.k !== k; });
+  else STARS.push({ k: k, t: Date.now() });
+  syncStars();
+}
+function clearStars() { STARS = []; syncStars(); }
+var STAR_SVG = '<svg class="stsvg" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 1.6l1.9 4 4.4.5-3.3 3 .9 4.3L8 11.2l-3.9 2.2.9-4.3-3.3-3 4.4-.5z"/></svg>';
+// Emitted in the off state; syncStarBtns() sets the real one, so card and list markup never depend on the stars.
+function starBtn(k) { return '<button class="btn sm ghost sq pc-star" type="button" data-star="' + esc(k) + '" aria-pressed="false" aria-label="Star this place" title="Star this place">' + STAR_SVG + '</button>'; }
+function syncStarBtns(root) {
+  Array.prototype.forEach.call(root.querySelectorAll('[data-star]'), function (b) {
+    var on = isStarred(b.getAttribute('data-star')), label = on ? 'Remove star' : 'Star this place';
+    b.setAttribute('aria-pressed', String(on)); b.setAttribute('aria-label', label); b.title = label;
+  });
+}
+function markRows() {
+  var list = $('list');
+  Array.prototype.forEach.call(list.querySelectorAll('.row'), function (r) {
+    var on = isStarred(PKEY[r.getAttribute('data-id')]), mark = r.querySelector('.sstar');
+    if (on && !mark) {
+      mark = document.createElement('span');
+      mark.className = 'sstar'; mark.setAttribute('role', 'img'); mark.setAttribute('aria-label', 'Starred');
+      r.querySelector('.rplace').appendChild(mark);
+    } else if (!on && mark) mark.parentNode.removeChild(mark);
+  });
+  syncStarBtns(list);
+}
+// The one place every star-dependent element is updated from.
+function syncStars() {
+  try { localStorage.setItem(STAR_KEY, JSON.stringify(STARS)); } catch (e) { /* private mode or full */ }
+  stArm = false;
+  $('starn').textContent = STARS.length;
+  syncStarBtns($('popcard'));
+  markRows();
+  if (state.star) refresh({ nofit: true }); else styleMarkers();
+  if (!$('starpanel').hidden) renderStarPanel();
+}
+var PREC_SHORT = { exact: 'Exact', approx: 'Approximate', locality: 'Locality', unknown: 'Unknown precision' };
+var stArm = false; // "Remove all" has been clicked once
+function renderStarPanel() {
+  var el = $('starpanel'), top = el.querySelector('.stlist'), y = top ? top.scrollTop : 0, l = starredList();
+  var h = '<h2>Starred places</h2>';
+  if (!l.length) h += '<p class="stempty">No starred places yet. Open a place on the map and select the star.</p>';
+  else {
+    h += '<div class="stlist">' + l.map(function (s) {
+      var p = PLACES[s.k], n = p.all.length;
+      return '<div class="strow"><button class="stgo" type="button" data-st="go" data-k="' + esc(s.k) + '">' + esc(placeName(p.all)) +
+        '<span>' + n + ' claim' + (n > 1 ? 's' : '') + ', ' + whenText(p.all) + ', ' + PREC_SHORT[coarsest(p.all)] + '</span></button>' +
+        '<button class="btn sm ghost sq strm" type="button" data-st="rm" data-k="' + esc(s.k) + '" aria-label="Remove star" title="Remove star">' + STAR_SVG.replace('stsvg', 'stsvg on') + '</button></div>';
+    }).join('') + '</div><div class="stfoot"><button class="btn sm ghost" type="button" data-st="all">' + (stArm ? 'Remove all ' + l.length + '?' : 'Remove all') + '</button></div>';
+  }
+  el.innerHTML = h;
+  if (l.length) el.querySelector('.stlist').scrollTop = y;
+}
+// Keep the panel above the timeline; its list scrolls.
+function sizeStars() {
+  var el = $('starpanel'), mw = $('mapwrap');
+  if (el.hidden || !el.offsetParent) return;
+  el.style.setProperty('--st-max', Math.max(140, mw.getBoundingClientRect().bottom - el.getBoundingClientRect().top - FLOAT.b - 8) + 'px');
+}
+function setStarPanel(open) {
+  var el = $('starpanel'), b = $('starbtn');
+  if (el.hidden !== open) return;
+  stArm = false;
+  if (open && isNarrow()) setLegend(false);
+  el.hidden = !open; b.setAttribute('aria-expanded', String(open));
+  el.parentNode.parentNode.classList.toggle('stopen', open);
+  if (open) { renderStarPanel(); sizeStars(); }
+}
+// Show a starred place and open its card, clearing the filters first if they hide it.
+function goPlace(k, keyboard) {
+  var p = PLACES[k];
+  setStarPanel(false);
+  if (!p.list.length) { clearFilters(); refresh({ nofit: true }); }
+  if (!map) { goClaim(p.all[0].id); return; }
+  map.setView([p.lat, p.lon], Math.max(14, map.getZoom()), { animate: false });
+  flushView();
+  activatePlace(p, keyboard);
+  // Narrow: the card covers the lower map, so move the marker into the strip between the map tools and the card.
+  var card = $('popcard');
+  if (isNarrow() && card.classList.contains('on')) {
+    var y = ($('stwrap').getBoundingClientRect().bottom + card.getBoundingClientRect().top) / 2 - $('map').getBoundingClientRect().top;
+    map.panBy([0, map.latLngToContainerPoint([p.lat, p.lon]).y - y], { animate: false });
+  }
+}
+function starClick(e) {
+  var b = e.target.closest('[data-st]'); if (!b) return;
+  var act = b.getAttribute('data-st'), k = b.getAttribute('data-k'), el = $('starpanel');
+  if (act === 'go') { goPlace(k, e.detail === 0); return; }
+  if (act === 'rm') {
+    var i = starredList().map(function (s) { return s.k; }).indexOf(k);
+    toggleStar(k);
+    var rest = el.querySelectorAll('.strm');
+    (rest[Math.min(i, rest.length - 1)] || el).focus();
+  } else if (stArm) { clearStars(); el.focus(); }
+  else { stArm = true; renderStarPanel(); el.querySelector('[data-st="all"]').focus(); }
+}
+$('starbtn').addEventListener('click', function () { setStarPanel($('starpanel').hidden); });
+$('starpanel').addEventListener('click', starClick);
+// Capture phase: runs before a row is re-rendered, and Escape closes the panel ahead of the card.
+document.addEventListener('click', function (e) { if (!$('stwrap').contains(e.target)) setStarPanel(false); }, true);
+document.addEventListener('keydown', function (e) {
+  if (e.key !== 'Escape' || $('starpanel').hidden || TAB !== 'map' || !$('lightbox').hidden || $('drawer').classList.contains('open')) return;
+  e.preventDefault(); e.stopPropagation(); setStarPanel(false); $('starbtn').focus();
+}, true);
+$('starn').textContent = STARS.length;
 var PREC_RANK = { exact: 0, unknown: 1, approx: 1, locality: 2 };
 var PREC_WORDS = { exact: 'Exact position: within about 50 m', approx: 'Approximate position: within about 500 m', locality: 'Locality position: centre of the named place', unknown: 'Position precision not recorded' };
 var UNC_M = { approx: 500, locality: 1500 };
@@ -1441,12 +1601,15 @@ function placeIcon(p) {
   var html = '<span class="pm-b ' + coarsest(p.list) + '" style="width:' + d + 'px;height:' + d + 'px;background:' + fill + '">' + (n > 1 ? n : '') + '</span>';
   return { sig: hit + html, size: d, icon: L.divIcon({ className: 'pm', html: html, iconSize: [hit, hit], tooltipAnchor: [0, -d / 2] }) };
 }
+function whenText(l) {
+  var lo = Infinity, hi = -Infinity;
+  l.forEach(function (c) { if (c.rng) { lo = Math.min(lo, Math.floor(c.rng.s)); hi = Math.max(hi, Math.ceil(c.rng.e) - 1); } });
+  return lo === Infinity ? 'Undated' : hi > lo ? lo + ' to ' + hi : String(lo);
+}
 function placeTip(p) {
   var l = p.list;
   if (l.length === 1) return tipHTML(l[0]);
-  var lo = Infinity, hi = -Infinity;
-  l.forEach(function (c) { if (c.rng) { lo = Math.min(lo, Math.floor(c.rng.s)); hi = Math.max(hi, Math.ceil(c.rng.e) - 1); } });
-  var when = lo === Infinity ? 'Undated' : hi > lo ? lo + ' to ' + hi : String(lo);
+  var when = whenText(l);
   var groups = groupCounts(l).map(function (v, i) { return v ? esc(LEGEND[i][1]) + ': ' + v : ''; }).filter(Boolean).join('<br>');
   return '<strong>' + l.length + ' claims at ' + esc(placeName(l)) + '</strong><br><small>' + when + '<br>' + groups + '</small>';
 }
@@ -1639,7 +1802,9 @@ function styleMarkers() {
     p.marker.setZIndexOffset(k === sk ? 2000 : k === hk ? 1000 : 0);
     if (!(el = p.marker.getElement())) return;
     el.setAttribute('data-pk', k);
-    el.setAttribute('aria-label', p.list.length === 1 ? placeName(p.list) + ', ' + (p.list[0].date || 'undated') + ', ' + p.list[0].type : p.list.length + ' claims at ' + placeName(p.list));
+    var st = isStarred(k);
+    el.setAttribute('aria-label', (p.list.length === 1 ? placeName(p.list) + ', ' + (p.list[0].date || 'undated') + ', ' + p.list[0].type : p.list.length + ' claims at ' + placeName(p.list)) + (st ? ', starred' : ''));
+    el.classList.toggle('starred', st);
     el.classList.toggle('sel', k === sk);
     el.classList.toggle('hov', k === hk);
     el.classList.toggle('vstop', !!vstops[k]);
@@ -1688,7 +1853,9 @@ function wholeArea() { if (map && studyPoly) { fitting = true; map.fitBounds(stu
 function maybeFit() {
   if (!map || !inited || fitting) return;
   var pts = fitPts();
-  if (!pts.length || map.getBounds().contains(L.latLngBounds(pts))) return;
+  // Keep the reader's view. Refit only when a filter change leaves nothing to see in the current view.
+  var vb = map.getBounds();
+  if (!pts.length || pts.some(function (q) { return vb.contains(q); })) return;
   fitting = true;
   setTimeout(function () { fitting = false; }, 800);
   map.fitBounds(L.latLngBounds(pts), fitOpts({ animate: !REDUCED }));
@@ -1900,7 +2067,7 @@ function thumbClick(e) {
   return true;
 }
 function detailHTML(c) {
-  var h = '<div class="detail' + (c.hasLL ? '' : ' nomap') + '"><p class="d-text">' + esc(c.text) + '</p>';
+  var h = '<div class="detail' + (c.hasLL ? '' : ' nomap') + '">' + (c.hasLL ? '<div class="d-star">' + starBtn(PKEY[String(c.id)]) + '</div>' : '') + '<p class="d-text">' + esc(c.text) + '</p>';
   if (c.quote) h += '<blockquote class="d-quote">' + esc(c.quote) + '</blockquote>';
   h += '<div class="d-pills"><span class="pill">' + esc(c.type) + '</span><span class="pill">' + esc(c.date || 'Undated') + '</span>' +
     confPill(c) +
@@ -1934,7 +2101,7 @@ function stopInfo(c) {
   return i < 0 ? null : { i: i, n: stops.length, prev: stops[i - 1], next: stops[i + 1] };
 }
 function claimCardHTML(c, p) {
-  var h = xBtn('Close claim card'), order = placeOrder(p.list), i = order.indexOf(c), s = stopInfo(c);
+  var h = starBtn(p.key) + xBtn('Close claim card'), order = placeOrder(p.list), i = order.indexOf(c), s = stopInfo(c);
   if (order.length > 1) {
     h += '<button class="btn sm ghost pc-back" type="button" data-act="back">\u2190 Back to all ' + order.length + ' here</button>' +
       '<div class="pc-nav">' + navBtn('prev', 'Previous', i <= 0) + '<span>' + (i + 1) + ' of ' + order.length + '</span>' + navBtn('next', 'Next', i >= order.length - 1) + '</div>';
@@ -1947,7 +2114,7 @@ function claimCardHTML(c, p) {
 }
 function placeCardHTML(p) {
   var l = p.list, worst = coarsest(l), mixed = l.some(function (c) { return c.precision !== worst; });
-  var h = xBtn('Close place card') + '<h3>' + l.length + ' claim' + (l.length > 1 ? 's' : '') + ' at ' + esc(placeName(l)) + '</h3>' +
+  var h = starBtn(p.key) + xBtn('Close place card') +'<h3>' + l.length + ' claim' + (l.length > 1 ? 's' : '') + ' at ' + esc(placeName(l)) + '</h3>' +
     '<p class="pc-prec">' + (mixed ? 'Mixed precision. Least precise: ' : '') + PREC_WORDS[worst] + '</p><div class="pc-list">';
   placeGroups(l).forEach(function (g) {
     if (g.vid) h += '<div class="pc-sub">Video: ' + esc(VBY[g.vid] && VBY[g.vid].title || 'Field video') + '</div>';
@@ -1975,6 +2142,7 @@ function renderCard() {
     if (c) el.setAttribute('data-id', String(c.id)); else el.removeAttribute('data-id');
     el.setAttribute('aria-label', c ? 'Selected claim' : 'Claims at this place');
     el.innerHTML = c ? claimCardHTML(c, p) : placeCardHTML(p);
+    syncStarBtns(el);
     el.scrollTop = 0;
     if (had) { var f = (act && el.querySelector('[data-act="' + act + '"]:not([disabled])')) || el.querySelector('[data-act="back"], [data-act="row"], #pcx'); if (f) f.focus(); }
   }
@@ -1993,6 +2161,7 @@ function placeCard() {
   el.style.left = left + 'px'; el.style.top = Math.max(8, top) + 'px';
 }
 function openPlaceCard(k) {
+  setStarPanel(false);
   state.sel = null; state.openPlace = k;
   if (map) map.closePopup();
   renderList(); styleMarkers(); updateDots(); renderCard(); writeHash();
@@ -2054,6 +2223,7 @@ function renderList() {
   if (html === listKey && list.children.length) return; // unchanged: keep any playing video
   list.innerHTML = html; list.scrollTop = top;
   listKey = html;
+  markRows();
 }
 function reveal(box, el, pad) {
   if (!el) return;
@@ -2074,6 +2244,7 @@ function layoutFloats() {
   pm.style.setProperty('--ctl-r', FLOAT.r + 'px'); pm.style.setProperty('--ctl-b', FLOAT.b + 'px');
   // Narrow: the open legend scrolls inside the map area above the map buttons and the timeline.
   var lg = $('legendbox'), mw = $('mapwrap');
+  sizeStars();
   if (narrow && lg.offsetParent) pm.style.setProperty('--lg-max', Math.max(160, mw.clientHeight - (lg.getBoundingClientRect().top - mw.getBoundingClientRect().top) - FLOAT.b - document.querySelector('.maptools').offsetHeight - 8) + 'px');
 }
 function paintChron() {
@@ -2096,6 +2267,7 @@ function setChron(on) {
   if (on === state.chron) return;
   var had = $('chron').contains(document.activeElement), fromBtn = document.activeElement === $('chronopen') || document.activeElement === $('chronx');
   state.chron = on;
+  if (on && isNarrow()) setStarPanel(false); // the sheet hides the map tools
   if (!on) stopVideos();
   paintChron(); writeHash();
   if (isNarrow()) { if (!on && had) $('chronhandle').focus(); }
@@ -2116,6 +2288,7 @@ function setTl(on) {
 }
 function select(id, opts) {
   opts = opts || {};
+  if (id != null) setStarPanel(false);
   state.sel = id == null ? null : id;
   state.openPlace = null;
   if (map && id != null) map.closePopup();
@@ -2144,6 +2317,8 @@ $('list').addEventListener('click', function (e) {
   if (claimPlayerClick(e)) return;
   if (thumbClick(e)) return;
   if (e.target.closest('a')) return;
+  var star = e.target.closest('[data-star]');
+  if (star) { toggleStar(star.getAttribute('data-star')); return; }
   var row = e.target.closest('.row'); if (!row) return;
   var id = BY[row.getAttribute('data-id')].id;
   if (String(state.sel) === String(id)) { if (e.target.closest('.detail')) return; select(null); } else select(id, { pan: true });
@@ -2186,7 +2361,7 @@ function syncChips() {
   [['f-type', state.type], ['f-loc', state.loc], ['f-conf', state.conf], ['f-prec', state.prec]].forEach(function (p) {
     $(p[0]).querySelectorAll('.chip').forEach(function (b) { b.setAttribute('aria-pressed', p[1].has(b.dataset.v)); });
   });
-  $('q').value = state.q; $('qclear').hidden = !state.q; syncLegend();
+  $('q').value = state.q; $('qclear').hidden = !state.q; $('fstar').setAttribute('aria-pressed', String(state.star)); syncLegend();
 }
 
 /* ---------- legend (type filter) ---------- */
@@ -2256,7 +2431,7 @@ function applyView() {
   updateMap(); updateDots(); renderList(); renderCard(); writeHash();
 }
 function updateBadge() {
-  var n = state.type.size + state.loc.size + state.conf.size + state.prec.size, b = $('fbadge');
+  var n = state.type.size + state.loc.size + state.conf.size + state.prec.size + (state.star ? 1 : 0), b = $('fbadge');
   b.textContent = n; b.hidden = !n;
   syncLegend();
 }
@@ -2265,10 +2440,14 @@ function refresh(o) {
   renderTimeline(); applyView();
   if (!(o && o.nofit)) maybeFit();
 }
-function resetAll() {
-  state.type.clear(); state.loc.clear(); state.conf.clear(); state.prec.clear(); state.q = ''; state.brush = null; state.undated = true; state.unmapped = true;
-  syncChips(); refresh();
+function clearFilters() {
+  state.type.clear(); state.loc.clear(); state.conf.clear(); state.prec.clear(); state.q = ''; state.brush = null; state.undated = true; state.unmapped = true; state.star = false;
+  syncChips();
 }
+function resetAll() { clearFilters(); refresh(); }
+$('fstar').addEventListener('click', function () {
+  state.star = !state.star; this.setAttribute('aria-pressed', String(state.star)); refresh();
+});
 function setDrawer(open) {
   var d = $('drawer');
   d.classList.toggle('open', open); d.setAttribute('aria-hidden', String(!open)); d.inert = !open;
@@ -2294,6 +2473,7 @@ function writeHash() {
   if (state.chron) p.push('chron=1');
   if (state.tl) p.push('tl=1');
   if (!state.unc) p.push('unc=0');
+  if (state.star) p.push('star=1');
   if (map && inited) { var bb = map.getBounds(); if (bb.getSouth() < bb.getNorth()) p.push('bbox=' + [bb.getSouth(), bb.getWest(), bb.getNorth(), bb.getEast()].map(function (x) { return x.toFixed(4); }).join(',')); }
   if (state.sel != null) p.push('sel=' + encodeURIComponent(state.sel));
   if (curBase !== 'dark') p.push('base=' + curBase);
@@ -2327,6 +2507,7 @@ function readHash() {
     else if (k === 'chron') state.chron = v !== '0';
     else if (k === 'tl') state.tl = v !== '0';
     else if (k === 'unc') state.unc = v !== '0';
+    else if (k === 'star') state.star = v === '1';
     else if (k === 'bbox') { var bn = v.split(',').map(Number); if (bn.length === 4 && bn.every(isFinite) && bn[0] < bn[2] && bn[1] < bn[3]) initBbox = bn; }
     else if (k === 'sel') sel = list[0];
   });
@@ -2364,7 +2545,7 @@ document.addEventListener('click', function (e) {
 function goClaim(id) {
   var c = BY[String(id)]; if (!c) return;
   showTab('map');
-  if (!shownSet.has(c)) { state.type.clear(); state.loc.clear(); state.conf.clear(); state.prec.clear(); state.q = ''; state.brush = null; state.undated = true; state.unmapped = true; syncChips(); refresh({ nofit: true }); }
+  if (!shownSet.has(c)) { clearFilters(); refresh({ nofit: true }); }
   if (map && c.hasLL && !map.getBounds().contains(markers[String(c.id)].getLatLng())) { map.setView(markers[String(c.id)].getLatLng(), map.getZoom(), { animate: false }); flushView(); }
   select(c.id, { pan: true, open: true });
 }
@@ -2691,6 +2872,7 @@ $('popcard').addEventListener('click', function (e) {
   if (claimPlayerClick(e) || thumbClick(e)) return;
   var act = e.target.closest('[data-act]');
   if (act) cardAction(act);
+  else if (e.target.closest('[data-star]')) toggleStar(e.target.closest('[data-star]').getAttribute('data-star'));
   else if (e.target.closest('#pcx')) select(null);
   else if (e.target.closest('#pcdet') && state.sel != null) select(state.sel, { open: true });
 });
@@ -2755,7 +2937,7 @@ themeHooks.push(function () {
 })();
 var lastW = 0;
 function onResize() { placeCard(); var w = track.clientWidth; if (w && w !== lastW) { lastW = w; renderTimeline(); } layoutFloats(); if (map) map.invalidateSize(); }
-if (DESK_MQ.addEventListener) DESK_MQ.addEventListener('change', function () { paintChron(); paintTl(); styleMarkers(); renderCard(); });
+if (DESK_MQ.addEventListener) DESK_MQ.addEventListener('change', function () { setStarPanel(false); paintChron(); paintTl(); styleMarkers(); renderCard(); });
 if (window.ResizeObserver) { var ro = new ResizeObserver(function () { requestAnimationFrame(onResize); }); ro.observe(scroller); ro.observe($('p-map')); ro.observe($('mapwrap')); } else addEventListener('resize', onResize);
 })();
 </script>
