@@ -197,7 +197,17 @@
   #lgovlist { display: flex; flex-direction: column; gap: 10px; margin-top: 8px; }
   :root { --gsv-minsite: #4fc3f7; --gsv-shafts: #ff7ab8; --gsv-deposits: #7fe0c8; --gsv-tenements: #ff6b5e; --gsv-tenh: #9aa0a6; --gsv-faults: #c9a0ff; --gsv-geoline: #1b1b17; }
   html[data-theme="light"] { --gsv-minsite: #0b6fa4; --gsv-shafts: #b01c6a; --gsv-deposits: #0f7a62; --gsv-tenements: #c0262d; --gsv-tenh: #6b6f75; --gsv-faults: #6b3fa0; --gsv-geoline: #ffffff; }
+  :root { --gsv-reserves: #9bdc4a; --gsv-heritage: #ffa23e; --gsv-bores: #8f9dff; }
+  html[data-theme="light"] { --gsv-reserves: #466f0c; --gsv-heritage: #9a4a00; --gsv-bores: #2c3ab8; }
   #lggsvlist { display: flex; flex-direction: column; gap: 10px; margin-top: 8px; }
+  .lgdh { margin: 4px 0 -2px; font-size: 12px; font-weight: 600; color: var(--text-muted); }
+  .gsvsw.img { border-radius: 2px; box-shadow: none; }
+  .imgkey { padding-left: 26px; font-size: 12px; color: var(--text-secondary); }
+  .imgkey .ramp { display: block; height: 8px; margin: 2px 0; border-radius: 2px; background: linear-gradient(90deg, #00224e, #233e6c, #575d6d, #7c7b78, #a59c74, #d2c060, #fee838); }
+  .imgkey .ends { display: flex; justify-content: space-between; gap: 8px; }
+  .imgkey ul { margin: 0; padding: 0; list-style: none; }
+  .imgkey li { display: flex; align-items: center; gap: 8px; }
+  .imgkey li i { flex: none; width: 10px; height: 10px; border-radius: 2px; background: var(--c); }
   .gsvsw { --c: var(--text-muted); width: 12px; height: 12px; margin-left: -4px; }
   .gsvsw.pt { background: transparent; }
   .gsvsw.ln { width: 16px; height: 0; border-radius: 0; background: none; box-shadow: none; border-top: 2px dashed var(--c); }
@@ -206,7 +216,8 @@
   #lggeolist { display: flex; flex-direction: column; gap: 3px; margin: 0; padding: 0; list-style: none; font-size: 12px; color: var(--text-secondary); }
   #lggeolist li { display: flex; align-items: center; gap: 8px; }
   #lggeolist .sw { border-radius: 2px; background: var(--c); box-shadow: none; }
-  .leaflet-tooltip.gsvtip { white-space: normal; max-width: 18rem; font-size: 12px; }
+  .leaflet-tooltip.gsvtip { white-space: normal; width: max-content; max-width: min(18rem, 66vw); font-size: 12px; }
+  .gsvpop .pill { max-width: 100%; white-space: normal; overflow-wrap: anywhere; border-radius: 12px; }
   .leaflet-tooltip.gsvtip strong, .leaflet-tooltip.gsvtip small { display: block; }
   .leaflet-tooltip.gsvtip small { color: var(--text-muted); }
   .leaflet-tooltip.gsvtip small.gsvsrc { margin-top: 4px; font-style: italic; }
@@ -418,6 +429,7 @@
   .leaflet-bar a:hover { color: var(--text-primary) !important; }
   .leaflet-control-attribution { background: var(--bg-overlay) !important; color: var(--text-muted) !important; }
   .leaflet-control-attribution a { color: var(--text-secondary) !important; }
+  @media (max-width: 500px) { .leaflet-container .leaflet-control-attribution { font-size: 10px; line-height: 1.3; } }
   .leaflet-right { margin-right: var(--ctl-r, 0px); transition: margin-right .2s ease; }
   .leaflet-bottom { margin-bottom: var(--ctl-b, 0px); transition: margin-bottom .2s ease; }
   @keyframes pulse { 0% { box-shadow: 0 0 0 14px var(--accent-line); } 100% { box-shadow: 0 0 0 0 transparent; } }
@@ -743,7 +755,7 @@
           <div class="lgov sc closed" id="lgpos" data-sec="pos"><button class="lgsec" type="button" aria-expanded="false" aria-controls="lgposlist"><span class="ptitle">Position</span><span class="lgsum"></span><span class="chevbtn" aria-hidden="true"></span></button><div id="lgposlist"><ul class="lglist" id="lgprec" aria-label="Filter by position precision"></ul><div class="lyr"><button class="switch" type="button" role="switch" aria-checked="true" id="lgunc"><span class="trk"></span><span>Uncertainty areas</span></button></div></div></div>
           <div class="lgov lgbase sc closed" id="lgbase" data-sec="base"><button class="lgsec" type="button" aria-expanded="false" aria-controls="lgbaselist"><span class="ptitle" id="lgbaselbl">Base map</span><span class="lgsum"></span><span class="chevbtn" aria-hidden="true"></span></button><div id="lgbaselist" role="radiogroup" aria-labelledby="lgbaselbl"></div></div>
           <div class="lgov sc closed" id="lgov" data-sec="ov" hidden><button class="lgsec" type="button" aria-expanded="false" aria-controls="lgovlist"><span class="ptitle">Overlays</span><span class="lgsum"></span><span class="chevbtn" aria-hidden="true"></span></button><div id="lgovlist" role="group" aria-label="Map overlays"></div></div>
-          <div class="lgov sc closed" id="lggsv" data-sec="gsv"><button class="lgsec" type="button" aria-expanded="false" aria-controls="lggsvlist"><span class="ptitle">GSV Earth Resources</span><span class="lgsum"></span><span class="chevbtn" aria-hidden="true"></span></button><div id="lggsvlist" role="group" aria-label="Geological Survey of Victoria layers"></div></div>
+          <div class="lgov sc closed" id="lggsv" data-sec="gsv"><button class="lgsec" type="button" aria-expanded="false" aria-controls="lggsvlist"><span class="ptitle">Records and surveys</span><span class="lgsum"></span><span class="chevbtn" aria-hidden="true"></span></button><div id="lggsvlist" role="group" aria-label="Records and surveys layers"></div></div>
           </div>
         </div>
         <div class="maptools"><div class="stwrap" id="stwrap"><button class="btn sm" id="starbtn" type="button" aria-expanded="false" aria-controls="starpanel"><svg class="stsvg on" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 1.6l1.9 4 4.4.5-3.3 3 .9 4.3L8 11.2l-3.9 2.2.9-4.3-3.3-3 4.4-.5z"/></svg><span>Starred</span> <span id="starn">0</span></button><div class="panel starpanel" id="starpanel" role="region" aria-label="Starred places" tabindex="-1" hidden></div></div><button class="btn sm" id="whole" type="button">Whole area</button><button class="btn sm" id="fit" type="button">Fit to results</button></div>
@@ -813,10 +825,10 @@
     <div class="page">
       <p class="eyebrow kicker" id="k-geology">Geology and mining records</p>
       <h2 class="pagehead">What the rocks and official records show</h2>
-      <p class="pagehint">Geological Survey of Victoria (GSV) data for Nillumbik and the surrounding goldfields (Warrandyte, Kinglake, Yarra Glen, Yan Yean and the Plenty, down to the Yarra at Templestowe). Each layer can be shown on the interactive map.</p>
+      <p class="pagehint">Geological Survey of Victoria (GSV) data, with heritage, protected area and geophysics data, for Nillumbik and the surrounding goldfields (Warrandyte, Kinglake, Yarra Glen, Yan Yean and the Plenty, down to the Yarra at Templestowe). Each layer can be shown on the interactive map.</p>
       <div class="prose" id="geologybody">
         <p>The Geological Survey of Victoria (GSV) is part of Earth Resources Victoria. It keeps the state's geological maps, mine records and historic reports. Its public map viewer is called <a href="https://resources.vic.gov.au/geology-and-data/maps-reports-data/geovic" target="_blank" rel="noopener">GeoVic</a>. You can open the <a href="https://gsv.vic.gov.au/sd_weave/anonymous.html" target="_blank" rel="noopener">anonymous viewer</a> without an account. Some layers, historic mining activity reports and data export need a free registration. Old reports and plans can be searched with the <a href="https://gsv.vic.gov.au/SearchAssistant2/search?q=warrandyte" target="_blank" rel="noopener">GSV Search Assistant</a>.</p>
-        <p>This tab explains the six GSV layers that this page can draw. The data was copied from the Victorian open data service on <span id="gsv-asof">21 October 2026</span>.</p>
+        <p>This tab explains the records and surveys layers that this page can draw. The mining and geology layers were copied from the Victorian open data service on <span id="gsv-asof">21 October 2026</span>.</p>
 
         <h3>Bedrock of Nillumbik and the surrounding goldfields (Warrandyte, Kinglake, Yarra Glen, Yan Yean and the Plenty, down to the Yarra at Templestowe)</h3>
         <p>The area is in the Melbourne Zone of the Lachlan Fold Belt. The bedrock is a thick sequence of marine sandstone, siltstone and shale from the Silurian to Early Devonian periods. These rocks were laid down as turbidites, which are layers deposited by underwater sediment flows.</p>
@@ -824,7 +836,7 @@
         <p>Devonian dykes and a quartz-diorite intrusion cut the sediments in the Warrandyte and Queenstown fields (Jutson 1910; Junner 1914). A dyke is a sheet of igneous rock that cooled in a crack. Younger rocks cover some of the bedrock. The Greensborough Basalt, a Miocene lava flow, caps ridges near the Plenty River and Diamond Creek. The Yarra Fault is the named fault that crosses the area in the 1:50 000 fault layer.</p>
         <p>The gold is mostly in narrow quartz reefs, and some reefs also hold stibnite (antimony sulphide) and carbonate minerals. The reefs fill gaps that opened in faults and fold hinges. This is reef gold, not the large alluvial (stream-laid) deposits found elsewhere in Victoria. The mineralisation is dated to the Late Devonian, about 380 to 370 million years ago. Antimony is recorded at the Caledonia Mine, the Golden Crown, the Diamond Creek Mine and several other places in the GSV mineral occurrence records.</p>
 
-        <h3>What the GSV layers show</h3>
+        <h3>What the records and surveys layers show</h3>
         <div class="gsvlayer"><h4>Mine sites <span class="pill" data-gsvn="minsite"></span></h4>
           <p>Historic mines and mineral occurrence sites from the VICMINE database. Most are gold sites. Positions are accurate to about 250 m. Each point shows the site name, the main commodity, the site type and the goldfield name.</p>
           <button class="btn sm primary" type="button" data-gsv-show="minsite">Show on map</button></div>
@@ -843,6 +855,24 @@
         <div class="gsvlayer"><h4>Faults <span class="pill" data-gsvn="faults"></span></h4>
           <p>Fault lines from the 1:50 000 map, plus 1:250 000 faults where the larger map adds one. They are drawn as dashed lines. Each shows the fault name (if it has one), its type and the map scale.</p>
           <button class="btn sm primary" type="button" data-gsv-show="faults">Show on map</button></div>
+        <div class="gsvlayer"><h4>Parks and reserves <span class="pill" data-gsvn="reserves">63 features</span></h4>
+          <p>Protected areas such as parks and nature reserves. State forest and other public land are not shown, and this map does not say where prospecting is allowed.</p>
+          <button class="btn sm primary" type="button" data-gsv-show="reserves">Show on map</button></div>
+        <div class="gsvlayer"><h4>Heritage Inventory sites <span class="pill" data-gsvn="heritage">1608 features</span></h4>
+          <p>Recorded historical archaeological sites of many kinds, not only gold workings. Disturbing them is an offence, and unrecorded sites may exist.</p>
+          <button class="btn sm primary" type="button" data-gsv-show="heritage">Show on map</button></div>
+        <div class="gsvlayer"><h4>Boreholes <span class="pill" data-gsvn="bores">1389 features</span></h4>
+          <p>Recorded drill holes and shafts, mostly for engineering and water. A hole here does not show that gold was found.</p>
+          <button class="btn sm primary" type="button" data-gsv-show="bores">Show on map</button></div>
+        <div class="gsvlayer"><h4>Magnetics</h4>
+          <p>This shows how the strength of the Earth's magnetic field varies with the magnetism of the rocks below, adjusted so that features sit above their source. Much of the area appears to rest on survey lines 1.5 km apart, so it shows broad patterns only and cannot locate a reef or a mine. It is not a gold indicator.</p>
+          <button class="btn sm primary" type="button" data-gsv-show="magnetics">Show on map</button></div>
+        <div class="gsvlayer"><h4>Radiometrics</h4>
+          <p>This shows natural potassium (red), thorium (green) and uranium (blue) in roughly the top layer of the ground. Much of the detail is coarse, and water, buildings and soil cover change the values. It cannot locate a reef or a mine, and it is not a gold indicator.</p>
+          <button class="btn sm primary" type="button" data-gsv-show="radiometrics">Show on map</button></div>
+        <div class="gsvlayer"><h4>Gravity</h4>
+          <p>This shows small differences in gravity caused by differences in rock density, with the broad regional effect removed. It is very coarse and shows only large features several kilometres across. It cannot locate a reef or a mine, and it is not a gold indicator.</p>
+          <button class="btn sm primary" type="button" data-gsv-show="gravity">Show on map</button></div>
 
         <h3>Tenements today</h3>
         <p>These three tenements are the current ones shown in the data. The status is as recorded on the fetch date, <span class="gsv-asof2">21 October 2026</span>, and may have changed since.</p>
@@ -864,11 +894,13 @@
           <li>Forbes, W., 1896. Part of the Parish of Warrandyte, with locations of quartz reefs and dykes, 1:31,680 map. Plan 1903/G/5.</li>
           <li>Moon, R.A., 1893. Quarter sheet 40 NW, 1:31,680 geological map (also on the <a href="#tab=maps" data-go="maps">Maps tab</a>).</li>
           <li>VandenBerg, A.H.M., 1997. <em>Melbourne SJ 55-5</em>, 1:250,000 geological map, 2nd edition.</li>
+          <li><a href="https://www.heritage.vic.gov.au/__data/assets/pdf_file/0023/512258/Historic-gold-mining-sites-in-the-St-Andrews-mining-division-Bannear-1999.pdf" target="_blank" rel="noopener">Historic gold mining sites in the St Andrews mining division</a> (Bannear, 1999). This link goes to Heritage Victoria. The title, author and year are taken from the file name and have not been checked against the report.</li>
         </ul>
         <p>The GSV published maps index lists <span data-gsvn-plain="gsvmi">57</span> maps and reports that cover the area. The list loads with the geology data.</p>
         <ul class="gsvlist" id="gsv-pubs"><li>Loading the map index&hellip;</li></ul>
 
         <h3>Data and licence</h3>
+        <p>Mining and geology layers:</p>
         <ul class="gsvlist">
           <li>Service: Victorian Government Open Data Platform, WFS 2.0.0, <code>https://opendata.maps.vic.gov.au/geoserver/wfs</code>.</li>
           <li>Layers used: <code>minsite</code>, <code>shaft</code>, <code>former_mining_features_crown</code>, <code>mineral</code>, <code>mineralp</code>, <code>minten</code>, <code>sg_geological_unit_50k</code>, <code>sg_shear_displace_struc_50k</code>, <code>sg_shear_displace_struc_250k</code> and <code>gsvmi</code>.</li>
@@ -876,6 +908,22 @@
           <li>Licence: <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">Creative Commons Attribution 4.0 International (CC BY 4.0)</a>.</li>
           <li>Attribution: Geology and mining data: &copy; State of Victoria (Department of Energy, Environment and Climate Action / Geological Survey of Victoria), CC BY 4.0, via opendata.maps.vic.gov.au.</li>
           <li>The data was clipped to a box around the study area (longitude 144.93 to 145.48, latitude &minus;37.86 to &minus;37.49). Coordinates were rounded to five decimal places. Most attribute fields were removed, so each feature keeps only the few fields shown in its tooltip. Use GeoVic or the open data service for the full records.</li>
+        </ul>
+        <p>Other layers:</p>
+        <ul class="gsvlist">
+          <li>Parks and reserves: <a href="https://gis.environment.gov.au/gispubmap/rest/services/ogc_services/CAPAD/MapServer/0" target="_blank" rel="noopener">Collaborative Australian Protected Areas Database (CAPAD) 2024</a>, &copy; Commonwealth of Australia 2025, CC BY. Clipped and simplified.</li>
+          <li>Heritage Inventory sites: <a href="https://plan-gis.mapshare.vic.gov.au/arcgis/rest/services/Planning/VicPlan_Heritage/MapServer/1" target="_blank" rel="noopener">Victorian Heritage Inventory</a>, State Government of Victoria, CC BY 4.0. Clipped and simplified.</li>
+          <li>Boreholes: <a href="https://discover.data.vic.gov.au/dataset/boreholes-from-earth-resources-database" target="_blank" rel="noopener">Boreholes, Geological Survey of Victoria</a>, State Government of Victoria, CC BY 4.0.</li>
+          <li>Magnetics, radiometrics and gravity: &copy; Commonwealth of Australia (Geoscience Australia) 2020, CC BY 4.0. Resampled and coloured for this map. Source grids: <a href="http://pid.geoscience.gov.au/dataset/ga/131519" target="_blank" rel="noopener">magnetics</a>, <a href="http://pid.geoscience.gov.au/dataset/ga/131962" target="_blank" rel="noopener">radiometrics</a>, <a href="http://pid.geoscience.gov.au/dataset/ga/144778" target="_blank" rel="noopener">gravity</a>.</li>
+          <li>These layers were downloaded on 28 December 2026.</li>
+        </ul>
+        <p>These datasets are not on the map. They are supplied through an order form. Each link opens a Data.vic catalogue page.</p>
+        <ul class="gsvlist">
+          <li>Alluvial workings: <a href="https://discover.data.vic.gov.au/dataset/alluvial-mineralisation-and-mined-alluvial-workings-polygons-1-100-000" target="_blank" rel="noopener">areas</a>, <a href="https://discover.data.vic.gov.au/dataset/alluvial-mineralisation-and-mined-alluvial-workings-line-1-100-000" target="_blank" rel="noopener">lines</a>.</li>
+          <li>Deep leads (buried river channels): <a href="https://discover.data.vic.gov.au/dataset/geological-deep-leads-polygons-1-100000" target="_blank" rel="noopener">areas 1:100 000</a>, <a href="https://discover.data.vic.gov.au/dataset/geological-deep-leads-lines-1-100000" target="_blank" rel="noopener">lines 1:100 000</a>, <a href="https://discover.data.vic.gov.au/dataset/geological-deep-leads-1-250000" target="_blank" rel="noopener">1:250 000</a>, <a href="https://discover.data.vic.gov.au/dataset/deep-leads-areas" target="_blank" rel="noopener">deep lead areas</a>, <a href="https://discover.data.vic.gov.au/dataset/deep-lead-lines" target="_blank" rel="noopener">deep lead lines</a>.</li>
+          <li><a href="https://discover.data.vic.gov.au/dataset/restricted-and-unavailable-crown-land-for-mining-and-or-exploration" target="_blank" rel="noopener">Restricted and unavailable Crown land for mining and exploration</a>.</li>
+          <li>Geochemistry: <a href="https://discover.data.vic.gov.au/dataset/surface-geochemistry-samples-replacing-gchem-over-time" target="_blank" rel="noopener">surface samples</a>, <a href="https://discover.data.vic.gov.au/dataset/surface-geochemistry-samples-being-superceded-by-geochemistry" target="_blank" rel="noopener">older surface samples</a>.</li>
+          <li>Regolith (the loose material above bedrock): <a href="https://discover.data.vic.gov.au/dataset/regolith-detail-type-polygons-1-50000" target="_blank" rel="noopener">detail areas 1:50 000</a>, <a href="https://discover.data.vic.gov.au/dataset/regolith-detail-type-lines-1-50000" target="_blank" rel="noopener">detail lines 1:50 000</a>, <a href="https://discover.data.vic.gov.au/dataset/regolith-landform-interpretations-earth-resources-spatial-data-collection-for-the-datamart" target="_blank" rel="noopener">landform interpretations</a>, <a href="https://discover.data.vic.gov.au/dataset/regolith-observation-points-from-field-mapping" target="_blank" rel="noopener">field observation points</a>, <a href="https://discover.data.vic.gov.au/dataset/regolith-regional-type-polygons-1-100000" target="_blank" rel="noopener">regional areas</a>, <a href="https://discover.data.vic.gov.au/dataset/regolith-regional-type-lines-1-100000" target="_blank" rel="noopener">regional lines</a>, <a href="https://discover.data.vic.gov.au/dataset/regolith-regional-duricrust-polygons-1-100000" target="_blank" rel="noopener">duricrust areas</a>, <a href="https://discover.data.vic.gov.au/dataset/regolith-regional-duricrust-lines-1-100000" target="_blank" rel="noopener">duricrust lines</a>, <a href="https://discover.data.vic.gov.au/dataset/regolith-regional-radiometric-signature-areas-1-100000" target="_blank" rel="noopener">radiometric signature areas</a>, <a href="https://discover.data.vic.gov.au/dataset/regolith-regional-radiometric-signature-area-lines-1-100000" target="_blank" rel="noopener">radiometric signature lines</a>.</li>
         </ul>
       </div>
     </div>
@@ -1088,7 +1136,7 @@ var map = null, layer = null, markers = {}, studyPoly = null;
 var OV_OP = 70, BASE_OP = 100, GEO_OP = 45;
 var ovLayers = {}, ovOp = {}, baseOp = {}, initOv = [];
 var RELIEF_URL = 'https://blog.tmck.io/goldfield-relief-tiles/tiles/hillshade/{z}/{x}/{y}.png';
-var RELIEF_ATTR = 'Relief: &copy; State of Victoria (DEECA/DTP), Vicmap Elevation DEM 10 m, CC BY 4.0 &mdash; modified';
+var RELIEF_ATTR = 'Relief: Vicmap DEM &copy; State of Victoria (DEECA/DTP), CC BY 4.0, modified';
 var baseLayers = {}, curBase = 'dark', initBase = 'dark';
 var BASES = [['dark', 'Gold & ink (offline)'], ['sat', 'Satellite (online)'], ['topo', 'Topographic (online)']];
 function activeOverlays() { return Object.keys(ovLayers).filter(function (id) { return map && map.hasLayer(ovLayers[id]); }); }
@@ -1096,7 +1144,7 @@ function activeOverlays() { return Object.keys(ovLayers).filter(function (id) { 
 function clampPct(v) { return Math.max(0, Math.min(100, Math.round(+v || 0))); }
 function ovOpOf(id) { return ovOp[id] == null ? OV_OP : ovOp[id]; }
 function baseOpOf(key) { return baseOp[key] == null ? BASE_OP : baseOp[key]; }
-// Slider row placed directly after a layer switch or base radio. `key` is "ov:<id>", "base:<key>" or "gsv:geology".
+// Slider row placed directly after a layer switch or base radio. `key` is "ov:<id>", "base:<key>" or "gsv:<data layer key>".
 function opRow(key, name, v) {
   return '<label class="oprow" hidden><span>Opacity</span><input type="range" min="0" max="100" step="5" value="' + v + '" data-op="' + esc(key) + '" aria-label="Opacity, ' + esc(name) + '"><span class="oppct">' + v + '%</span></label>';
 }
@@ -1104,7 +1152,11 @@ function setOpacity(key, v) {
   var at = key.indexOf(':'), kind = key.slice(0, at), id = key.slice(at + 1);
   if (kind === 'ov') { ovOp[id] = v; if (ovLayers[id]) ovLayers[id].setOpacity(v / 100); }
   else if (kind === 'base') { baseOp[id] = v; if (baseLayers[id]) baseLayers[id].setOpacity(v / 100); }
-  else { gsvGeoOp = v; gsvRestyle('geology'); }
+  else {
+    dlOp[id] = v;
+    if (GSV_BY[id][2] === 'img') { if (gsvLayers[id]) gsvLayers[id].setOpacity(v / 100); }
+    else gsvRestyle(id);
+  }
   writeHash();
 }
 $('lgbody').addEventListener('input', function (e) {
@@ -1171,29 +1223,61 @@ function showOverlay(id) {
   fitting = true; map.fitBounds(lyr.getBounds(), { padding: [10, 10], animate: false }); flushView();
   syncOvSwitches(); writeHash();
 }
-/* ---------- GSV Earth Resources layers (lazy-loaded from gsv.js) ---------- */
-var GSV_KEYS = [['minsite', 'Mine sites', 'pt'], ['shafts', 'Shafts and pits', 'pt'], ['deposits', 'Mineral deposits', 'pt'], ['tenements', 'Mining tenements', 'fl'], ['geology', 'Geology units', 'fl'], ['faults', 'Faults', 'ln']];
-var GSV_Z = { geology: 351, tenements: 352, faults: 353, deposits: 354, shafts: 355, minsite: 356 };
+/* ---------- records and surveys layers, each loaded when first switched on ---------- */
+/* The "gsv" prefix in names and in the hash covers every layer here, including the non-GSV ones, so old links keep working.
+   Each entry: [key, label, swatch type, load unit, group]. A load unit is a data script (DATA_FILES) or, for an image, the key itself. */
+var GSV_GROUPS = [['mine', 'Mining records'], ['geol', 'Geology'], ['land', 'Land status and heritage'], ['expl', 'Exploration data']];
+var GSV_KEYS = [
+  ['minsite', 'Mine sites', 'pt', 'gsv', 'mine'], ['shafts', 'Shafts and pits', 'pt', 'gsv', 'mine'], ['deposits', 'Mineral deposits', 'pt', 'gsv', 'mine'], ['tenements', 'Mining tenements', 'fl', 'gsv', 'mine'],
+  ['geology', 'Geology units', 'fl', 'gsv', 'geol'], ['faults', 'Faults', 'ln', 'gsv', 'geol'],
+  ['reserves', 'Parks and reserves', 'fl', 'gsv2', 'land'], ['heritage', 'Heritage Inventory sites', 'fl', 'gsv2', 'land'],
+  ['bores', 'Boreholes', 'pt', 'gsv2', 'expl'], ['magnetics', 'Magnetics', 'img', 'magnetics', 'expl'], ['radiometrics', 'Radiometrics', 'img', 'radiometrics', 'expl'], ['gravity', 'Gravity', 'img', 'gravity', 'expl']
+];
+var GSV_BY = {};
+GSV_KEYS.forEach(function (k) { GSV_BY[k[0]] = k; });
+var DATA_FILES = { gsv: { src: 'gsv.js', glob: 'GSV_DATA' }, gsv2: { src: 'gsv2.js', glob: 'GSV2_DATA' } };
+// pane order of the vector layers, bottom to top (images have their own pane below these)
+var GSV_Z = { geology: 351, reserves: 352, tenements: 353, faults: 354, deposits: 355, heritage: 356, bores: 357, shafts: 358, minsite: 359 };
+var IMG_Z = 345, IMG_BOUNDS = [[-37.86, 144.93], [-37.49, 145.48]];
+var IMG_ATTR = 'Geoscience Australia &copy; Commonwealth of Australia 2020, CC BY 4.0, modified';
+// default opacity (%) of the layers that have a slider
+var DL_OP = { geology: GEO_OP, reserves: 20, heritage: 25, magnetics: 60, radiometrics: 60, gravity: 60 };
+var IMG_KEY = {
+  magnetics: '<span class="ramp"></span><span class="ends"><span>-107 nT</span><span>62 nT</span></span>',
+  gravity: '<span class="ramp"></span><span class="ends"><span>-92.7 &micro;m/s&sup2;</span><span>53.9 &micro;m/s&sup2;</span></span><span>10 &micro;m/s&sup2; = 1 mGal</span>',
+  radiometrics: '<ul><li><i style="--c:#ff0000"></i>Red: potassium, 0.36 to 1.44 %</li><li><i style="--c:#00c000"></i>Green: thorium, 5.06 to 15.5 ppm</li><li><i style="--c:#2a5cff"></i>Blue: uranium, 1.24 to 2.03 ppm</li></ul><span>White: all three high. Dark: all three low.</span>'
+};
 var GSV_SRC = 'Source: GSV via opendata.maps.vic.gov.au';
-var GSV_ATTR = '&copy; State of Victoria (DEECA / GSV), <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, via opendata.maps.vic.gov.au';
-var gsvState = 'idle', gsvWaiters = [], gsvWant = {}, gsvLayers = {}, initGsv = [], gsvGeoOp = GEO_OP, gsvGeoBuilt = false;
-function gsvLoad(cb) {
-  if (window.GSV_DATA) { gsvState = 'ready'; if (cb) cb(true); return; }
-  if (cb) gsvWaiters.push(cb);
-  if (gsvState === 'loading') return;
-  gsvState = 'loading'; gsvSync();
-  var s = document.createElement('script'); s.src = 'gsv.js';
-  s.onload = function () { gsvState = window.GSV_DATA ? 'ready' : 'error'; gsvDone(); };
-  s.onerror = function () { gsvState = 'error'; gsvDone(); };
+var GSV_ATTR = '&copy; State of Victoria (GSV), <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>';
+// loadState: per load unit, 'loading', 'ready' or 'error'
+var loadState = {}, loadWaiters = {}, gsvWant = {}, gsvLayers = {}, initGsv = [], dlOp = {}, gsvGeoBuilt = false;
+function dlOpOf(key) { return dlOp[key] == null ? DL_OP[key] : dlOp[key]; }
+function gsvLoad(unit, cb) {
+  var file = DATA_FILES[unit];
+  if (window[file.glob]) { loadState[unit] = 'ready'; if (cb) cb(true); return; }
+  if (cb) (loadWaiters[unit] = loadWaiters[unit] || []).push(cb);
+  if (loadState[unit] === 'loading') return;
+  loadState[unit] = 'loading'; gsvSync();
+  var s = document.createElement('script'); s.src = file.src;
+  s.onload = function () { loadState[unit] = window[file.glob] ? 'ready' : 'error'; gsvDone(unit); };
+  s.onerror = function () { loadState[unit] = 'error'; gsvDone(unit); };
   document.head.appendChild(s);
 }
-function gsvDone() { var w = gsvWaiters; gsvWaiters = []; gsvSync(); gsvPanelFill(); w.forEach(function (f) { f(gsvState === 'ready'); }); }
+function gsvDone(unit) { var w = loadWaiters[unit] || []; loadWaiters[unit] = []; gsvSync(); gsvPanelFill(); w.forEach(function (f) { f(loadState[unit] === 'ready'); }); }
 function gcol(n) { return getComputedStyle(document.documentElement).getPropertyValue('--gsv-' + n).trim() || '#888888'; }
 function gsvRows(title, rows) {
   var h = '<strong>' + esc(title) + '</strong>';
   rows.forEach(function (r) { if (r[1] !== '' && r[1] != null) h += '<small>' + esc(r[0]) + ': ' + esc(r[1]) + '</small>'; });
   return h + '<small class="gsvsrc">' + GSV_SRC + '</small>';
 }
+/* Layers from custodians or services other than the GSV open data service: tooltip source line, card source line and map attribution. */
+var DL_SRC = {
+  reserves: { tip: 'Source: CAPAD 2024, Commonwealth of Australia', card: '<a href="https://gis.environment.gov.au/gispubmap/rest/services/ogc_services/CAPAD/MapServer/0" target="_blank" rel="noopener">Collaborative Australian Protected Areas Database (CAPAD) 2024</a>, Commonwealth of Australia 2025, CC BY',
+    attr: 'CAPAD 2024 &copy; Commonwealth of Australia 2025, CC BY, modified' },
+  heritage: { tip: 'Source: Victorian Heritage Inventory', card: '<a href="https://plan-gis.mapshare.vic.gov.au/arcgis/rest/services/Planning/VicPlan_Heritage/MapServer/1" target="_blank" rel="noopener">Victorian Heritage Inventory</a>, State Government of Victoria, CC BY 4.0',
+    attr: 'Heritage Inventory &copy; State of Victoria, CC BY 4.0, modified' },
+  bores: { tip: 'Source: Geological Survey of Victoria boreholes', card: '<a href="https://discover.data.vic.gov.au/dataset/boreholes-from-earth-resources-database" target="_blank" rel="noopener">Boreholes, Geological Survey of Victoria</a>, State Government of Victoria, CC BY 4.0' }
+};
 /* Field labels and units for GSV feature properties, row order per layer (full list) and short hover set. Unknown keys follow, with a prettified name. */
 var GSV_LABELS = {
   name: ['Name'], commodity: ['Commodity'], type: ['Type'], site_type: ['Record type'], field: ['Goldfield'], class: ['Class'], kind: ['Shape'], source: ['Source'],
@@ -1203,7 +1287,8 @@ var GSV_LABELS = {
   prod: ['Recorded production'], gold_g: ['Gold produced', 'g'], gold_ore_t: ['Ore', 't'], gold_total_kg: ['Gold produced, total', 'kg'], gold_primary_kg: ['Gold from primary (reef)', 'kg'], gold_alluvial_kg: ['Gold from alluvial', 'kg'],
   depth_m: ['Depth', 'm'], elev_m: ['Ground elevation', 'm'], area_ha: ['Area', 'ha'], area_m2: ['Footprint area', 'm²'], locn_acc_m: ['Position accuracy', 'm', '± '], locn_acc: ['Position accuracy'], locn_meth: ['Position method'],
   class_desc: ['Class meaning'], comm_group: ['Commodity group'], comments: ['Notes'], reef: ['Reef'], place: ['Locality'], heritage: ['Heritage listing'], siteid: ['Mine site id'],
-  map25: ['1:25 000 map sheet'], refs: ['GSV reference ids'], plans: ['Mine plan numbers'], id: ['Site id']
+  map25: ['1:25 000 map sheet'], refs: ['GSV reference ids'], plans: ['Mine plan numbers'], id: ['Site id'],
+  iucn: ['IUCN category'], manager: ['Managed by'], hectares: ['Gazetted area of the whole reserve', 'ha'], gazetted: ['Year last gazetted'], number: ['Inventory number'], year: ['Year drilled']
 };
 var GSV_ORDER = {
   minsite: ['commodity', 'type', 'method', 'site_type', 'field', 'sec_comm', 'minerals', 'dep_gen', 'dep_type', 'dep_style', 'host_lith', 'feat_type', 'size_cat', 'prod', 'gold_g', 'gold_ore_t', 'depth_m', 'elev_m', 'locn_acc_m', 'locn_meth', 'plans', 'refs', 'map25', 'id'],
@@ -1211,7 +1296,10 @@ var GSV_ORDER = {
   deposits: ['commodity', 'class', 'gold_total_kg', 'gold_primary_kg', 'gold_alluvial_kg', 'class_desc', 'comm_group', 'comments', 'locn_acc', 'kind'],
   tenements: ['holder', 'status', 'purpose', 'area_ha', 'applied', 'granted', 'expiry', 'current'],
   geology: ['lithology', 'age', 'symbol', 'rank', 'desc', 'setting', 'group'],
-  faults: ['type', 'scale', 'acc', 'method']
+  faults: ['type', 'scale', 'acc', 'method'],
+  reserves: ['kind', 'iucn', 'manager', 'hectares', 'gazetted'],
+  heritage: ['number'],
+  bores: ['kind', 'method', 'year', 'depth_m']
 };
 var GSV_HOVER = {
   minsite: ['commodity', 'type', 'method'],
@@ -1219,11 +1307,14 @@ var GSV_HOVER = {
   deposits: ['commodity', 'class', 'gold_total_kg'],
   tenements: ['holder', 'status', 'purpose'],
   geology: ['lithology', 'age'],
-  faults: ['type', 'scale']
+  faults: ['type', 'scale'],
+  reserves: ['kind', 'manager'],
+  heritage: ['number'],
+  bores: ['kind', 'depth_m', 'year']
 };
-var GSV_NOFMT = { id: 1, siteid: 1, refs: 1, plans: 1, map25: 1, applied: 1, granted: 1, expiry: 1 };
+var GSV_NOFMT = { id: 1, siteid: 1, refs: 1, plans: 1, map25: 1, applied: 1, granted: 1, expiry: 1, year: 1, gazetted: 1, number: 1 };
 var GSV_TIDY = { lithology: 1, age: 1, setting: 1, group: 1, rank: 1 };
-var GSV_LAYER_LABEL = { faults: { method: 'How it was mapped' }, shafts: { source: 'Recorded by' } };
+var GSV_LAYER_LABEL = { faults: { method: 'How it was mapped' }, shafts: { source: 'Recorded by' }, reserves: { kind: 'Reserve type' }, bores: { kind: 'Purpose', method: 'Drilling method', depth_m: 'Hole length' } };
 var GSV_HIDE = { name: 1, fill: 1, color: 1, prod_units: 1, prod_comm: 1, unit: 1, act: 1 };
 function gsvPretty(k) { k = String(k).replace(/_/g, ' ').trim(); return k.charAt(0).toUpperCase() + k.slice(1); }
 /* Removes bracketed tags such as " [proportion]" and collapses "X to X" to "X". */
@@ -1238,6 +1329,9 @@ function gsvTitle(key, p) {
   if (key === 'deposits') return p.name || 'Mineral deposit';
   if (key === 'tenements') return (p.id || 'Tenement') + (p.type_desc ? ' ' + p.type_desc : '');
   if (key === 'geology') return p.unit || p.symbol || 'Geology unit';
+  if (key === 'reserves') return p.name || 'Protected area';
+  if (key === 'heritage') return p.name || 'Heritage site';
+  if (key === 'bores') return p.name || 'Borehole';
   return p.name ? p.name + ' fault' : 'Fault';
 }
 function gsvVal(key, k, v, p) {
@@ -1276,31 +1370,33 @@ function gsvTip(key, p) {
   if (!shown.length) shown = rows.slice(0, 3);
   shown.forEach(function (r) { h += '<small>' + esc(r[0]) + ': ' + esc(r[1]) + '</small>'; });
   h += rows.length > shown.length ? '<small class="gsvmore">+ ' + (rows.length - shown.length) + ' more. Select for all fields.</small>' : '<small class="gsvmore">Select for details.</small>';
-  return h + '<small class="gsvsrc">' + GSV_SRC + '</small>';
+  return h + '<small class="gsvsrc">' + (DL_SRC[key] ? DL_SRC[key].tip : GSV_SRC) + '</small>';
 }
 function gsvPopup(key, p) {
-  var rows = gsvFieldRows(key, p), hov = GSV_HOVER[key] || [], lay = GSV_KEYS.filter(function (k) { return k[0] === key; })[0];
+  var rows = gsvFieldRows(key, p), hov = GSV_HOVER[key] || [], lay = GSV_BY[key], src = DL_SRC[key];
   var pills = rows.filter(function (r) { return hov.indexOf(r[2]) >= 0; }), rest = rows.filter(function (r) { return hov.indexOf(r[2]) < 0; });
-  var h = '<div class="eyebrow">GSV \u00b7 ' + esc(lay ? lay[1] : key) + '</div><h3>' + esc(gsvTitle(key, p)) + '</h3>';
+  var h = '<div class="eyebrow">' + (src ? '' : 'GSV \u00b7 ') + esc(lay ? lay[1] : key) + '</div><h3>' + esc(gsvTitle(key, p)) + '</h3>';
   if (pills.length) h += '<div class="pc-badges">' + pills.map(function (r) { return '<span class="pill" title="' + esc(r[0]) + '">' + esc(r[1]) + '</span>'; }).join('') + '</div>';
   if (rest.length) h += '<dl>' + rest.map(function (r) { return '<dt>' + esc(r[0]) + '</dt><dd>' + gsvCell(r[1]) + '</dd>'; }).join('') + '</dl>';
   if (!rows.length) h += '<p class="pc-body">No further details recorded.</p>';
-  return h + '<p class="d-src">Source: <a href="https://opendata.maps.vic.gov.au" target="_blank" rel="noopener">GSV via opendata.maps.vic.gov.au</a>, CC BY 4.0</p>';
+  return h + '<p class="d-src">Source: ' + (src ? src.card : '<a href="https://opendata.maps.vic.gov.au" target="_blank" rel="noopener">GSV via opendata.maps.vic.gov.au</a>, CC BY 4.0') + '</p>';
 }
 function gsvStyle(key, f) {
   var p = (f && f.properties) || {}, c = gcol(key);
-  if (key === 'geology') return { color: gcol('geoline'), weight: 0.6, opacity: 0.8, fillColor: p.fill || '#8c8a7a', fillOpacity: gsvGeoOp / 100 };
+  if (key === 'geology') return { color: gcol('geoline'), weight: 0.6, opacity: 0.8, fillColor: p.fill || '#8c8a7a', fillOpacity: dlOpOf(key) / 100 };
+  if (key === 'reserves' || key === 'heritage') return { color: c, weight: key === 'heritage' ? 2 : 1.5, opacity: 0.95, fillColor: c, fillOpacity: dlOpOf(key) / 100 };
+  if (key === 'bores') return { radius: 3, color: c, weight: 1.5, opacity: 0.95, fillColor: c, fillOpacity: 0.5 };
   if (key === 'tenements') return p.current ? { color: c, weight: 2, opacity: 0.95, fillColor: c, fillOpacity: 0.12 } : { color: gcol('tenh'), weight: 1, opacity: 0.8, fillColor: gcol('tenh'), fillOpacity: 0.04 };
   if (key === 'faults') return { color: c, weight: 2, opacity: 0.95, dashArray: '8 5' };
   var r = key === 'minsite' ? 5 : key === 'deposits' ? 7 : 4;
   return { radius: r, color: c, weight: 2, opacity: 0.95, fillColor: c, fillOpacity: key === 'deposits' ? 0.15 : 0.08 };
 }
 function gsvBuild(key) {
-  var d = window.GSV_DATA && window.GSV_DATA.layers && window.GSV_DATA.layers[key]; if (!d || !d.geojson || !map) return null;
+  var G = window[DATA_FILES[GSV_BY[key][3]].glob], d = G && G.layers && G.layers[key]; if (!d || !d.geojson || !map) return null;
   var pane = 'gsv-' + key;
   if (!map.getPane(pane)) map.createPane(pane).style.zIndex = GSV_Z[key];
   return L.geoJSON(d.geojson, {
-    pane: pane, attribution: GSV_ATTR,
+    pane: pane, attribution: (DL_SRC[key] && DL_SRC[key].attr) || GSV_ATTR,
     style: function (f) { return gsvStyle(key, f); },
     pointToLayer: function (f, ll) { return L.circleMarker(ll, { pane: pane }); },
     onEachFeature: function (f, l) {
@@ -1369,12 +1465,29 @@ function lgSecInit() {
   });
   lgReady = true; lgSecSync();
 }
+/* Image layers: not interactive, in a pane below every vector layer and marker. The file is requested when the overlay is first added. */
+function imgBuild(key) {
+  var pane = 'geophys';
+  if (!map.getPane(pane)) { var el = map.createPane(pane); el.style.zIndex = IMG_Z; el.style.pointerEvents = 'none'; }
+  loadState[key] = 'loading';
+  var lyr = L.imageOverlay('geophys/' + key + '.webp', IMG_BOUNDS, { pane: pane, interactive: false, opacity: dlOpOf(key) / 100, zIndex: GSV_KEYS.indexOf(GSV_BY[key]), alt: GSV_BY[key][1] + ' image', attribution: IMG_ATTR });
+  lyr.on('load', function () { loadState[key] = 'ready'; gsvSync(); });
+  // drop a failed overlay so that switching the layer on again requests the file again
+  lyr.on('error', function () { loadState[key] = 'error'; map.removeLayer(lyr); delete gsvLayers[key]; gsvSync(); });
+  return lyr;
+}
 function setGsv(key, on) {
-  if (!GSV_Z[key] || !map) return;
+  var def = GSV_BY[key];
+  if (!def || !map) return;
   gsvWant[key] = !!on;
   if (!on) { if (gsvLayers[key] && map.hasLayer(gsvLayers[key])) map.removeLayer(gsvLayers[key]); gsvSync(); writeHash(); return; }
+  if (def[2] === 'img') {
+    if (!gsvLayers[key]) gsvLayers[key] = imgBuild(key);
+    if (!map.hasLayer(gsvLayers[key])) gsvLayers[key].addTo(map);
+    gsvSync(); writeHash(); return;
+  }
   gsvSync(); writeHash();
-  gsvLoad(function (ok) {
+  gsvLoad(def[3], function (ok) {
     if (ok && gsvWant[key]) {
       if (!gsvLayers[key]) gsvLayers[key] = gsvBuild(key);
       if (gsvLayers[key] && !map.hasLayer(gsvLayers[key])) gsvLayers[key].addTo(map);
@@ -1382,24 +1495,29 @@ function setGsv(key, on) {
     gsvSync();
   });
 }
-function gsvRestyle(key) { if (gsvLayers[key]) gsvLayers[key].setStyle(function (f) { return gsvStyle(key, f); }); }
+function gsvRestyle(key) { if (gsvLayers[key] && GSV_BY[key][2] !== 'img') gsvLayers[key].setStyle(function (f) { return gsvStyle(key, f); }); }
 function gsvSync() {
   var box = $('lggsvlist'); if (!box) return;
   GSV_KEYS.forEach(function (k) {
     var b = box.querySelector('[data-gsv="' + k[0] + '"]'); if (!b) return;
-    var want = !!gsvWant[k[0]];
+    var want = !!gsvWant[k[0]], st = loadState[k[3]];
     b.setAttribute('aria-checked', String(want));
-    b.setAttribute('aria-busy', String(want && gsvState === 'loading'));
-    b.querySelector('.gstat').textContent = want && gsvState === 'loading' ? ' loading…' : want && gsvState === 'error' ? ' could not load' : '';
+    b.setAttribute('aria-busy', String(want && st === 'loading'));
+    b.querySelector('.gstat').textContent = want && st === 'loading' ? ' loading…' : want && st === 'error' ? ' could not load' : '';
+    Array.prototype.forEach.call(b.parentNode.querySelectorAll('.oprow, .imgkey'), function (el) { el.hidden = !want; });
   });
-  $('lggeo').hidden = $('lggeo').previousElementSibling.hidden = !gsvWant.geology;
+  $('lggeo').hidden = !gsvWant.geology;
   lgSecSync();
-  if (gsvState === 'ready' && !gsvGeoBuilt && window.GSV_DATA) {
+  if (!gsvGeoBuilt && window.GSV_DATA) {
     gsvGeoBuilt = true;
     $('lggeolist').innerHTML = arr(window.GSV_DATA.geology_groups).map(function (g) { return '<li><span class="sw" style="--c:' + esc(g.fill) + '"></span><span>' + esc(g.group) + '</span></li>'; }).join('');
   }
 }
 function gsvPanelFill() {
+  var G2 = window.GSV2_DATA;
+  if (G2) Array.prototype.forEach.call(document.querySelectorAll('[data-gsvn]'), function (el) {
+    var l = G2.layers && G2.layers[el.getAttribute('data-gsvn')]; if (l) el.textContent = l.count + ' features';
+  });
   var G = window.GSV_DATA; if (!G) return;
   var asof = G.generated ? new Date(G.generated + 'T00:00:00Z') : null;
   if (asof && !isNaN(asof)) {
@@ -1420,9 +1538,17 @@ function gsvPanelFill() {
 }
 function buildGsvSwitches() {
   var box = $('lggsvlist'), h = '';
-  GSV_KEYS.forEach(function (k) {
-    h += '<div class="lyr"><button class="switch" type="button" role="switch" aria-checked="false" data-ovs="gsv:' + k[0] + '" data-gsv="' + k[0] + '"><span class="trk"></span><span class="sw gsvsw ' + k[2] + '" style="--c:var(--gsv-' + k[0] + ')"></span><span>' + esc(k[1]) + '<span class="gstat"></span></span></button>' +
-      (k[0] === 'geology' ? opRow('gsv:geology', k[1], gsvGeoOp) + '<div id="lggeo" hidden><ul id="lggeolist" aria-label="Geology colours"></ul></div>' : '') + '</div>';
+  var SWATCH = { magnetics: 'linear-gradient(90deg, #00224e, #7c7b78, #fee838)', gravity: 'linear-gradient(90deg, #00224e, #7c7b78, #fee838)', radiometrics: 'linear-gradient(135deg, #e03030, #20b040, #2a5cff)' };
+  GSV_GROUPS.forEach(function (g) {
+    h += '<p class="lgdh">' + esc(g[1]) + '</p>';
+    GSV_KEYS.forEach(function (k) {
+      if (k[4] !== g[0]) return;
+      var sw = k[2] === 'img' ? 'background:' + SWATCH[k[0]] : '--c:var(--gsv-' + k[0] + ')';
+      h += '<div class="lyr"><button class="switch" type="button" role="switch" aria-checked="false" data-ovs="gsv:' + k[0] + '" data-gsv="' + k[0] + '"><span class="trk"></span><span class="sw gsvsw ' + k[2] + '" style="' + sw + '"></span><span>' + esc(k[1]) + '<span class="gstat"></span></span></button>' +
+        (DL_OP[k[0]] != null ? opRow('gsv:' + k[0], k[1], dlOpOf(k[0])) : '') +
+        (k[0] === 'geology' ? '<div id="lggeo" hidden><ul id="lggeolist" aria-label="Geology colours"></ul></div>' : '') +
+        (IMG_KEY[k[0]] ? '<div class="imgkey" hidden>' + IMG_KEY[k[0]] + '</div>' : '') + '</div>';
+    });
   });
   box.innerHTML = h;
   box.addEventListener('click', function (e) {
@@ -1713,7 +1839,7 @@ function initMap() {
     $('map').classList.toggle('bm-small', z < 13); $('map').classList.toggle('bm-mid', z < 14);
   }
   dark.addTo(map); map.on('zoomend', restyleBasemap); map.on('baselayerchange', function () { if (map.hasLayer(dark)) restyleBasemap(); else if (map.hasLayer(bmLabels)) map.removeLayer(bmLabels); }); restyleBasemap();
-  map.attributionControl.addAttribution('Basemap data &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors (bundled offline)');
+  map.attributionControl.addAttribution('&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors');
   var sat = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, attribution: 'Tiles &copy; Esri &mdash; Source: Esri, Maxar, Earthstar Geographics' });
   var topo = L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', { subdomains: 'abc', maxZoom: 17, attribution: 'Map data &copy; OpenStreetMap contributors, SRTM | Style &copy; <a href="https://opentopomap.org">OpenTopoMap</a> (CC-BY-SA)' });
   // Hillshade relief sits below the historical overlays so claims and maps stay legible.
@@ -2478,7 +2604,9 @@ function writeHash() {
   if (state.sel != null) p.push('sel=' + encodeURIComponent(state.sel));
   if (curBase !== 'dark') p.push('base=' + curBase);
   if (curBase !== 'dark' && baseOpOf(curBase) !== BASE_OP) p.push('bop=' + baseOpOf(curBase));
-  if (gsvGeoOp !== GEO_OP) p.push('gop=' + gsvGeoOp);
+  if (dlOpOf('geology') !== GEO_OP) p.push('gop=' + dlOpOf('geology'));
+  var lop = Object.keys(DL_OP).filter(function (k) { return k !== 'geology' && dlOpOf(k) !== DL_OP[k]; });
+  if (lop.length) p.push('lop=' + lop.map(function (k) { return k + ':' + dlOpOf(k); }).join(','));
   var gk = GSV_KEYS.filter(function (k) { return gsvWant[k[0]]; }).map(function (k) { return k[0]; });
   if (gk.length) p.push('gsv=' + gk.join(','));
   var act = activeOverlays();
@@ -2493,8 +2621,9 @@ function readHash() {
     if (k === 'tab' && TABS.indexOf(v) >= 0) TAB = v;
     else if (k === 'ov') list.forEach(function (x) { var q = x.split(':'); if (q[0]) initOv.push(q[0]); if (q[1] != null && q[1] !== '' && isFinite(+q[1])) ovOp[q[0]] = clampPct(q[1]); });
     else if (k === 'bop') { if (v !== '' && isFinite(+v)) bop = clampPct(v); }
-    else if (k === 'gop') { if (v !== '' && isFinite(+v)) gsvGeoOp = clampPct(v); }
-    else if (k === 'gsv') list.forEach(function (x) { if (GSV_Z[x] && initGsv.indexOf(x) < 0) initGsv.push(x); });
+    else if (k === 'gop') { if (v !== '' && isFinite(+v)) dlOp.geology = clampPct(v); }
+    else if (k === 'lop') list.forEach(function (x) { var q = x.split(':'); if (DL_OP.hasOwnProperty(q[0]) && q[1] !== '' && isFinite(+q[1])) dlOp[q[0]] = clampPct(q[1]); });
+    else if (k === 'gsv') list.forEach(function (x) { if (GSV_BY.hasOwnProperty(x) && initGsv.indexOf(x) < 0) initGsv.push(x); });
     else if (k === 'base') { if (v === 'sat' || v === 'topo') initBase = v; }
     else if (k === 'brush') { var m = v.match(/^(\d{4})-(\d{4})$/); if (m && +m[2] > +m[1]) state.brush = { a: +m[1], b: +m[2] }; }
     else if (k === 'type') list.forEach(function (x) { state.type.add(x); });
@@ -2528,7 +2657,7 @@ function showTab(t) {
   $('tabtools').hidden = t !== 'map'; if (t !== 'map') setDrawer(false);
   if (t === 'map') { layoutFloats(); if (map) map.invalidateSize(); renderTimeline(); }
   if (t === 'report') updateToc();
-  if (t === 'geology') gsvLoad(function () { gsvPanelFill(); });
+  if (t === 'geology') gsvLoad('gsv', function () { gsvPanelFill(); });
   writeHash();
 }
 $('tabs').addEventListener('click', function (e) {
