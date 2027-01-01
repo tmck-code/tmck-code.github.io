@@ -1,0 +1,1036 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A safer internet for your kids — 2026 family cyber guide</title>
+<meta name="description" content="What the 2026 reports say about online risks for young children, and a plain-English guide to buying and setting up a UniFi Express 7 to keep two kids' iPads safer at home.">
+<meta name="theme-color" content="#F4F7FB">
+<meta property="og:title" content="A safer internet for your kids">
+<meta property="og:description" content="The risks, the numbers from 2026, and how one small router can put a guard at the front door.">
+<meta property="og:type" content="article">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23FFC43D'/%3E%3Cpath d='M14 31 32 16l18 15v17a3 3 0 0 1-3 3H17a3 3 0 0 1-3-3Z' fill='%23fff' stroke='%2312233D' stroke-width='4' stroke-linejoin='round'/%3E%3Cpath d='M32 26l10 4v6c0 6-4 10-10 12-6-2-10-6-10-12v-6Z' fill='%23178A63' stroke='%2312233D' stroke-width='3' stroke-linejoin='round'/%3E%3Cpath d='m27.5 36 3 3 6-7' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preload" href="assets/fonts/bricolage-400_800.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/atkinson-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<!-- Icon sprite -->
+<svg class="sprite" aria-hidden="true" focusable="false" width="0" height="0">
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 20 6v6c0 5-3.4 8.2-8 9.4C7.4 20.2 4 17 4 12V6l8-3Z"/><path d="m8.6 12.1 2.4 2.4 4.5-5"/></symbol>
+  <symbol id="i-wifi" viewBox="0 0 24 24"><path d="M3.5 9.5a13 13 0 0 1 17 0"/><path d="M6.6 13a8.5 8.5 0 0 1 10.8 0"/><path d="M9.7 16.4a4 4 0 0 1 4.6 0"/><circle cx="12" cy="19.4" r=".8" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.8 2H4.2l1.8-2Z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></symbol>
+  <symbol id="i-zone" viewBox="0 0 24 24"><rect x="3" y="5" width="6.5" height="14" rx="2"/><rect x="14.5" y="5" width="6.5" height="14" rx="2"/><path d="M12 4v16" stroke-dasharray="2 3"/></symbol>
+  <symbol id="i-apps" viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="2"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="2"/><path d="m13.8 14.1 5.9 5.9m0-5.9-5.9 5.9"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3.5c.8 4.8 3.2 7.2 8 8-4.8.8-7.2 3.2-8 8-.8-4.8-3.2-7.2-8-8 4.8-.8 7.2-3.2 8-8Z"/></symbol>
+  <symbol id="i-bug" viewBox="0 0 24 24"><rect x="7.5" y="8" width="9" height="11" rx="4.5"/><path d="M9 19.5 7 22m8-2.5 2 2.5M7.5 12H3.5m17 0h-4M8 8.5 6 6m10 2.5L18 6m-9 3.5V11m6-1.5V11"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5.5h16v10H11l-4.5 3.5v-3.5H4Z"/><path d="M8 9.5h8m-8 3h5"/></symbol>
+  <symbol id="i-router" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="8" rx="3"/><path d="M7 15h2m7 0h1M8 8a5.7 5.7 0 0 1 8 0M5.5 5.3a9.2 9.2 0 0 1 13 0"/></symbol>
+  <symbol id="i-tablet" viewBox="0 0 24 24"><rect x="5.5" y="3" width="13" height="18" rx="2.5"/><path d="M11 17.6h2"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8.2 8.2 0 1 0 10 10Z"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><rect x="7" y="2.8" width="10" height="18.4" rx="2.5"/><path d="M11 18.2h2"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5m0-8.2v.2"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 4 21 19.5H3L12 4Z"/><path d="M12 9.5v4.5m0 2.2v.2"/></symbol>
+  <symbol id="i-reset" viewBox="0 0 24 24"><path d="M5 8.5V4.5m0 4h4M5.3 8.3A8 8 0 1 1 4 12"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M3.8 12h16.4M12 3.5c2.4 2.4 3.6 5.2 3.6 8.5s-1.2 6.1-3.6 8.5c-2.4-2.4-3.6-5.2-3.6-8.5S9.6 5.9 12 3.5Z"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="m3.5 11 8.5-7 8.5 7v8a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 19Z"/><path d="M9.5 20.5v-6h5v6"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3.5 2.7 5.5 6 .9-4.3 4.2 1 6-5.4-2.8-5.4 2.8 1-6L3.3 9.9l6-.9L12 3.5Z"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.8 12S6.2 5.8 12 5.8 21.2 12 21.2 12 17.8 18.2 12 18.2 2.8 12 2.8 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+</svg>
+
+<header class="site-head" id="siteHead">
+  <div class="site-head-in">
+    <a class="brand" href="#top" aria-label="Family internet guide, back to top">
+      <span class="brand-mark" aria-hidden="true"><svg class="icon"><use href="#i-home"/></svg></span>
+      <span>Family internet guide</span>
+    </a>
+    <nav class="head-nav" aria-label="On this page">
+      <a href="#numbers">The numbers</a>
+      <a href="#risks">The risks</a>
+      <a href="#router">The router</a>
+      <a href="#protections">How it works</a>
+    </nav>
+    <a class="head-cta" href="#setup">Set it up</a>
+  </div>
+  <div class="read-progress" aria-hidden="true"><i id="readBar"></i></div>
+</header>
+
+<main id="main">
+
+<!-- ============ HERO ============ -->
+<section class="hero wrap" id="top" aria-labelledby="hero-title">
+  <div class="hero-copy">
+    <p class="hero-tag"><span class="tag-dot" aria-hidden="true"></span> A 2026 guide for parents of young kids</p>
+    <h1 id="hero-title">A safer internet for your kids.</h1>
+    <p class="lede">Two young children can't spot a fake app or a sneaky link yet. A good router can stand at the front door while they learn. Here's what's happening online, and the one box we'd buy to help.</p>
+    <div class="hero-actions">
+      <a class="btn btn-primary" href="#protections"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg> See the five guards</a>
+      <a class="btn btn-ghost" href="#router">Why the UniFi Express 7</a>
+    </div>
+    <ul class="hero-facts" role="list">
+      <li><b>5</b><span>protections to switch on</span></li>
+      <li><b>1</b><span>small white box</span></li>
+      <li><b>~A$400</b><span>one-off cost</span></li>
+    </ul>
+  </div>
+
+  <div class="hero-art">
+    <svg class="hero-svg" viewBox="0 0 620 560" role="img" aria-labelledby="hero-art-title hero-art-desc">
+      <title id="hero-art-title">A house protected by a router standing at the front door</title>
+      <desc id="hero-art-desc">A coral-roofed house sits on a green hill. Outside, a cloud labelled the internet sends a bug, an 18+ popup and a chat bubble towards the house. They are stopped by a green shield labelled Cloudflare 1.1.1.3. Inside the house, two smiling tablets sit in a Kids Wi-Fi zone, connected to a small white UniFi Express 7 router. A clock sticker reads 7:30 pm.</desc>
+      <defs>
+        <clipPath id="heroClip"><rect x="0" y="0" width="620" height="560" rx="38"/></clipPath>
+      </defs>
+      <g clip-path="url(#heroClip)">
+        <rect width="620" height="560" fill="#CFE4FF"/>
+        <!-- decorative sky shapes -->
+        <circle cx="520" cy="286" r="210" fill="#E3F0FF"/>
+        <circle cx="96" cy="474" r="120" fill="#BFD9FA" opacity=".55"/>
+        <g stroke="#9FBEE8" stroke-width="4" stroke-linecap="round">
+          <path d="M566 190v14M559 197h14"/>
+          <path d="M244 52v12M238 58h12"/>
+          <path d="M26 426v12M20 432h12"/>
+          <path d="M584 376v12M578 382h12"/>
+        </g>
+        <!-- sun -->
+        <g transform="translate(558,84)">
+          <g stroke="#12233D" stroke-width="4" stroke-linecap="round">
+            <path d="M0-46v-12M0 46v12M-46 0h-12M46 0h12M-33-33l-9-9M33 33l9 9M33-33l9-9M-33 33l-9 9"/>
+          </g>
+          <circle r="32" fill="#FFC43D" stroke="#12233D" stroke-width="5"/>
+        </g>
+        <!-- ground -->
+        <path d="M-20 492 C 120 452 260 482 380 476 C 470 472 550 458 640 478 L640 580 L-20 580 Z" fill="#A7E2CD" stroke="#12233D" stroke-width="5"/>
+        <!-- little trees -->
+        <g transform="translate(58,448)">
+          <rect x="-5" y="8" width="10" height="36" rx="4" fill="#B7723F" stroke="#12233D" stroke-width="4"/>
+          <path d="M0-34c28 12 28 44 0 46-28-2-28-34 0-46Z" fill="#1B9A75" stroke="#12233D" stroke-width="4"/>
+        </g>
+        <g transform="translate(570,458)">
+          <rect x="-5" y="8" width="10" height="32" rx="4" fill="#B7723F" stroke="#12233D" stroke-width="4"/>
+          <path d="M0-30c24 10 24 38 0 40-24-2-24-30 0-40Z" fill="#1B9A75" stroke="#12233D" stroke-width="4"/>
+        </g>
+
+        <!-- clock sticker -->
+        <g transform="translate(322,54)">
+          <rect x="-120" y="-23" width="240" height="46" rx="23" fill="#FFFFFF" stroke="#12233D" stroke-width="4"/>
+          <circle cx="-91" cy="0" r="13" fill="#FFC43D" stroke="#12233D" stroke-width="3"/>
+          <path d="M-91-7v7l5 3" fill="none" stroke="#12233D" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+          <text x="13" y="7" text-anchor="middle" font-size="20" font-weight="800" fill="#12233D">7:30 pm, Wi-Fi off</text>
+        </g>
+
+        <!-- house shield bubble behind -->
+        <path d="M330 142 L520 232 V360 C520 448 438 508 330 538 C222 508 140 448 140 360 V232 Z" fill="#FFFFFF" opacity=".34" stroke="#178A63" stroke-width="5" stroke-dasharray="10 12" stroke-linecap="round"/>
+        <!-- house -->
+        <g>
+          <rect x="432" y="176" width="36" height="86" rx="4" fill="#FFFDF7" stroke="#12233D" stroke-width="5"/>
+          <path d="M146 286 L330 126 L514 286 Z" fill="#FF6B57" stroke="#12233D" stroke-width="6" stroke-linejoin="round"/>
+          <rect x="180" y="284" width="300" height="212" rx="12" fill="#FFFDF7" stroke="#12233D" stroke-width="6"/>
+          <!-- left window -->
+          <circle cx="232" cy="330" r="27" fill="#CFE4FF" stroke="#12233D" stroke-width="5"/>
+          <path d="M232 303v54M205 330h54" stroke="#12233D" stroke-width="4"/>
+          <!-- kids zone cutaway -->
+          <rect x="322" y="302" width="146" height="180" rx="20" fill="#F2EDFF" fill-opacity=".78" stroke="#7C5CE6" stroke-width="4" stroke-dasharray="7 8"/>
+          <g transform="translate(360,307)">
+            <rect width="70" height="28" rx="14" fill="#7C5CE6"/>
+            <text x="35" y="20" text-anchor="middle" font-size="15" font-weight="800" fill="#FFFFFF">Kids Wi-Fi</text>
+          </g>
+          <!-- shelf -->
+          <path d="M340 432h112" stroke="#12233D" stroke-width="5" stroke-linecap="round"/>
+          <!-- tablet 1 -->
+          <g transform="translate(338,342) rotate(-4 24 34)">
+            <rect width="52" height="72" rx="12" fill="#D9CDFB" stroke="#12233D" stroke-width="4.5"/>
+            <rect x="7" y="9" width="38" height="46" rx="4" fill="#FFFFFF" stroke="#12233D" stroke-width="3"/>
+            <circle cx="20" cy="28" r="3" fill="#12233D"/><circle cx="32" cy="28" r="3" fill="#12233D"/>
+            <path d="M19 37c4 5 10 5 14 0" fill="none" stroke="#12233D" stroke-width="3" stroke-linecap="round"/>
+            <circle cx="26" cy="63" r="2.5" fill="#12233D"/>
+          </g>
+          <!-- tablet 2 -->
+          <g transform="translate(402,348) rotate(5 24 34)">
+            <rect width="52" height="72" rx="12" fill="#FFD66B" stroke="#12233D" stroke-width="4.5"/>
+            <rect x="7" y="9" width="38" height="46" rx="4" fill="#FFFFFF" stroke="#12233D" stroke-width="3"/>
+            <circle cx="20" cy="28" r="3" fill="#12233D"/><circle cx="32" cy="28" r="3" fill="#12233D"/>
+            <path d="M19 37c4 5 10 5 14 0" fill="none" stroke="#12233D" stroke-width="3" stroke-linecap="round"/>
+            <circle cx="26" cy="63" r="2.5" fill="#12233D"/>
+          </g>
+          <!-- wifi from router to tablets -->
+          <g fill="none" stroke="#178A63" stroke-width="4" stroke-linecap="round">
+            <path d="M410 452c14-10 26-24 34-38"/>
+            <path d="M422 456c12-8 22-20 30-32" opacity=".55"/>
+          </g>
+        </g>
+
+        <!-- router at the door -->
+        <g transform="translate(262,438)">
+          <ellipse cx="75" cy="70" rx="88" ry="14" fill="#12233D" opacity=".16"/>
+          <rect x="0" y="0" width="150" height="60" rx="18" fill="#FFFFFF" stroke="#12233D" stroke-width="5.5"/>
+          <rect x="55" y="17" width="40" height="22" rx="11" fill="#12233D"/>
+          <circle cx="66" cy="28" r="3" fill="#6FE0B2"/>
+          <path d="M76 28h10" stroke="#6FE0B2" stroke-width="3" stroke-linecap="round"/>
+          <text x="75" y="51" text-anchor="middle" font-size="12" font-weight="800" fill="#12233D" letter-spacing=".04em">UX7</text>
+        </g>
+
+        <!-- internet cloud + threats -->
+        <g transform="translate(14,22)">
+          <path d="M28 93 A25 25 0 0 1 53 68 A36 36 0 0 1 121 56 A28 28 0 0 1 166 82 A22 22 0 0 1 160 126 L36 126 A25 25 0 0 1 28 93 Z" fill="#FFFFFF" stroke="#12233D" stroke-width="5" stroke-linejoin="round"/>
+          <text x="95" y="102" text-anchor="middle" font-size="21" font-weight="800" fill="#12233D">the internet</text>
+        </g>
+        <g fill="none" stroke="#12233D" stroke-width="4" stroke-linecap="round" stroke-dasharray="2 10">
+          <path d="M184 140 C 222 170 246 250 248 322"/>
+        </g>
+        <!-- bug -->
+        <g transform="translate(92,200)">
+          <path d="M-16-20l-7-8M16-20l7-8" stroke="#12233D" stroke-width="4" stroke-linecap="round"/>
+          <circle r="23" fill="#FF5A47" stroke="#12233D" stroke-width="4.5"/>
+          <circle cx="-8" cy="-4" r="4" fill="#FFFFFF"/><circle cx="8" cy="-4" r="4" fill="#FFFFFF"/>
+          <circle cx="-8" cy="-4" r="1.8" fill="#12233D"/><circle cx="8" cy="-4" r="1.8" fill="#12233D"/>
+          <path d="M-7 9c4-4 10-4 14 0" fill="none" stroke="#12233D" stroke-width="3.5" stroke-linecap="round"/>
+        </g>
+        <!-- 18+ popup -->
+        <g transform="translate(128,268) rotate(-5)">
+          <rect x="-30" y="-22" width="60" height="44" rx="12" fill="#B9A5F5" stroke="#12233D" stroke-width="4.5"/>
+          <text x="0" y="7" text-anchor="middle" font-size="20" font-weight="800" fill="#12233D">18+</text>
+        </g>
+        <!-- chat bubble -->
+        <g transform="translate(58,340) rotate(-3)">
+          <path d="M-28-20h56a10 10 0 0 1 10 10v20a10 10 0 0 1-10 10H0l-13 13V20h-15a10 10 0 0 1-10-10v-20a10 10 0 0 1 10-10Z" fill="#FFC43D" stroke="#12233D" stroke-width="4.5" stroke-linejoin="round"/>
+          <text x="2" y="8" text-anchor="middle" font-size="19" font-weight="800" fill="#12233D">hi!</text>
+        </g>
+
+        <!-- shield gate -->
+        <g transform="translate(252,336)">
+          <circle cx="0" cy="0" r="57" fill="#FFFFFF" opacity=".72"/>
+          <path d="M0-50 38-37v26c0 21-16 36-38 46-22-10-38-25-38-46v-26Z" fill="#178A63" stroke="#12233D" stroke-width="5.5" stroke-linejoin="round"/>
+          <path d="m-14-6 10 10 20-22" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+          <g transform="translate(0,72)">
+            <rect x="-56" y="-16" width="112" height="32" rx="16" fill="#12233D"/>
+            <text x="0" y="6" text-anchor="middle" font-size="17" font-weight="800" fill="#FFFFFF">1.1.1.3</text>
+          </g>
+        </g>
+        <!-- blocked sticker -->
+        <g transform="translate(130,390) rotate(-7)">
+          <rect x="-46" y="-18" width="92" height="36" rx="10" fill="#FF5A47" stroke="#12233D" stroke-width="4"/>
+          <text x="0" y="6" text-anchor="middle" font-size="18" font-weight="800" fill="#12233D">Blocked</text>
+        </g>
+        <!-- alert bell badge -->
+        <g transform="translate(501,214)">
+          <circle r="27" fill="#FFC43D" stroke="#12233D" stroke-width="4.5"/>
+          <path d="M0-13c-7 0-11 5-11 12v5l-4 5h30l-4-5v-5c0-7-4-12-11-12Zm-4 25a4.5 4.5 0 0 0 8 0Z" fill="#12233D"/>
+          <circle cx="17" cy="-17" r="7" fill="#FF5A47" stroke="#12233D" stroke-width="3"/>
+        </g>
+      </g>
+    </svg>
+  </div>
+</section>
+
+<!-- ============ NUMBERS ============ -->
+<section class="numbers" id="numbers" aria-labelledby="numbers-title">
+  <div class="wrap">
+    <header class="sec-head sec-head-light">
+      <span class="sec-mark" aria-hidden="true"><svg class="icon"><use href="#i-globe"/></svg></span>
+      <h2 id="numbers-title">What 2026’s reports told us.</h2>
+      <p>The latest worldwide reports agree on the direction: more attacks, more convincing fakes, and more of them arriving on a phone or tablet. Here are the numbers that matter at home.</p>
+    </header>
+
+    <div class="stat-grid">
+      <article class="stat stat-wide">
+        <div class="stat-head">
+          <p class="stat-big">1.24 million</p>
+          <p class="stat-label">phishing attacks recorded in one quarter</p>
+        </div>
+        <figure class="bar-chart" aria-label="Phishing attacks reported to APWG by quarter: Q4 2025, 853,244; Q1 2026, 971,181; Q2 2026, 1,069,681; Q3 2026, 1,241,471.">
+          <div class="bars" aria-hidden="true">
+            <div class="bar-col"><span class="bar-val">853k</span><span class="bar" style="--h:68.7%"></span><span class="bar-lab">Q4 2025</span></div>
+            <div class="bar-col"><span class="bar-val">971k</span><span class="bar" style="--h:78.2%"></span><span class="bar-lab">Q1 2026</span></div>
+            <div class="bar-col"><span class="bar-val">1.07m</span><span class="bar" style="--h:86.1%"></span><span class="bar-lab">Q2 2026</span></div>
+            <div class="bar-col is-hot"><span class="bar-val">1.24m</span><span class="bar" style="--h:100%"></span><span class="bar-lab">Q3 2026</span></div>
+          </div>
+        </figure>
+        <p class="stat-note"><b>Q3 2026 was the highest quarterly count in more than two years.</b> A phishing site is a fake login page built to steal a password or card number. <a href="#src-apwg">APWG</a></p>
+      </article>
+
+      <article class="stat stat-donut">
+        <div class="donut-wrap">
+          <div class="donut" role="img" aria-label="48 percent: the share of breaches that involved ransomware"><b>48%</b></div>
+          <div class="stat-head">
+            <p class="stat-label">of confirmed data breaches involved ransomware</p>
+          </div>
+        </div>
+        <p class="stat-note">Ransomware scrambles a company's files and demands money to unlock them. About half of breaches now involve it, up from 44% a year earlier. <a href="#src-verizon">Verizon DBIR</a></p>
+      </article>
+
+      <article class="stat">
+        <div class="waffle" id="waffleBypass" role="img" aria-label="41 out of every 100 children aged 8 to 17 in the UK said they had tried to get around parental controls or restrictions."></div>
+        <p class="stat-big stat-big-md">41 in 100</p>
+        <p class="stat-label">UK kids aged 8–17 have tried to get around parental controls</p>
+        <p class="stat-note">In the same survey, 91% of parents said they used controls or monitoring tools. Controls are a speed bump, not a wall. <a href="#src-ico">ICO</a></p>
+      </article>
+
+      <article class="stat">
+        <div class="pair-bars" role="img" aria-label="97 percent of Australian children aged 3 to 10 have been online; 57 percent have at least one internet-connected device of their own.">
+          <div class="pair">
+            <div class="pair-top"><span>Been online</span><b>97%</b></div>
+            <div class="track"><i style="--w:97%"></i></div>
+          </div>
+          <div class="pair">
+            <div class="pair-top"><span>Own a device</span><b>57%</b></div>
+            <div class="track track-alt"><i style="--w:57%"></i></div>
+          </div>
+        </div>
+        <p class="stat-label">of Australian 3–10-year-olds have been online; most have a device of their own</p>
+        <p class="stat-note">Parents also said online activity crowded out other things (48%), caused conflict at home (22%) and exposed their child to age-inappropriate content (22%). <a href="#src-esafety">eSafety</a></p>
+      </article>
+
+      <article class="stat">
+        <div class="apps-viz" aria-hidden="true">
+          <div class="app-tile"><span></span><span></span><span></span><span></span></div>
+          <div class="app-tile app-tile-bad"><svg class="icon"><use href="#i-bug"/></svg></div>
+          <div class="app-tile"><span></span><span></span><span></span><span></span></div>
+        </div>
+        <div class="stat-inline"><p class="stat-big stat-big-md">215</p><span class="pill pill-coral">~10 million installs</span></div>
+        <p class="stat-label">malicious Android apps found on Google Play in one year</p>
+        <p class="stat-note">Some looked harmless, then turned nasty in a later update. Mobile malware tied to banking and tap-to-pay fraud rose 176.5%. <a href="#src-zscaler">Zscaler ThreatLabz</a></p>
+      </article>
+    </div>
+
+    <div class="also" role="group" aria-label="More findings from the 2026 reports">
+      <div class="also-item">
+        <b>US$4.99m</b>
+        <p>Average cost of a data breach in 2026, a record high and 12% more than last year. <a href="#src-ibm">IBM</a></p>
+      </div>
+      <div class="also-item">
+        <b>56%</b>
+        <p>Increase in AI-driven attacks, led by deepfake impersonation and AI-written malware. <a href="#src-ibm">IBM</a></p>
+      </div>
+      <div class="also-item">
+        <b>US$20.9b</b>
+        <p>Lost by Americans to cybercrime in 2025, from just over a million complaints to the FBI. Phishing was the most reported crime. <a href="#src-ic3">FBI IC3</a></p>
+      </div>
+      <div class="also-item">
+        <b>64%</b>
+        <p>Of US parents whose kids play chat-enabled games say their child has talked with a stranger there. <a href="#src-norton">Norton</a></p>
+      </div>
+    </div>
+    <p class="fine fine-light">Figures come from reports published in 2026, using the latest data available when each was written. Global unless a country is named. Links are in <a href="#sources">the sources list</a>.</p>
+  </div>
+</section>
+
+<!-- ============ RISKS ============ -->
+<section class="risks wrap" id="risks" aria-labelledby="risks-title">
+  <header class="sec-head">
+    <span class="sec-mark sec-mark-sun" aria-hidden="true"><svg class="icon"><use href="#i-alert"/></svg></span>
+    <h2 id="risks-title">It usually starts with one tap.</h2>
+    <p>Most young children don't go looking for trouble. They tap a colourful button, install the wrong “free” game, or answer a friendly message. These are the three paths to watch.</p>
+  </header>
+
+  <div class="risk-grid">
+    <article class="risk risk-sun">
+      <div class="risk-art" aria-hidden="true">
+        <svg viewBox="0 0 340 190">
+          <g transform="translate(28,25) rotate(-4 80 65)">
+            <rect width="160" height="122" rx="18" fill="#FFFFFF" stroke="#12233D" stroke-width="5"/>
+            <rect x="13" y="14" width="134" height="88" rx="7" fill="#FFF7DF" stroke="#12233D" stroke-width="3.5"/>
+            <rect x="30" y="36" width="100" height="40" rx="20" fill="#FF5A47" stroke="#12233D" stroke-width="3.5"/>
+            <text x="80" y="62" text-anchor="middle" font-size="18" font-weight="800" fill="#12233D">Free skin!</text>
+            <circle cx="134" cy="95" r="7" fill="#FFC43D" stroke="#12233D" stroke-width="3"/>
+            <circle cx="53" cy="95" r="28" fill="none" stroke="#12233D" stroke-width="3" opacity=".35"/>
+            <circle cx="53" cy="95" r="17" fill="none" stroke="#12233D" stroke-width="3" opacity=".55"/>
+          </g>
+          <path d="M192 78c16-18 34-20 50-8" fill="none" stroke="#12233D" stroke-width="4" stroke-linecap="round" stroke-dasharray="2 9"/>
+          <g transform="translate(266,64)">
+            <path d="M-15-21l-7-8M15-21l7-8" stroke="#12233D" stroke-width="4" stroke-linecap="round"/>
+            <circle r="24" fill="#FF5A47" stroke="#12233D" stroke-width="5"/>
+            <circle cx="-8" cy="-5" r="4.5" fill="#FFFFFF"/><circle cx="8" cy="-5" r="4.5" fill="#FFFFFF"/>
+            <circle cx="-8" cy="-5" r="2" fill="#12233D"/><circle cx="8" cy="-5" r="2" fill="#12233D"/>
+            <path d="M-8 9c5-4 11-4 16 0" fill="none" stroke="#12233D" stroke-width="3.5" stroke-linecap="round"/>
+          </g>
+          <g transform="translate(252,148) rotate(-4)">
+            <rect x="-42" y="-16" width="84" height="32" rx="10" fill="#12233D"/>
+            <text x="0" y="5" text-anchor="middle" font-size="15" font-weight="800" fill="#FFFFFF">1 tap</text>
+          </g>
+        </svg>
+      </div>
+      <div class="risk-body">
+        <span class="risk-tag">Bad websites</span>
+        <h3>The wrong tap</h3>
+        <p>A game site, video ad or pop-up offers a free skin, a prize or “you won”. One tap opens a fake login or a page that tries to install something. It looks like the game, so a six-year-old has no reason to doubt it.</p>
+        <p class="risk-guard"><span class="guard-icon"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg></span><span><b>Mostly caught by</b> Cloudflare at the door and Safe Search.</span></p>
+      </div>
+    </article>
+
+    <article class="risk risk-lilac">
+      <div class="risk-art" aria-hidden="true">
+        <svg viewBox="0 0 340 190">
+          <g transform="translate(34,28)">
+            <rect width="106" height="106" rx="26" fill="#FFFFFF" stroke="#12233D" stroke-width="5"/>
+            <path d="M53 22c11 0 19 8 19 18 0 6-3 10-7 13 9 5 15 15 15 27H26c0-12 6-22 15-27-4-3-7-7-7-13 0-10 8-18 19-18Z" fill="#B9A5F5" stroke="#12233D" stroke-width="4" stroke-linejoin="round"/>
+            <circle cx="45" cy="40" r="3" fill="#12233D"/><circle cx="61" cy="40" r="3" fill="#12233D"/>
+            <path d="M46 49c4 4 10 4 14 0" fill="none" stroke="#12233D" stroke-width="3.5" stroke-linecap="round"/>
+            <g transform="translate(98,98)">
+              <circle r="24" fill="#FF5A47" stroke="#12233D" stroke-width="5"/>
+              <path d="M0-12v14m0 7v.5" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"/>
+            </g>
+          </g>
+          <g transform="translate(172,52)">
+            <rect width="128" height="46" rx="23" fill="#12233D"/>
+            <text x="64" y="30" text-anchor="middle" font-size="19" font-weight="800" fill="#FFFFFF">Install</text>
+          </g>
+          <text x="236" y="120" text-anchor="middle" font-size="16" font-weight="700" fill="#12233D">looks like a game</text>
+          <path d="M246 130c12 18 22 28 36 34" fill="none" stroke="#12233D" stroke-width="4" stroke-linecap="round" stroke-dasharray="2 9"/>
+          <g transform="translate(292,158)">
+            <circle r="20" fill="#FF5A47" stroke="#12233D" stroke-width="4.5"/>
+            <circle cx="-7" cy="-4" r="3.5" fill="#FFFFFF"/><circle cx="7" cy="-4" r="3.5" fill="#FFFFFF"/>
+            <path d="M-6 8c4-4 8-4 12 0" fill="none" stroke="#12233D" stroke-width="3" stroke-linecap="round"/>
+          </g>
+        </svg>
+      </div>
+      <div class="risk-body">
+        <span class="risk-tag">Sneaky installs</span>
+        <h3>The “free” game</h3>
+        <p>A mod, a “watch anything” app or a game that isn't in the App Store asks to install a profile or trust a developer. Sometimes the app is real and turns bad later. Kids tap “allow” because the button is big and green.</p>
+        <p class="risk-guard"><span class="guard-icon"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg></span><span><b>Mostly caught by</b> app rules and asking a grown-up before any install.</span></p>
+      </div>
+    </article>
+
+    <article class="risk risk-sky">
+      <div class="risk-art" aria-hidden="true">
+        <svg viewBox="0 0 340 190">
+          <g transform="translate(26,56) rotate(-5 62 42)">
+            <path d="M20 0h84c10 0 18 8 18 18v28c0 10-8 18-18 18H76l-16 16v-16H20C10 64 2 56 2 46V18C2 8 10 0 20 0Z" fill="#FFFFFF" stroke="#12233D" stroke-width="5" stroke-linejoin="round"/>
+            <rect x="24" y="19" width="18" height="26" rx="4" fill="#12233D"/>
+            <path d="M33 24v8m-4-4h8" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>
+            <circle cx="62" cy="25" r="5" fill="#FF5A47" stroke="#12233D" stroke-width="2.5"/>
+            <circle cx="78" cy="25" r="5" fill="#FFC43D" stroke="#12233D" stroke-width="2.5"/>
+            <circle cx="62" cy="41" r="5" fill="#1B9A75" stroke="#12233D" stroke-width="2.5"/>
+            <circle cx="78" cy="41" r="5" fill="#B9A5F5" stroke="#12233D" stroke-width="2.5"/>
+          </g>
+          <g transform="translate(164,20)">
+            <rect width="152" height="42" rx="16" fill="#FFFFFF" stroke="#12233D" stroke-width="4.5"/>
+            <text x="76" y="27" text-anchor="middle" font-size="17" font-weight="700" fill="#12233D">nice shot!</text>
+          </g>
+          <g transform="translate(182,74)">
+            <rect width="128" height="40" rx="16" fill="#FF5A47" stroke="#12233D" stroke-width="4.5"/>
+            <text x="64" y="26" text-anchor="middle" font-size="16" font-weight="800" fill="#12233D">got Discord?</text>
+          </g>
+          <g transform="translate(288,144)">
+            <circle r="24" fill="#B9A5F5" stroke="#12233D" stroke-width="4.5"/>
+            <circle cx="-8" cy="-5" r="3.5" fill="#12233D"/><circle cx="8" cy="-5" r="3.5" fill="#12233D"/>
+            <path d="M-8 8c5 5 11 5 16 0" fill="none" stroke="#12233D" stroke-width="3.5" stroke-linecap="round"/>
+            <path d="M-20-6c10-10 30-10 40 0" fill="none" stroke="#12233D" stroke-width="4" stroke-linecap="round"/>
+          </g>
+        </svg>
+      </div>
+      <div class="risk-body">
+        <span class="risk-tag">People and AI</span>
+        <h3>The friendly stranger</h3>
+        <p>Game chat, comments and AI chatbots can be kind one minute and manipulative the next. A child may share a name, school or photo without thinking, or be asked to move to a private chat. AI makes fake friends and fake photos harder to spot.</p>
+        <p class="risk-guard"><span class="guard-icon"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg></span><span><b>Mostly caught by</b> blocking chat apps, rules about private chats, and telling a grown-up.</span></p>
+      </div>
+    </article>
+  </div>
+</section>
+
+<!-- ============ PRODUCT ============ -->
+<section class="router" id="router" aria-labelledby="router-title">
+  <div class="wrap router-grid">
+    <div class="router-stage">
+      <span class="stage-chip stage-chip-top">Wi-Fi 7</span>
+      <span class="stage-chip stage-chip-side">10G WAN + 2.5G LAN</span>
+      <div class="stage-sun" aria-hidden="true"></div>
+      <img class="product-img" src="assets/unifi-express-7.png" width="838" height="520" alt="UniFi Express 7: a small, white, rounded desktop router">
+      <span class="price-tag"><span>About</span> A$400</span>
+      <span class="stage-caption">UniFi Express 7 (UX7)</span>
+      <svg class="stage-spark stage-spark-a" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 2c2 10 8 16 18 18-10 2-16 8-18 18-2-10-8-16-18-18C12 18 18 12 20 2Z" fill="#FFC43D" stroke="#12233D" stroke-width="3" stroke-linejoin="round"/></svg>
+      <svg class="stage-spark stage-spark-b" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3v34M3 20h34" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"/></svg>
+    </div>
+
+    <div class="router-copy">
+      <p class="pick-tag"><svg class="icon" aria-hidden="true"><use href="#i-star"/></svg> Our recommendation</p>
+      <h2 id="router-title">Buy the UniFi Express 7.</h2>
+      <p class="router-lead">Put a guard at the front door of your home Wi-Fi. The UniFi Express 7 (UX7) is a Wi-Fi 7 router with a proper security gateway built in. It replaces your current router, works with your existing NBN box or modem, and is run from one app on your phone.</p>
+
+      <ul class="spec-grid" role="list">
+        <li><b>160 m²</b><span>rated coverage from one unit</span></li>
+        <li><b>300+</b><span>devices at once</span></li>
+        <li><b>Wi-Fi 7</b><span>2.4, 5 and 6 GHz</span></li>
+        <li><b>Network app</b><span>free on iPhone and Android</span></li>
+      </ul>
+
+      <h3 class="why-title">Why this one for two young kids</h3>
+      <ul class="why-list" role="list">
+        <li><span class="why-ic why-ic-lilac"><svg class="icon" aria-hidden="true"><use href="#i-zone"/></svg></span><span><b>A separate Kids Wi-Fi.</b> Only the iPads join it, and it can't see your laptops, phones or files.</span></li>
+        <li><span class="why-ic why-ic-blue"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg></span><span><b>Free Cloudflare filtering.</b> Point the router's DNS at Cloudflare for Families and known bad sites are blocked before they load.</span></li>
+        <li><span class="why-ic why-ic-coral"><svg class="icon" aria-hidden="true"><use href="#i-apps"/></svg></span><span><b>App rules and a bedtime switch.</b> Block social, chat or games you don't want, and turn the Kids Wi-Fi off at 7:30 pm automatically.</span></li>
+        <li><span class="why-ic why-ic-green"><svg class="icon" aria-hidden="true"><use href="#i-bell"/></svg></span><span><b>Alerts that come to you.</b> A push notification when a threat is blocked or a new device joins, so you don't have to keep checking.</span></li>
+      </ul>
+
+      <div class="honest">
+        <svg class="icon" aria-hidden="true"><use href="#i-info"/></svg>
+        <p><b>The honest bit:</b> UniFi has more buttons than an ISP router. You only need the seven steps below. A patient friend or local UniFi installer can do steps 1–6 for you in under an hour; show them this page.</p>
+      </div>
+      <p class="router-needs"><b>What you need:</b> the UX7, your existing NBN box or modem, a power point, and the free UniFi Network app. Optional: Ubiquiti's paid CyberSecure add-on for richer Cloudflare categories and more threat signatures. Price checked 1 January 2027; US list price is US$239. <a href="https://store.ui.com/us/en/products/ux7" target="_blank" rel="noopener">See the current listing</a>.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PROTECTIONS ============ -->
+<section class="protections" id="protections" aria-labelledby="protections-title">
+  <div class="wrap">
+    <header class="sec-head sec-head-center">
+      <span class="sec-mark sec-mark-blue" aria-hidden="true"><svg class="icon"><use href="#i-shield"/></svg></span>
+      <h2 id="protections-title">Five guards, one small box.</h2>
+      <p>Tap a guard to see what it does, where to find it in the UniFi app, and what it looks like at home. Guards 1–3 do most of the work; 4 and 5 make it liveable.</p>
+    </header>
+
+    <div class="tabs" role="tablist" aria-label="The five protections">
+      <button class="tab" role="tab" id="tab-dns" aria-controls="panel-dns" aria-selected="true" data-layer="dns" data-caption="Cloudflare filters the front door">
+        <span class="tab-num">1</span><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg><span>Cloudflare gate</span>
+      </button>
+      <button class="tab" role="tab" id="tab-zone" aria-controls="panel-zone" aria-selected="false" tabindex="-1" data-layer="zone" data-caption="The iPads sit in their own lane">
+        <span class="tab-num">2</span><svg class="icon" aria-hidden="true"><use href="#i-zone"/></svg><span>Kids zone</span>
+      </button>
+      <button class="tab" role="tab" id="tab-apps" aria-controls="panel-apps" aria-selected="false" tabindex="-1" data-layer="apps" data-caption="Chosen apps are blocked on Kids Wi-Fi">
+        <span class="tab-num">3</span><svg class="icon" aria-hidden="true"><use href="#i-apps"/></svg><span>App rules</span>
+      </button>
+      <button class="tab" role="tab" id="tab-hours" aria-controls="panel-hours" aria-selected="false" tabindex="-1" data-layer="hours" data-caption="Kids Wi-Fi switches off at 7:30 pm">
+        <span class="tab-num">4</span><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg><span>Allowed hours</span>
+      </button>
+      <button class="tab" role="tab" id="tab-alerts" aria-controls="panel-alerts" aria-selected="false" tabindex="-1" data-layer="alerts" data-caption="A quiet alert arrives on your phone">
+        <span class="tab-num">5</span><svg class="icon" aria-hidden="true"><use href="#i-bell"/></svg><span>Alerts</span>
+      </button>
+    </div>
+
+    <div class="protect-grid">
+      <div class="diorama" id="diorama" data-active="dns">
+        <div class="diorama-top">
+          <span class="live-dot" aria-hidden="true"></span>
+          <span id="dioramaCaption">Cloudflare filters the front door</span>
+        </div>
+        <svg class="diorama-svg" viewBox="0 0 640 520" role="img" aria-labelledby="diorama-title diorama-desc">
+          <title id="diorama-title">Interactive home network map</title>
+          <desc id="diorama-desc">The internet reaches a UniFi Express 7 router with a shield at the front door. Below it, a Grown-ups room with a laptop and phone sits on the left and a Kids room with two iPads sits on the right, separated by a dotted wall. The selected guard is highlighted.</desc>
+          <defs>
+            <clipPath id="dioClip"><rect width="640" height="520" rx="26"/></clipPath>
+          </defs>
+          <g clip-path="url(#dioClip)">
+            <rect width="640" height="520" fill="#EAF3FF"/>
+            <circle cx="76" cy="464" r="130" fill="#D8E9FF"/>
+            <circle cx="588" cy="70" r="120" fill="#DDEBFF"/>
+            <g stroke="#B4CCEC" stroke-width="4" stroke-linecap="round">
+              <path d="M614 470v12M608 476h12"/>
+              <path d="M20 70v12M14 76h12"/>
+              <path d="M612 198v10M607 203h10"/>
+            </g>
+
+            <!-- internet cloud -->
+            <g transform="translate(16,20)">
+              <path d="M26 84 A24 24 0 0 1 50 60 A34 34 0 0 1 116 49 A27 27 0 0 1 160 74 A22 22 0 0 1 154 118 L34 118 A24 24 0 0 1 26 84 Z" fill="#FFFFFF" stroke="#12233D" stroke-width="5" stroke-linejoin="round"/>
+              <text x="92" y="96" text-anchor="middle" font-size="20" font-weight="800" fill="#12233D">Internet</text>
+            </g>
+
+            <!-- threats -->
+            <g class="tokens">
+              <g transform="translate(56,152)">
+                <circle r="19" fill="#FF5A47" stroke="#12233D" stroke-width="4"/>
+                <circle cx="-6" cy="-4" r="3.5" fill="#fff"/><circle cx="6" cy="-4" r="3.5" fill="#fff"/>
+                <path d="M-6 8c4-4 8-4 12 0" fill="none" stroke="#12233D" stroke-width="3" stroke-linecap="round"/>
+              </g>
+              <g transform="translate(108,158)">
+                <rect x="-23" y="-17" width="46" height="34" rx="10" fill="#B9A5F5" stroke="#12233D" stroke-width="4"/>
+                <text x="0" y="6" text-anchor="middle" font-size="16" font-weight="800" fill="#12233D">18+</text>
+              </g>
+              <g transform="translate(164,157)">
+                <circle r="19" fill="#FFC43D" stroke="#12233D" stroke-width="4"/>
+                <text x="0" y="7" text-anchor="middle" font-size="21" font-weight="800" fill="#12233D">?</text>
+              </g>
+              <path d="M196 158 C 244 158 272 146 288 128" fill="none" stroke="#12233D" stroke-width="4" stroke-linecap="round" stroke-dasharray="2 10"/>
+            </g>
+
+            <!-- router + shield -->
+            <g class="router-device">
+              <ellipse cx="320" cy="100" rx="88" ry="10" fill="#12233D" opacity=".12"/>
+              <rect x="248" y="40" width="144" height="62" rx="18" fill="#FFFFFF" stroke="#12233D" stroke-width="5"/>
+              <rect x="300" y="56" width="40" height="22" rx="11" fill="#12233D"/>
+              <circle cx="311" cy="67" r="3" fill="#6FE0B2"/>
+              <path d="M321 67h9" stroke="#6FE0B2" stroke-width="3" stroke-linecap="round"/>
+              <text x="320" y="94" text-anchor="middle" font-size="11" font-weight="800" fill="#12233D" letter-spacing=".04em">UX7</text>
+            </g>
+            <g class="shield-gate" transform="translate(320,128)">
+              <circle class="shield-halo" r="46" fill="#FFFFFF" opacity=".55"/>
+              <path d="M0-39 29-29v21c0 16-12 28-29 36-17-8-29-20-29-36v-21Z" fill="#178A63" stroke="#12233D" stroke-width="5" stroke-linejoin="round"/>
+              <path d="m-11-5 8 8 15-17" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+            </g>
+
+            <!-- cables -->
+            <g fill="none" stroke="#12233D" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M320 174v22H160v20"/>
+              <path class="cable-kids" d="M320 174v22H480v20"/>
+            </g>
+            <g class="cable-pulse" fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+              <path class="cable-adults-on" d="M320 176v20H160v16" stroke="#2F5BFF"/>
+              <path class="cable-kids-on" d="M320 176v20H480v16" stroke="#7C5CE6"/>
+            </g>
+
+            <!-- grown-ups room -->
+            <g class="room room-adults">
+              <rect x="24" y="216" width="272" height="276" rx="28" fill="#F7FAFF" stroke="#12233D" stroke-width="4.5"/>
+              <text x="48" y="254" font-size="21" font-weight="800" fill="#12233D">Grown-ups</text>
+              <text x="48" y="278" font-size="15.5" font-weight="600" fill="#5B6B84">Home Wi-Fi</text>
+              <!-- laptop -->
+              <g transform="translate(54,320)">
+                <rect x="0" y="0" width="112" height="72" rx="8" fill="#FFFFFF" stroke="#12233D" stroke-width="4.5"/>
+                <rect x="10" y="10" width="92" height="52" rx="4" fill="#DCEBFF"/>
+                <path d="M-10 82h132l-12 12H2Z" fill="#FFFFFF" stroke="#12233D" stroke-width="4.5" stroke-linejoin="round"/>
+                <path d="M38 35h36m-36 13h24" stroke="#2F5BFF" stroke-width="4" stroke-linecap="round"/>
+              </g>
+              <!-- phone -->
+              <g class="alert-phone" transform="translate(206,318)">
+                <rect x="-6" y="-6" width="60" height="92" rx="15" fill="#FFFFFF" stroke="#12233D" stroke-width="4.5"/>
+                <rect x="0" y="0" width="48" height="80" rx="10" fill="#FFC43D" stroke="#12233D" stroke-width="3.5"/>
+                <circle cx="24" cy="66" r="3" fill="#12233D"/>
+                <g transform="translate(24,34)">
+                  <circle r="18" fill="#FFFFFF" stroke="#12233D" stroke-width="3.5"/>
+                  <path d="M0-9c-5 0-8 4-8 9v4l-3 3h22l-3-3v-4c0-5-3-9-8-9Zm-3 18a3 3 0 0 0 6 0Z" fill="#12233D"/>
+                </g>
+              </g>
+              <text x="130" y="462" text-anchor="middle" font-size="14.5" font-weight="700" fill="#5B6B84">Grown-ups stay online</text>
+            </g>
+
+            <!-- kids room -->
+            <g class="room-kids">
+              <rect class="room room-kids-bg" x="344" y="216" width="272" height="276" rx="28" fill="#F8F5FF" stroke="#12233D" stroke-width="4.5"/>
+              <rect class="kids-inner" x="356" y="228" width="248" height="252" rx="20" fill="none" stroke="#7C5CE6" stroke-width="0" stroke-dasharray="8 9"/>
+              <text x="368" y="254" font-size="21" font-weight="800" fill="#12233D">Kids</text>
+              <text x="368" y="278" font-size="15.5" font-weight="600" fill="#6B5A9C">Home-Kids Wi-Fi</text>
+              <!-- clock -->
+              <g class="clock" transform="translate(584,246)">
+                <circle r="22" fill="#FFFFFF" stroke="#12233D" stroke-width="4"/>
+                <path d="M0-11v11l7 4" fill="none" stroke="#12233D" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </g>
+              <!-- tablets -->
+              <g transform="translate(374,302) rotate(-3 34 46)">
+                <rect width="68" height="94" rx="15" fill="#D9CDFB" stroke="#12233D" stroke-width="4.5"/>
+                <rect x="9" y="11" width="50" height="64" rx="5" fill="#FFFFFF" stroke="#12233D" stroke-width="3"/>
+                <circle cx="25" cy="36" r="3.5" fill="#12233D"/><circle cx="43" cy="36" r="3.5" fill="#12233D"/>
+                <path d="M24 48c6 6 14 6 20 0" fill="none" stroke="#12233D" stroke-width="3.5" stroke-linecap="round"/>
+                <circle cx="34" cy="83" r="3" fill="#12233D"/>
+              </g>
+              <g transform="translate(476,308) rotate(3 34 46)">
+                <rect width="68" height="94" rx="15" fill="#FFD66B" stroke="#12233D" stroke-width="4.5"/>
+                <rect x="9" y="11" width="50" height="64" rx="5" fill="#FFFFFF" stroke="#12233D" stroke-width="3"/>
+                <circle cx="25" cy="36" r="3.5" fill="#12233D"/><circle cx="43" cy="36" r="3.5" fill="#12233D"/>
+                <path d="M24 48c6 6 14 6 20 0" fill="none" stroke="#12233D" stroke-width="3.5" stroke-linecap="round"/>
+                <circle cx="34" cy="83" r="3" fill="#12233D"/>
+              </g>
+              <text x="492" y="424" text-anchor="middle" font-size="15" font-weight="700" fill="#5B6B84">the two iPads</text>
+            </g>
+
+            <!-- zone wall -->
+            <g class="zone-wall">
+              <path d="M320 230v250" fill="none" stroke="#12233D" stroke-width="5" stroke-linecap="round" stroke-dasharray="2 13"/>
+              <g class="wall-lock" transform="translate(320,346)">
+                <circle r="25" fill="#12233D" stroke="#FFFFFF" stroke-width="4"/>
+                <g transform="translate(-10,-11) scale(.84)" fill="none" stroke="#FFFFFF" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="5" y="10.5" width="14" height="10" rx="2.5"/>
+                  <path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/>
+                </g>
+              </g>
+            </g>
+
+            <!-- layer detail overlays -->
+            <g class="layer-detail" data-detail="dns">
+              <g transform="translate(196,176)">
+                <rect width="248" height="38" rx="19" fill="#2F5BFF" stroke="#12233D" stroke-width="4"/>
+                <text x="124" y="25" text-anchor="middle" font-size="18" font-weight="800" fill="#FFFFFF">Known-bad sites stop here</text>
+              </g>
+              <g transform="translate(318,128)">
+                <circle class="halo-ring" r="62" fill="none" stroke="#2F5BFF" stroke-width="5" stroke-dasharray="3 11" stroke-linecap="round"/>
+              </g>
+            </g>
+
+            <g class="layer-detail" data-detail="zone">
+              <g transform="translate(150,454)">
+                <rect width="340" height="40" rx="20" fill="#7C5CE6" stroke="#12233D" stroke-width="4"/>
+                <text x="170" y="26" text-anchor="middle" font-size="18" font-weight="800" fill="#FFFFFF">iPads can't reach grown-up devices</text>
+              </g>
+            </g>
+
+            <g class="layer-detail" data-detail="apps">
+              <g transform="translate(363,430) scale(.95)">
+                <g transform="translate(0,0)"><rect width="60" height="52" rx="13" fill="#FF5A47" stroke="#12233D" stroke-width="4"/><text x="30" y="33" text-anchor="middle" font-size="16" font-weight="800" fill="#12233D">Social</text><path d="M12 12 48 42" stroke="#12233D" stroke-width="4" stroke-linecap="round"/></g>
+                <g transform="translate(66,0)"><rect width="60" height="52" rx="13" fill="#FF5A47" stroke="#12233D" stroke-width="4"/><text x="30" y="33" text-anchor="middle" font-size="16" font-weight="800" fill="#12233D">Chat</text><path d="M12 12 48 42" stroke="#12233D" stroke-width="4" stroke-linecap="round"/></g>
+                <g transform="translate(132,0)"><rect width="60" height="52" rx="13" fill="#FF5A47" stroke="#12233D" stroke-width="4"/><text x="30" y="33" text-anchor="middle" font-size="16" font-weight="800" fill="#12233D">Games</text><path d="M12 12 48 42" stroke="#12233D" stroke-width="4" stroke-linecap="round"/></g>
+                <g transform="translate(198,0)"><rect width="60" height="52" rx="13" fill="#BFEBD9" stroke="#12233D" stroke-width="4"/><text x="30" y="33" text-anchor="middle" font-size="15" font-weight="800" fill="#12233D">Learn</text><path d="m18 25 8 8 16-17" fill="none" stroke="#12233D" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g>
+              </g>
+            </g>
+
+            <g class="layer-detail" data-detail="hours">
+              <g transform="translate(504,222)">
+                <circle r="44" fill="#FFC43D" fill-opacity=".35"/>
+              </g>
+              <g transform="translate(382,452)">
+                <rect width="214" height="40" rx="20" fill="#FFC43D" stroke="#12233D" stroke-width="4"/>
+                <path d="M30-5a9 9 0 0 1-10-11 9.5 9.5 0 1 0 12 12Z" fill="#12233D" transform="translate(8,22)"/>
+                <text x="122" y="26" text-anchor="middle" font-size="18" font-weight="800" fill="#12233D">Off at 7:30 pm</text>
+              </g>
+            </g>
+
+            <g class="layer-detail" data-detail="alerts">
+              <g transform="translate(42,374)">
+                <rect x="5" y="6" width="260" height="86" rx="18" fill="#12233D" opacity=".16"/>
+                <rect width="260" height="86" rx="18" fill="#FFFFFF" stroke="#12233D" stroke-width="4"/>
+                <circle cx="38" cy="43" r="21" fill="#178A63" stroke="#12233D" stroke-width="3.5"/>
+                <g transform="translate(38,43) scale(1.15)" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.8 2H4.2l1.8-2Z"/>
+                  <path d="M10 20.5a2.2 2.2 0 0 0 4 0"/>
+                </g>
+                <text x="70" y="38" font-size="17" font-weight="800" fill="#12233D">Blocked: bad site</text>
+                <text x="70" y="62" font-size="15.5" font-weight="600" fill="#5B6B84">on Kids Wi-Fi · 4:10 pm</text>
+              </g>
+            </g>
+
+            <!-- pins -->
+            <g class="pin pin-dns" transform="translate(370,94)"><circle r="15" fill="#2F5BFF" stroke="#12233D" stroke-width="3.5"/><text y="5" text-anchor="middle" font-size="15" font-weight="800" fill="#FFFFFF">1</text></g>
+            <g class="pin pin-zone" transform="translate(602,284)"><circle r="15" fill="#7C5CE6" stroke="#12233D" stroke-width="3.5"/><text y="5" text-anchor="middle" font-size="15" font-weight="800" fill="#FFFFFF">2</text></g>
+            <g class="pin pin-apps" transform="translate(350,408)"><circle r="15" fill="#FF5A47" stroke="#12233D" stroke-width="3.5"/><text y="5" text-anchor="middle" font-size="15" font-weight="800" fill="#12233D">3</text></g>
+            <g class="pin pin-hours" transform="translate(602,214)"><circle r="15" fill="#FFC43D" stroke="#12233D" stroke-width="3.5"/><text y="5" text-anchor="middle" font-size="15" font-weight="800" fill="#12233D">4</text></g>
+            <g class="pin pin-alerts" transform="translate(246,314)"><circle r="15" fill="#0E6B4B" stroke="#12233D" stroke-width="3.5"/><text y="5" text-anchor="middle" font-size="15" font-weight="800" fill="#FFFFFF">5</text></g>
+          </g>
+        </svg>
+        <p class="diorama-hint"><svg class="icon" aria-hidden="true"><use href="#i-info"/></svg> A simple map, not a real floor plan. The coloured numbers match the guards.</p>
+      </div>
+
+      <div class="panels">
+        <!-- Panel 1: DNS -->
+        <div class="layer-panel" id="panel-dns" role="tabpanel" aria-labelledby="tab-dns" tabindex="0">
+          <div class="lp-head">
+            <span class="lp-icon lp-blue"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg></span>
+            <div><h3>Cloudflare at the door</h3><p class="lp-line">Free, network-wide, and nothing to install on the iPads.</p></div>
+          </div>
+          <p>Every time a device asks for a website, it first asks a directory called DNS where to find it. Point the router at Cloudflare for Families and known malware, phishing and adult sites get “nowhere” instead of an address. It is the easiest big win on this page.</p>
+          <div class="mock mock-dns" aria-hidden="true">
+            <div class="mock-bar"><span class="mock-dot"></span><span>Internet · DNS</span><span class="mock-chip">Cloudflare</span></div>
+            <div class="mock-field"><span>Primary DNS</span><code>1.1.1.3</code></div>
+            <div class="mock-field"><span>Secondary DNS</span><code>1.0.0.3</code></div>
+            <div class="mock-proof"><svg class="icon"><use href="#i-check"/></svg> <span><b>Malware and adult content:</b> blocked</span></div>
+          </div>
+          <div class="lp-where">
+            <span class="lp-where-label"><svg class="icon" aria-hidden="true"><use href="#i-router"/></svg> Where to find it</span>
+            <p><code>Settings › Internet › DNS Server</code></p>
+          </div>
+          <p class="lp-catch"><b>Worth knowing:</b> the free 1.1.1.1 for Families options block malware, phishing and (if you choose) adult content. If you also subscribe to CyberSecure, UniFi's Content Filter can apply 100+ Cloudflare categories to just the Kids network. DNS can't see inside an encrypted app or stop a child using mobile data.</p>
+        </div>
+
+        <!-- Panel 2: Zone -->
+        <div class="layer-panel" id="panel-zone" role="tabpanel" aria-labelledby="tab-zone" tabindex="0" hidden>
+          <div class="lp-head">
+            <span class="lp-icon lp-lilac"><svg class="icon" aria-hidden="true"><use href="#i-zone"/></svg></span>
+            <div><h3>A separate Kids zone</h3><p class="lp-line">The iPads get their own little network, walled off from yours.</p></div>
+          </div>
+          <p>Think of it as a separate lane on your home Wi-Fi. The iPads join the Kids network; your laptops, phones, photos and smart-home gadgets stay on the Grown-ups network. Even if an iPad picks up something nasty, it can't wander across to your files. UniFi calls this a VLAN; the one-click <b>Network Isolation</b> switch sets up the wall for you.</p>
+          <div class="mock mock-zone" aria-hidden="true">
+            <div class="zone-row"><span class="zone-name">Grown-ups</span><div class="zone-devices"><span class="dev dev-blue">Laptop</span><span class="dev dev-blue">Phone</span></div></div>
+            <div class="zone-wall-line"><span>blocked</span></div>
+            <div class="zone-row zone-row-kids"><span class="zone-name">Kids</span><div class="zone-devices"><span class="dev dev-lilac">iPad 1</span><span class="dev dev-lilac">iPad 2</span></div></div>
+          </div>
+          <div class="lp-where">
+            <span class="lp-where-label"><svg class="icon" aria-hidden="true"><use href="#i-zone"/></svg> Where to find it</span>
+            <p><code>Settings › Networks › Kids › Network Isolation</code><br><code>Settings › WiFi › Home-Kids › Network: Kids</code></p>
+          </div>
+          <p class="lp-catch"><b>Worth knowing:</b> the Kids Wi-Fi is a different name and password from your main Wi-Fi. Don't put the iPads on the Grown-ups network as well, or they skip the rules.</p>
+        </div>
+
+        <!-- Panel 3: Apps -->
+        <div class="layer-panel" id="panel-apps" role="tabpanel" aria-labelledby="tab-apps" tabindex="0" hidden>
+          <div class="lp-head">
+            <span class="lp-icon lp-coral"><svg class="icon" aria-hidden="true"><use href="#i-apps"/></svg></span>
+            <div><h3>App and site rules</h3><p class="lp-line">Block whole categories or specific apps, only on the Kids Wi-Fi.</p></div>
+          </div>
+          <p><b>Simple App Blocking</b> lets you pick apps or categories for a network or device. With the optional CyberSecure add-on, <b>Content Filtering</b> adds 100+ Cloudflare categories, Safe Search for Google, Bing and YouTube, and optional ad blocking. Start with the things that cause arguments: social apps, open chat, gambling, adult content. Leave the learning apps and the games you're happy with.</p>
+          <div class="mock mock-apps" aria-hidden="true">
+            <div class="mock-apps-head"><span>Home-Kids</span><span class="mock-chip mock-chip-coral">rules on</span></div>
+            <div class="mock-app-grid">
+              <span class="mock-app is-off">Social</span>
+              <span class="mock-app is-off">Chat</span>
+              <span class="mock-app is-off">Adult</span>
+              <span class="mock-app is-off">Gambling</span>
+              <span class="mock-app is-on">Learning</span>
+              <span class="mock-app is-on">Reading</span>
+            </div>
+          </div>
+          <div class="lp-where">
+            <span class="lp-where-label"><svg class="icon" aria-hidden="true"><use href="#i-apps"/></svg> Where to find it</span>
+            <p><code>Settings › CyberSecure › Protection › Simple App Blocking</code><br><code>Settings › CyberSecure › Content Filter › Create</code></p>
+          </div>
+          <p class="lp-catch"><b>Worth knowing:</b> menu names follow UniFi Network 9.x. If a label has moved, type it into the search box in Settings. App rules work by identifying an app's traffic, so a few apps may need an extra rule.</p>
+        </div>
+
+        <!-- Panel 4: Hours -->
+        <div class="layer-panel" id="panel-hours" role="tabpanel" aria-labelledby="tab-hours" tabindex="0" hidden>
+          <div class="lp-head">
+            <span class="lp-icon lp-sun"><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg></span>
+            <div><h3>Allowed hours</h3><p class="lp-line">The Kids Wi-Fi turns itself off at bedtime and on again in the morning.</p></div>
+          </div>
+          <p>UniFi's <b>WiFi Blackout Scheduler</b> does exactly what it sounds like. Set a schedule on the Kids Wi-Fi only: at 7:30 pm the iPads lose their connection until 7:00 am, while your Wi-Fi carries on. No app to argue with and nothing to remember at bedtime. Edit the same schedule for weekends or school holidays.</p>
+          <div class="mock mock-hours" aria-hidden="true">
+            <div class="hours-track">
+              <span class="hours-day"><svg class="icon"><use href="#i-spark"/></svg> 7:00 am</span>
+              <span class="hours-night"><svg class="icon"><use href="#i-moon"/></svg> 7:30 pm – 7:00 am · off</span>
+            </div>
+            <div class="hours-legend"><span><i class="dot dot-lilac"></i> Kids Wi-Fi off</span><span><i class="dot dot-blue"></i> Grown-ups still on</span></div>
+          </div>
+          <div class="lp-where">
+            <span class="lp-where-label"><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg> Where to find it</span>
+            <p><code>Settings › WiFi › Home-Kids › WiFi Blackout Scheduler</code></p>
+          </div>
+          <p class="lp-catch"><b>Worth knowing:</b> the blackout switches off the whole Kids Wi-Fi, so an iPad with mobile data can still get online. Pair it with the iPad's own Downtime for that.</p>
+        </div>
+
+        <!-- Panel 5: Alerts -->
+        <div class="layer-panel" id="panel-alerts" role="tabpanel" aria-labelledby="tab-alerts" tabindex="0" hidden>
+          <div class="lp-head">
+            <span class="lp-icon lp-green"><svg class="icon" aria-hidden="true"><use href="#i-bell"/></svg></span>
+            <div><h3>Alerts on your phone</h3><p class="lp-line">A quiet push notification when something actually needs a look.</p></div>
+          </div>
+          <p>UniFi's <b>Alarm Manager</b> can send a push or email when a new device joins, a threat is detected, or a firewall rule blocks something. Pick two or three triggers, turn on <b>Ignore Repeated Actions</b>, and keep it boring. The point is to hear about the thing you'd want to know, not every ad tracker.</p>
+          <div class="mock mock-alerts" aria-hidden="true">
+            <div class="push"><span class="push-ic push-ic-green"><svg class="icon"><use href="#i-shield"/></svg></span><span><b>Blocked a bad site</b><small>Home-Kids · 4:10 pm</small></span></div>
+            <div class="push"><span class="push-ic push-ic-blue"><svg class="icon"><use href="#i-tablet"/></svg></span><span><b>iPad joined Home-Kids</b><small>Just now</small></span></div>
+          </div>
+          <div class="lp-where">
+            <span class="lp-where-label"><svg class="icon" aria-hidden="true"><use href="#i-bell"/></svg> Where to find it</span>
+            <p><code>Alarm Manager › Create Alarm › Trigger + Scope + Notify</code></p>
+          </div>
+          <p class="lp-catch"><b>Worth knowing:</b> threat alerts work with the built-in IDS/IPS; CyberSecure extends it with Proofpoint's larger signature library. The UX7 supports 25,000+ signatures with CyberSecure, versus 110,000+ on Ubiquiti's larger gateways. For a family home it is plenty. Alarm Manager is part of UniFi Network 9.3+.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ DAY IN THE LIFE ============ -->
+<section class="day wrap" id="day" aria-labelledby="day-title">
+  <header class="sec-head">
+    <span class="sec-mark sec-mark-lilac" aria-hidden="true"><svg class="icon"><use href="#i-clock"/></svg></span>
+    <h2 id="day-title">One ordinary Tuesday.</h2>
+    <p>What the setup looks like once it's running. Nobody has to remember a password or switch anything off by hand.</p>
+  </header>
+
+  <ol class="moments" role="list">
+    <li class="moment">
+      <span class="moment-time">7:00 am</span>
+      <span class="moment-art m-sun" aria-hidden="true"><svg class="icon"><use href="#i-wifi"/></svg></span>
+      <h3>Kids <span class="nw">Wi-Fi</span> wakes up</h3>
+      <p>The iPads reconnect on their own. Your phone and laptop never went anywhere.</p>
+    </li>
+    <li class="moment">
+      <span class="moment-time">8:15 am</span>
+      <span class="moment-art m-mint" aria-hidden="true"><svg class="icon"><use href="#i-tablet"/></svg></span>
+      <h3>A reading app opens</h3>
+      <p>Apps you allowed keep working. Safe Search is on if a search engine gets opened.</p>
+    </li>
+    <li class="moment">
+      <span class="moment-time">4:10 pm</span>
+      <span class="moment-art m-coral" aria-hidden="true"><svg class="icon"><use href="#i-shield"/></svg></span>
+      <h3>A pop-up offers a “free game”</h3>
+      <p>The link goes to a known phishing site. Cloudflare blocks it before the page loads, and your phone gets a quiet alert.</p>
+    </li>
+    <li class="moment">
+      <span class="moment-time">5:30 pm</span>
+      <span class="moment-art m-coral" aria-hidden="true"><svg class="icon"><use href="#i-apps"/></svg></span>
+      <h3>Homework time</h3>
+      <p>Social and chat apps stay blocked on Home-Kids. The learning apps still work.</p>
+    </li>
+    <li class="moment">
+      <span class="moment-time">7:30 pm</span>
+      <span class="moment-art m-night" aria-hidden="true"><svg class="icon"><use href="#i-moon"/></svg></span>
+      <h3>Home-Kids switches off</h3>
+      <p>The iPads lose Wi-Fi until 7:00 am. The grown-ups' Wi-Fi stays on.</p>
+    </li>
+  </ol>
+</section>
+
+<!-- ============ SETUP ============ -->
+<section class="setup" id="setup" aria-labelledby="setup-title">
+  <div class="wrap setup-grid">
+    <div class="setup-aside">
+      <span class="sec-mark sec-mark-blue" aria-hidden="true"><svg class="icon"><use href="#i-check"/></svg></span>
+      <h2 id="setup-title">Set it up in seven steps.</h2>
+      <p>Do them in order. Steps 1–6 are in the UniFi app; step 7 is on the iPads. You can stop after step 3 and still be well ahead.</p>
+
+      <div class="progress-card" id="progressCard">
+        <div class="progress-top"><span id="progressText" aria-live="polite">0 of 7 done</span><span class="progress-pct" id="progressPct">0%</span></div>
+        <div class="progress-track" role="progressbar" aria-label="Setup progress" aria-valuemin="0" aria-valuemax="7" aria-valuenow="0" id="progressBar"><i id="progressFill"></i></div>
+        <p class="progress-msg" id="progressMsg">Tick a step when it's working. Your progress is saved in this browser only.</p>
+        <button class="reset-btn" type="button" id="resetSetup" hidden><svg class="icon" aria-hidden="true"><use href="#i-reset"/></svg> Start over</button>
+      </div>
+
+      <div class="need-card">
+        <h3>Before you start</h3>
+        <ul role="list">
+          <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg> The UniFi Express 7 and its USB-C power adapter</li>
+          <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg> Your NBN box or modem and an Ethernet cable</li>
+          <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg> A phone or computer for the free UniFi Network app</li>
+          <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg> The two iPads, and their Screen Time passcode</li>
+        </ul>
+      </div>
+
+      <p class="aside-note"><b>Slow down at step 2.</b> If the iPads can also join your old Wi-Fi, they will. Forget the old network on each iPad once Home-Kids is working.</p>
+    </div>
+
+    <ol class="setup-steps" id="setupSteps" role="list">
+      <li class="setup-step">
+        <label class="step-check"><input type="checkbox" data-step="1"><span class="box" aria-hidden="true"><svg class="icon"><use href="#i-check"/></svg></span><span class="sr-only">Mark step 1 done: Plug it in and open the app</span></label>
+        <div class="step-body">
+          <span class="step-kicker">Step 1</span>
+          <h3>Plug it in and open the app</h3>
+          <p>Unplug the network cable from your old router and plug it into the <b>10G WAN port</b> on the back of the UX7. Power it with the included USB-C adapter. Install the free <b>UniFi Network</b> app, make a Ubiquiti account with a strong, unique password and two-step verification, and let the app find the UX7 and update it.</p>
+          <p class="step-tip"><svg class="icon" aria-hidden="true"><use href="#i-info"/></svg> <span><b>On FTTN or HFC?</b> Keep the NBN modem where it is and plug the UX7 into that instead. The UX7 is the router and Wi-Fi, not the phone-line or cable modem.</span></p>
+        </div>
+      </li>
+
+      <li class="setup-step">
+        <label class="step-check"><input type="checkbox" data-step="2"><span class="box" aria-hidden="true"><svg class="icon"><use href="#i-check"/></svg></span><span class="sr-only">Mark step 2 done: Create the Kids network and Wi-Fi</span></label>
+        <div class="step-body">
+          <span class="step-kicker">Step 2</span>
+          <h3>Create a Kids network and Wi-Fi</h3>
+          <p>In <b>Settings › Networks</b>, add a network called <b>Kids</b> (for example VLAN 30, 192.168.30.1/24) and switch on <b>Network Isolation</b>. Then in <b>Settings › WiFi</b>, add a Wi-Fi called <b>Home-Kids</b> linked to that network, with its own password. Join the two iPads to Home-Kids, and forget your old Wi-Fi on each iPad.</p>
+          <p class="step-path"><svg class="icon" aria-hidden="true"><use href="#i-zone"/></svg> <code>Settings › Networks</code> and <code>Settings › WiFi</code></p>
+        </div>
+      </li>
+
+      <li class="setup-step">
+        <label class="step-check"><input type="checkbox" data-step="3"><span class="box" aria-hidden="true"><svg class="icon"><use href="#i-check"/></svg></span><span class="sr-only">Mark step 3 done: Point DNS at Cloudflare for Families</span></label>
+        <div class="step-body">
+          <span class="step-kicker">Step 3</span>
+          <h3>Point DNS at Cloudflare for Families</h3>
+          <p>In <b>Settings › Internet › DNS Server</b>, set Primary to <code>1.1.1.3</code> and Secondary to <code>1.0.0.3</code>. If the app shows IPv6 fields, use <code>2606:4700:4700::1113</code> and <code>2606:4700:4700::1003</code>. Save, then open the two test links below on a kids' iPad. Both should be blocked.</p>
+          <div class="test-links">
+            <a href="https://malware.testcategory.com/" target="_blank" rel="noopener"><span class="test-dot test-dot-bad"></span> malware.testcategory.com <small>should be blocked</small></a>
+            <a href="https://nudity.testcategory.com/" target="_blank" rel="noopener"><span class="test-dot test-dot-bad"></span> nudity.testcategory.com <small>should be blocked</small></a>
+          </div>
+          <p class="step-path"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg> <code>Settings › Internet › DNS Server</code></p>
+        </div>
+      </li>
+
+      <li class="setup-step">
+        <label class="step-check"><input type="checkbox" data-step="4"><span class="box" aria-hidden="true"><svg class="icon"><use href="#i-check"/></svg></span><span class="sr-only">Mark step 4 done: Add app and content rules</span></label>
+        <div class="step-body">
+          <span class="step-kicker">Step 4</span>
+          <h3>Add app and content rules</h3>
+          <p>In <b>Settings › CyberSecure › Protection › Simple App Blocking</b>, pick the Kids network and block the apps or categories you don't want (think social, chat, gambling, adult). Leave learning apps and the games you're happy with. If you have CyberSecure, also create a <b>Content Filter</b> for Kids: choose <b>Enhanced</b> (Cloudflare categories), turn on <b>Safe Search</b>, and add ad blocking if you want it.</p>
+          <p class="step-path"><svg class="icon" aria-hidden="true"><use href="#i-apps"/></svg> <code>Settings › CyberSecure</code></p>
+        </div>
+      </li>
+
+      <li class="setup-step">
+        <label class="step-check"><input type="checkbox" data-step="5"><span class="box" aria-hidden="true"><svg class="icon"><use href="#i-check"/></svg></span><span class="sr-only">Mark step 5 done: Set allowed hours</span></label>
+        <div class="step-body">
+          <span class="step-kicker">Step 5</span>
+          <h3>Set allowed hours</h3>
+          <p>In <b>Settings › WiFi › Home-Kids</b>, open <b>WiFi Blackout Scheduler</b>. Set Home-Kids to switch off at bedtime (say 7:30 pm) and back on at 7:00 am, every day. Your main Wi-Fi is not affected. When the routine changes, edit the same schedule rather than switching it off.</p>
+          <p class="step-path"><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg> <code>Settings › WiFi › Home-Kids › WiFi Blackout Scheduler</code></p>
+        </div>
+      </li>
+
+      <li class="setup-step">
+        <label class="step-check"><input type="checkbox" data-step="6"><span class="box" aria-hidden="true"><svg class="icon"><use href="#i-check"/></svg></span><span class="sr-only">Mark step 6 done: Turn on a couple of alerts</span></label>
+        <div class="step-body">
+          <span class="step-kicker">Step 6</span>
+          <h3>Turn on a couple of alerts</h3>
+          <p>Open <b>Alarm Manager</b> and choose <b>Create Alarm</b>. Add a <b>Threat detected</b> alert, and if you'd like to know when a new gadget joins, a <b>Client connected</b> alert scoped to the Kids network. Choose <b>Notify</b> for your user, turn on push or email, and enable <b>Ignore Repeated Actions</b>. Two useful alerts beat twenty noisy ones.</p>
+          <p class="step-path"><svg class="icon" aria-hidden="true"><use href="#i-bell"/></svg> <code>Alarm Manager › Create Alarm</code></p>
+        </div>
+      </li>
+
+      <li class="setup-step">
+        <label class="step-check"><input type="checkbox" data-step="7"><span class="box" aria-hidden="true"><svg class="icon"><use href="#i-check"/></svg></span><span class="sr-only">Mark step 7 done: Back it up on the iPads</span></label>
+        <div class="step-body">
+          <span class="step-kicker">Step 7</span>
+          <h3>Back it up on the iPads</h3>
+          <p>On each iPad, open <b>Settings › Screen Time › Content &amp; Privacy Restrictions</b> and set a passcode only grown-ups know. Require approval for app installs and in-app purchases (or turn them off), limit adult websites, and set a Downtime that matches the Wi-Fi blackout. If the iPad has a SIM, this is the layer that still works on mobile data.</p>
+          <p class="step-path"><svg class="icon" aria-hidden="true"><use href="#i-tablet"/></svg> <code>Settings › Screen Time › Content &amp; Privacy Restrictions</code></p>
+        </div>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<!-- ============ LIMITS ============ -->
+<section class="limits" id="limits" aria-labelledby="limits-title">
+  <div class="wrap">
+    <header class="sec-head">
+      <span class="sec-mark sec-mark-ink" aria-hidden="true"><svg class="icon"><use href="#i-info"/></svg></span>
+      <h2 id="limits-title">What it can't do.</h2>
+      <p>The router is a strong fence, not a force field. These four gaps are why the iPad settings and the kitchen-table talk still matter.</p>
+    </header>
+    <div class="limits-grid">
+      <article class="limit">
+        <span class="limit-ic" aria-hidden="true"><svg class="icon"><use href="#i-eye"/></svg></span>
+        <h3>It can't read inside every app</h3>
+        <p>Filters block known bad addresses and chosen apps. They can't watch every video, message or search result inside an app that is allowed. That's why YouTube Kids and in-app controls still matter.</p>
+      </article>
+      <article class="limit">
+        <span class="limit-ic" aria-hidden="true"><svg class="icon"><use href="#i-phone"/></svg></span>
+        <h3>It can't stop a mobile signal</h3>
+        <p>If an iPad has a SIM, mobile data goes around your home Wi-Fi and around every rule on this page. Use Screen Time on the device as well.</p>
+      </article>
+      <article class="limit">
+        <span class="limit-ic" aria-hidden="true"><svg class="icon"><use href="#i-user"/></svg></span>
+        <h3>It can't spot a clever fake</h3>
+        <p>A good fake login, a friendly stranger or an AI voice can fool an adult too. Teach one rule: stop, show a grown-up, and never type a password after clicking a link.</p>
+      </article>
+      <article class="limit">
+        <span class="limit-ic" aria-hidden="true"><svg class="icon"><use href="#i-chat"/></svg></span>
+        <h3>It can't replace the talk</h3>
+        <p>Kids who feel safe telling a parent about the weird thing are your best early-warning system. Ask “what did you play today?” more often than “what did you break?”.</p>
+      </article>
+    </div>
+    <div class="if-wrong">
+      <svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg>
+      <p><b>If something does go wrong:</b> take the iPad off Wi-Fi, don't enter any more details, and tell your bank straight away if card details were typed in. Change the password from a different device. In Australia, report scams to Scamwatch (scamwatch.gov.au).</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SOURCES ============ -->
+<section class="sources" id="sources" aria-labelledby="sources-title">
+  <div class="wrap">
+    <header class="sec-head sec-head-light">
+      <span class="sec-mark" aria-hidden="true"><svg class="icon"><use href="#i-info"/></svg></span>
+      <h2 id="sources-title">Where the numbers come from.</h2>
+      <p>Primary reports, product documentation and price pages checked on 1 January 2027. Menu names follow UniFi Network 9.x; app updates can move them, and the search box in Settings finds most of them.</p>
+    </header>
+    <ol class="source-list" role="list">
+      <li id="src-ibm"><b>IBM and Ponemon Institute.</b> <a href="https://www.ibm.com/reports/data-breach" target="_blank" rel="noopener">Cost of a Data Breach Report 2026</a>. US$4.99m average breach cost, 12% increase, 56% rise in AI-driven attacks.</li>
+      <li id="src-verizon"><b>Verizon.</b> <a href="https://www.verizon.com/business/resources/reports/dbir/" target="_blank" rel="noopener">2026 Data Breach Investigations Report</a>. Ransomware present in 48% of breaches (up from 44%); software vulnerabilities the top initial entry at 31%; mobile click rates 40% higher.</li>
+      <li id="src-apwg"><b>Anti-Phishing Working Group.</b> <a href="https://apwg.org/trendreports" target="_blank" rel="noopener">Phishing Activity Trends Report, Q3 2026</a> (PDF). 1,241,471 attacks in Q3 2026, highest quarter since Q2 2024; 448,527 in August 2026. Earlier quarters from the Q1 and Q2 2026 reports.</li>
+      <li id="src-ic3"><b>FBI Internet Crime Complaint Center.</b> <a href="https://www.ic3.gov/AnnualReport/Reports/2025_IC3Report.pdf" target="_blank" rel="noopener">2025 Internet Crime Report</a> (PDF, published 2026). 1,008,597 complaints and US$20.877 billion in reported losses; phishing/spoofing the most reported crime.</li>
+      <li id="src-ico"><b>UK Information Commissioner's Office.</b> <a href="https://ico.org.uk/about-the-ico/media-centre/news-and-blogs/2026/08/new-research-reveals-growing-gap-between-parental-confidence-and-childrens-digital-reality" target="_blank" rel="noopener">Children's and parents' attitudes on information rights</a> (August 2026). Survey of 4,132 UK children aged 8–17 and a parent: 91% of parents used controls or monitoring tools; 41% of children had tried to get around them.</li>
+      <li id="src-esafety"><b>eSafety Commissioner (Australia).</b> <a href="https://esafety.gov.au/sites/default/files/2026-07/Growing-up-online-Parenting-young-children-in-the-digital-age-July2026.pdf" target="_blank" rel="noopener">Growing up online: Parenting young children in the digital age</a> (PDF, July 2026). Survey of 2,008 Australian parents of children aged 3–10: 97% had been online; 57% had at least one device of their own; 48% said online activity interfered with other activities; 22% reported conflict and 22% exposure to age-inappropriate content; 56% were concerned about time online.</li>
+      <li id="src-norton"><b>Norton (Gen Digital).</b> <a href="https://newsroom.gendigital.com/2026-07-28-Norton-Study-Reveals-Emerging-Risks-for-Kids-Online,-Prompting-Parents-to-Have-a-New-Kind-of-The-Talk" target="_blank" rel="noopener">Norton Insights Report: Connected Kids</a> (July 2026). US survey of 1,000 adults: among parents of children who play chat-enabled games, 64% said their child had chatted with a stranger, 36% that their child received inappropriate messages, 38% that their child was encouraged to move platforms.</li>
+      <li id="src-zscaler"><b>Zscaler ThreatLabz.</b> <a href="https://www.zscaler.com/blogs/security-research/threatlabz-2026-mobile-report-how-ai-reshaping-android-malware" target="_blank" rel="noopener">2026 Mobile Report: Android Malware in the AI Era</a>. 215 malicious Google Play apps with about 10 million installs (July 2025–June 2026); financial-fraud mobile malware activity up 176.5% year on year.</li>
+      <li><b>Cloudflare.</b> <a href="https://developers.cloudflare.com/1.1.1.1/setup/#1111-for-families" target="_blank" rel="noopener">1.1.1.1 for Families setup</a>. Resolver addresses 1.1.1.2 / 1.0.0.2 (malware) and 1.1.1.3 / 1.0.0.3 (malware and adult content), IPv6 equivalents, and the two test domains.</li>
+      <li><b>Ubiquiti.</b> <a href="https://techspecs.ui.com/unifi/wifi/ux7" target="_blank" rel="noopener">UniFi Express 7 (UX7) technical specifications</a>; <a href="https://store.ui.com/us/en/products/ux7" target="_blank" rel="noopener">US store listing</a> (US$239; CyberSecure US$99/year); <a href="https://help.ui.com/hc/en-us/articles/25930305913751-UniFi-CyberSecure-Enhanced-by-Proofpoint-and-Cloudflare" target="_blank" rel="noopener">CyberSecure</a>; <a href="https://help.ui.com/hc/en-us/articles/12568927589143-Content-and-Domain-Filtering-in-UniFi" target="_blank" rel="noopener">Content and domain filtering</a>; <a href="https://help.ui.com/hc/en-us/articles/28314415752727-Application-Filtering-in-UniFi" target="_blank" rel="noopener">Application filtering</a>; <a href="https://help.ui.com/hc/en-us/articles/32065480092951-UniFi-WiFi-SSID-and-AP-Settings-Overview" target="_blank" rel="noopener">WiFi settings and blackout scheduler</a>; <a href="https://help.ui.com/hc/en-us/articles/27721287753239-UniFi-Alarm-Manager-Customize-Alerts-Integrations-and-Automations-Across-UniFi" target="_blank" rel="noopener">Alarm Manager</a>; <a href="https://help.ui.com/hc/en-us/articles/18965560820247-Implementing-Network-and-Client-Isolation-in-UniFi" target="_blank" rel="noopener">Network isolation</a>.</li>
+    </ol>
+    <p class="fine fine-light">Australian retail prices for the UX7 were about A$390–A$450 on 1 January 2027; stock and prices change. This page is general information, not security advice for a specific household or business. Not affiliated with Ubiquiti, Cloudflare, Apple, Norton, Zscaler or any other vendor named.</p>
+  </div>
+</section>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap foot-in">
+    <a class="brand brand-foot" href="#top"><span class="brand-mark" aria-hidden="true"><svg class="icon"><use href="#i-home"/></svg></span><span>Family internet guide</span></a>
+    <p>Written for a household with two young kids. Checked 1 January 2027.</p>
+    <a class="foot-top" href="#top">Back to top</a>
+  </div>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
