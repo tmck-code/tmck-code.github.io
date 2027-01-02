@@ -4,143 +4,131 @@
 # `group` is a `key` from _data/page_groups.yml; pages.html lists each group
 # under its own heading. An entry with no or an unknown group falls under "Other".
 # Hosted (non-GitHub-Pages) apps live in _data/apps.yml instead.
-- name: au-card-reforms
+
+- name: kids-internet-safety
   group: explainers
-  title: Why a bank just opened a travel agency
-  url: https://tmck-code.github.io/pages/au-card-reforms/index.html
+  title: 'Family router guide'
+  url: https://tmck-code.github.io/pages/kids-internet-safety/index.html
   blurb: >-
-    The RBA's 2026 card reforms, the NAB × Expedia travel deal, and the Qantas ×
-    Optus precedent, read through the lens of who gets the data. A serif-set
-    explainer in three cases.
-- name: bingo
-  group: explainers
-  title: Bingo, by the numbers
-  url: https://tmck-code.github.io/pages/bingo/index.html
-  blurb: >-
-    Two ways to read the same room — the cold mathematics of the odds, and a day
-    spent inside the hall watching where the money goes.
-- name: cross-stitch
-  group: tools
-  title: Cross-stitch pattern maker
-  url: https://tmck-code.github.io/pages/cross-stitch/index.html
-  blurb: >-
-    Turn any image into a counted cross-stitch pattern — pick the size, shape and
-    number of DMC colours, swap threads, then print a chart with a planned
-    stitching order.
-- name: nillumbik-gold
-  group: explainers
-  title: Gold in Nillumbik
-  url: https://tmck-code.github.io/pages/nillumbik-gold/index.html
-  blurb: >-
-    Discoveries, mines, rumours and theories about gold in Eltham, Diamond Creek,
-    Warrandyte and Kangaroo Ground — an interactive map, timeline and chronicle.
-- name: opal-pendants
-  group: shortlists
-  title: Opal Pendants — Australian Shortlist
-  url: https://tmck-code.github.io/pages/opal-pendants/index.html
-  blurb: >-
-    Dark multicolour opal pendants (AUD $1,000–$7,000 focus) with no diamonds from Australian sellers,
-    split into in-stock pieces to buy, sold-out or stoned ones to enquire about, and loose stones to set.
-- name: pikachu-stitch-companion
-  group: tools
-  title: Glowing Pikachu · Stitch Companion
-  url: https://tmck-code.github.io/pages/pikachu-stitch-companion/pikachu-stitch-companion.html
-  blurb: >-
-    An interactive cross-stitch pattern companion — colour isolation, carry audits,
-    block-by-block progress across 6,088 stitches.
-- name: quinn-chair
-  group: shortlists
-  title: Quinn Electric Recliner, Four Fabrics Compared
-  url: https://tmck-code.github.io/pages/baby/quinn-chair/index.html
-  blurb: >-
-    The il Tutto Quinn nursery recliner in Eggshell, Latté, Vanilla Bouclé and
-    Pure Grey, lined up photo-for-photo with a wipe slider, fabric swatches on a
-    changeable surround, and a shortlist you can share.
-- name: space-planner
-  group: tools
-  title: Space Planner
-  url: https://tmck-code.github.io/pages/space-planner/index.html
-  blurb: >-
-    Set your space footprint, add shelving units, then drag them into place. Plan,
-    front, side and 3D views.
-- name: yas
-  group: projects
-  title: YAS! — Yet Another Statusline
-  url: https://tmck-code.github.io/pages/yas.html
-  blurb: >-
-    The official landing page for yet-another-statusline — a statusline for Claude
-    Code inspired by terminal monitor programs.
-- name: ksf-surf-maps
-  group: explainers
-  title: 'KSF Surf Maps: Data Visualisation'
-  url: https://tmck-code.github.io/pages/ksf-surf-maps/index.html
-  blurb: Charts and insights for surf maps on KSF servers.
-- name: security-keys
-  group: shortlists
-  title: 'Hardware Keys for KeePassXC'
-  url: https://tmck-code.github.io/pages/security-keys/index.html
-  blurb: >-
-    Yubico, Nitrokey, OnlyKey and the FIDO-only field compared for unlocking a
-    KeePassXC database: ecosystem, hardware, warranty and security history.
-- name: dj-controllers
-  group: shortlists
-  title: 'DJ Controllers for Linux'
-  url: https://tmck-code.github.io/pages/dj-controllers/index.html
-  blurb: >-
-    Every DJ controller sold by Store DJ and Mannys in Australia, checked for
-    Linux and Mixxx support, with prices, functions, size, weight, inputs and
-    outputs side by side.
-- name: moonth-tenders
-  group: projects
-  title: 'How Moonth Tenders works'
-  url: https://tmck-code.github.io/pages/moonth-tenders/index.html
-  blurb: >-
-    A technical tour of a system that collects Australian government tender
-    notices: the scrapers, the versioned data model, two APIs, the alert
-    pipeline, the React interface and the Docker build, in 24 diagrams.
-- name: au-breach-wave
-  group: explainers
-  title: 'Media vs reality in Australia’s breach wave'
-  url: https://blog.tmck.io/pages/au-breach-wave.html
-  blurb: >-
-    An evidence review of 24 Australian data incidents disclosed between 25
-    November and 11 December 2026: what the news coverage implied against what
-    companies have confirmed, and the $2.18 billion Australians lost to scams
-    in 2025 as the real risk. A myth-versus-evidence table, charts and a
-    searchable incident list.
-- name: apple-passwords
-  group: explainers
-  title: 'Apple Passwords setup walkthrough'
-  url: https://tmck-code.github.io/pages/apple-passwords/index.html
-  blurb: >-
-    A 16-step, picture-led walkthrough for setting up Apple Passwords on iPhone,
-    iPad and Mac, using real iOS 27 screen captures. Each step has a proof to
-    confirm, and the guide prints as a 19-page PDF.
-- name: local-stream-cameras
-  group: shortlists
-  title: 'Cameras that stream locally: RTMP, IR and Linux control'
-  url: https://tmck-code.github.io/pages/local-stream-cameras/index.html
-  blurb: >-
-    Indoor and outdoor cameras you can buy in Australia that stream over a local
-    LAN without the internet, compared for RTSP/RTMP push or pull, infrared night
-    vision, microphone options, PoE, pan/tilt, Linux CLI or library control and
-    price.
+    The UniFi Express 7 features that help protect kids online at home.
+
 - name: costco-good-buys
   group: shortlists
   title: 'Ringwood Costco good buys'
   url: https://tmck-code.github.io/pages/costco-good-buys/index.html
   blurb: >-
-    What is worth putting in the trolley at the Ringwood Costco warehouse,
-    checked 25 December 2026: confirmed prices, supermarket comparisons,
-    Costco-only food court finds, sale dates, opening hours, what to leave on
-    the shelf, and a tick-off list saved in the browser.
-- name: kids-internet-safety
-  group: explainers
-  title: 'Family rules in the router'
-  url: https://tmck-code.github.io/pages/kids-internet-safety/index.html
+    What is worth buying at Ringwood Costco, with prices checked.
+
+- name: local-stream-cameras
+  group: shortlists
+  title: 'Cameras that stream locally: RTMP, IR and Linux control'
+  url: https://tmck-code.github.io/pages/local-stream-cameras/index.html
   blurb: >-
-    A visual guide to the UniFi Express 7 features that help protect a family
-    at home: Cloudflare DNS filtering, a separate Kids network, per-device app
-    and content rules with Safe Search, a scheduled bedtime Wi-Fi switch and
-    useful alerts. Includes a short intro to UniFi and Ubiquiti, plus
-    illustrated feature walkthroughs.
+    Local-only cameras compared for RTMP, RTSP, infrared and Linux control.
+
+- name: apple-passwords
+  group: explainers
+  title: 'Apple Passwords setup walkthrough'
+  url: https://tmck-code.github.io/pages/apple-passwords/index.html
+  blurb: >-
+    A picture-led walkthrough for Apple Passwords on iPhone, iPad and Mac.
+
+- name: au-breach-wave
+  group: explainers
+  title: 'Media vs reality in Australia’s breach wave'
+  url: https://blog.tmck.io/pages/au-breach-wave.html
+  blurb: >-
+    What Australia's late-2026 breach coverage implied versus what companies
+    confirmed.
+
+- name: moonth-tenders
+  group: projects
+  title: 'How Moonth Tenders works'
+  url: https://tmck-code.github.io/pages/moonth-tenders/index.html
+  blurb: >-
+    How Moonth Tenders scrapes, models and alerts on government tenders.
+
+- name: dj-controllers
+  group: shortlists
+  title: 'DJ Controllers for Linux'
+  url: https://tmck-code.github.io/pages/dj-controllers/index.html
+  blurb: >-
+    Australian DJ controllers checked for Linux and Mixxx support.
+
+- name: security-keys
+  group: shortlists
+  title: 'Hardware Keys for KeePassXC'
+  url: https://tmck-code.github.io/pages/security-keys/index.html
+  blurb: >-
+    Hardware security keys compared for KeePassXC users.
+
+- name: ksf-surf-maps
+  group: explainers
+  title: 'KSF Surf Maps: Data Visualisation'
+  url: https://tmck-code.github.io/pages/ksf-surf-maps/index.html
+  blurb: >-
+    Charts and insights for KSF surf maps.
+
+- name: yas
+  group: projects
+  title: YAS! — Yet Another Statusline
+  url: https://tmck-code.github.io/pages/yas.html
+  blurb: >-
+    A terminal statusline for Claude Code, inspired by classic monitors.
+
+- name: space-planner
+  group: tools
+  title: Space Planner
+  url: https://tmck-code.github.io/pages/space-planner/index.html
+  blurb: >-
+    Drag shelving into place and view a room from every angle.
+
+- name: quinn-chair
+  group: shortlists
+  title: Quinn Electric Recliner, Four Fabrics Compared
+  url: https://tmck-code.github.io/pages/baby/quinn-chair/index.html
+  blurb: >-
+    Four il Tutto Quinn fabrics compared photo by photo.
+
+- name: pikachu-stitch-companion
+  group: tools
+  title: Glowing Pikachu · Stitch Companion
+  url: https://tmck-code.github.io/pages/pikachu-stitch-companion/pikachu-stitch-companion.html
+  blurb: >-
+    A cross-stitch progress tracker for the Glowing Pikachu pattern.
+
+- name: opal-pendants
+  group: shortlists
+  title: Opal Pendants — Australian Shortlist
+  url: https://tmck-code.github.io/pages/opal-pendants/index.html
+  blurb: >-
+    Australian dark opal pendants, loose stones and buying options.
+
+- name: nillumbik-gold
+  group: explainers
+  title: Gold in Nillumbik
+  url: https://tmck-code.github.io/pages/nillumbik-gold/index.html
+  blurb: >-
+    Gold discoveries, mines and rumours across Nillumbik, mapped and
+    chronicled.
+
+- name: cross-stitch
+  group: tools
+  title: Cross-stitch pattern maker
+  url: https://tmck-code.github.io/pages/cross-stitch/index.html
+  blurb: >-
+    Turn any image into a printable counted cross-stitch pattern.
+
+- name: bingo
+  group: explainers
+  title: Bingo, by the numbers
+  url: https://tmck-code.github.io/pages/bingo/index.html
+  blurb: >-
+    The odds, the hall and where the money goes.
+
+- name: au-card-reforms
+  group: explainers
+  title: Why a bank just opened a travel agency
+  url: https://tmck-code.github.io/pages/au-card-reforms/index.html
+  blurb: >-
+    Australia's 2026 card reforms, read through who gets the data.

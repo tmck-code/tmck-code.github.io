@@ -8,7 +8,18 @@ description: Apps and single-page tools I have built, from a hosted baby log to 
   <h1 class="page-title">Pages</h1>
   <p class="page-lead pages-lead">A hosted app, then the static single-page apps that live in <code class="pages-lead__path">pages/</code>. Things you can open and use.</p>
 
-  <h2 class="pages-section__title">Apps</h2>
+  <nav class="pages-nav" aria-label="Jump to a section">
+    <a href="#apps">Apps <span>{{ site.data.apps | size }}</span></a>
+    <a href="#spas">All pages <span>{{ site.data.pages | size }}</span></a>
+    {%- for g in site.data.page_groups %}
+    {%- assign group_count = site.data.pages | where: "group", g.key | size %}
+    {%- if group_count > 0 %}
+    <a href="#{{ g.key }}">{{ g.title }} <span>{{ group_count }}</span></a>
+    {%- endif %}
+    {%- endfor %}
+  </nav>
+
+  <h2 class="pages-section__title" id="apps">Apps</h2>
   {%- for a in site.data.apps %}
   {%- assign thumb = '/assets/img/pages/' | append: a.name | append: '.png' -%}
   {%- assign has_thumb = site.static_files | where: "path", thumb | size -%}
@@ -35,13 +46,13 @@ description: Apps and single-page tools I have built, from a hosted baby log to 
   </article>
   {%- endfor %}
 
-  <h2 class="pages-section__title">Single Page Apps (SPAs)</h2>
+  <h2 class="pages-section__title" id="spas">Single Page Apps (SPAs)</h2>
   <p class="pages-section__lead">Static pages served by GitHub Pages from <code class="pages-lead__path">pages/</code>.</p>
 
   {%- for g in site.data.page_groups %}
   {%- assign members = site.data.pages | where: "group", g.key %}
   {%- if members.size > 0 %}
-  <h3 class="pages-group__title">{{ g.title }}</h3>
+  <h3 class="pages-group__title" id="{{ g.key }}">{{ g.title }}</h3>
   <p class="pages-group__blurb">{{ g.blurb }}</p>
   <div class="grid-2 pages-grid">
     {%- for p in members %}
@@ -62,11 +73,11 @@ description: Apps and single-page tools I have built, from a hosted baby log to 
   {%- endcapture %}
   {%- assign other_trim = other | strip %}
   {%- if other_trim != "" %}
-  <h3 class="pages-group__title">Other</h3>
+  <h3 class="pages-group__title" id="other">Other</h3>
   <div class="grid-2 pages-grid">
     {{ other_trim }}
   </div>
   {%- endif %}
 
-  <p class="pages-source">source: <a href="https://github.com/tmck-code/tmck-code.github.io/tree/main/pages" target="_blank" rel="noopener">github.com/tmck-code/tmck-code.github.io/pages</a></p>
+  <p class="pages-source">source: <a href="https://github.com/tmck-code/tmck-code.github.io/tree/main/pages" target="_blank" rel="noopener">github.com/tmck-code/tmck-code.github.io/pages</a> · <a href="#content">Back to top</a></p>
 </div>
