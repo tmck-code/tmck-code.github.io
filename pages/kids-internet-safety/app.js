@@ -22,42 +22,25 @@
   window.addEventListener('resize', updateReadProgress);
   updateReadProgress();
 
-  /* ---------- 41 in 100 dot grid ---------- */
-  var waffle = document.getElementById('waffleBypass');
-  if (waffle) {
-    var frag = document.createDocumentFragment();
-    for (var i = 0; i < 100; i++) {
-      var dot = document.createElement('i');
-      dot.className = 'w-dot' + (i < 41 ? ' on' : '');
-      frag.appendChild(dot);
-    }
-    waffle.appendChild(frag);
-  }
+  /* ---------- feature explorer tabs ---------- */
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.feature-tab'));
+  var panels = Array.prototype.slice.call(document.querySelectorAll('.feature-panel'));
 
-  /* ---------- five guards: tabs + home network map ---------- */
-  var tabs = Array.prototype.slice.call(document.querySelectorAll('.tab'));
-  var panels = Array.prototype.slice.call(document.querySelectorAll('.layer-panel'));
-  var diorama = document.getElementById('diorama');
-  var caption = document.getElementById('dioramaCaption');
-
-  function selectGuard(layer, focusTab) {
+  function selectFeature(feature, moveFocus) {
     tabs.forEach(function (tab) {
-      var on = tab.dataset.layer === layer;
+      var on = tab.dataset.feature === feature;
       tab.setAttribute('aria-selected', on ? 'true' : 'false');
       tab.tabIndex = on ? 0 : -1;
-      if (on && focusTab) tab.focus();
+      if (on && moveFocus) tab.focus();
     });
     panels.forEach(function (panel) {
-      panel.hidden = panel.id !== 'panel-' + layer;
+      panel.hidden = panel.dataset.feature !== feature;
     });
-    if (diorama) diorama.dataset.active = layer;
-    var activeTab = tabs.filter(function (t) { return t.dataset.layer === layer; })[0];
-    if (caption && activeTab) caption.textContent = activeTab.dataset.caption || '';
   }
 
   tabs.forEach(function (tab) {
     tab.addEventListener('click', function () {
-      selectGuard(tab.dataset.layer, false);
+      selectFeature(tab.dataset.feature, false);
     });
     tab.addEventListener('keydown', function (event) {
       var index = tabs.indexOf(tab);
@@ -68,15 +51,15 @@
       if (event.key === 'End') next = tabs[tabs.length - 1];
       if (next) {
         event.preventDefault();
-        selectGuard(next.dataset.layer, true);
+        selectFeature(next.dataset.feature, true);
       }
     });
   });
 
-  if (tabs.length) selectGuard(tabs[0].dataset.layer, false);
+  if (tabs.length) selectFeature(tabs[0].dataset.feature, false);
 
   /* ---------- setup checklist ---------- */
-  var STORAGE_KEY = 'kids-internet-safety-setup-v1';
+  var STORAGE_KEY = 'unifi-family-router-setup-v2';
   var setupList = document.getElementById('setupSteps');
   var checkboxes = setupList ? Array.prototype.slice.call(setupList.querySelectorAll('input[type="checkbox"]')) : [];
   var progressText = document.getElementById('progressText');
@@ -85,7 +68,7 @@
   var progressBar = document.getElementById('progressBar');
   var progressMsg = document.getElementById('progressMsg');
   var resetBtn = document.getElementById('resetSetup');
-  var DEFAULT_MSG = "Tick a step when it's working. Your progress is saved in this browser only.";
+  var DEFAULT_MSG = 'Tick a step when it works. Progress stays in this browser only.';
 
   function readSaved() {
     try {
@@ -125,9 +108,9 @@
     }
     if (progressMsg) {
       if (done === 0) progressMsg.textContent = DEFAULT_MSG;
-      else if (done === total) progressMsg.textContent = "All seven done. The iPads are on Home-Kids, the filters are on, and you can stop thinking about the router.";
-      else if (done < 3) progressMsg.textContent = "Keep going. Steps 1–3 are the ones that do the most work.";
-      else if (done < total) progressMsg.textContent = "Good progress. " + (total - done) + " step" + (total - done === 1 ? '' : 's') + " to go.";
+      else if (done === total) progressMsg.textContent = 'All six done. Home-Kids is filtered, isolated and off at bedtime, and your phone will tell you if something changes.';
+      else if (done < 3) progressMsg.textContent = 'Keep going. Steps 1–3 do most of the protecting.';
+      else progressMsg.textContent = 'Good progress. ' + (total - done) + ' step' + (total - done === 1 ? '' : 's') + ' to go.';
     }
     if (resetBtn) resetBtn.hidden = done === 0;
   }

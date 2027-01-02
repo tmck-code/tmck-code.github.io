@@ -136,11 +136,11 @@
     the shelf, and a tick-off list saved in the browser.
 - name: kids-internet-safety
   group: explainers
-  title: 'A safer internet for your kids'
+  title: 'Family rules in the router'
   url: https://tmck-code.github.io/pages/kids-internet-safety/index.html
   blurb: >-
-    A visual guide for a household with two young children: what the 2026
-    reports found about online risks, how phishing, sneaky installs and game
-    chat usually start, and how a UniFi Express 7 with Cloudflare for Families
-    puts a guard at the front door. Includes a five-guard home network map and
-    a seven-step setup checklist saved in the browser.
+    A visual guide to the UniFi Express 7 features that help protect a family
+    at home: Cloudflare DNS filtering, a separate Kids network, app and
+    category rules, a bedtime Wi-Fi switch and useful alerts. Includes a short
+    intro to UniFi and how it compares with Cisco, illustrated feature
+    walkthroughs, and a six-step setup checklist saved in the browser.
