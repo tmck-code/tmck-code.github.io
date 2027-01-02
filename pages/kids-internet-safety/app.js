@@ -1,28 +1,161 @@
 (function () {
   'use strict';
 
-  /* ---------- reading progress ---------- */
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  var navLinks = Array.prototype.slice.call(document.querySelectorAll('.deck-link'));
+  var prevBtn = document.getElementById('deckPrev');
+  var nextBtn = document.getElementById('deckNext');
+  var currentEl = document.getElementById('deckCurrent');
   var readBar = document.getElementById('readBar');
-  function updateReadProgress() {
-    if (!readBar) return;
-    var doc = document.documentElement;
-    var max = doc.scrollHeight - window.innerHeight;
-    var pct = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
-    readBar.style.width = (pct * 100).toFixed(2) + '%';
-  }
-  var readTicking = false;
-  window.addEventListener('scroll', function () {
-    if (readTicking) return;
-    readTicking = true;
-    window.requestAnimationFrame(function () {
-      updateReadProgress();
-      readTicking = false;
-    });
-  }, { passive: true });
-  window.addEventListener('resize', updateReadProgress);
-  updateReadProgress();
+  var active = 0;
+  var animating = false;
+  var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  /* ---------- feature explorer tabs ---------- */
+  if (!slides.length) return;
+
+  function canScrollDown(el) {
+    return el.scrollTop + el.clientHeight < el.scrollHeight - 2;
+  }
+
+  function canScrollUp(el) {
+    return el.scrollTop > 2;
+  }
+
+  function setSlidePosition(index, initial) {
+    active = index;
+    slides.forEach(function (slide, i) {
+      var isActive = i === index;
+      slide.classList.toggle('is-active', isActive);
+      slide.classList.toggle('is-before', i < index);
+      if (isActive) {
+        slide.removeAttribute('inert');
+        slide.setAttribute('aria-hidden', 'false');
+      } else {
+        slide.setAttribute('inert', '');
+        slide.setAttribute('aria-hidden', 'true');
+      }
+    });
+    navLinks.forEach(function (btn, i) {
+      var on = i === index;
+      btn.classList.toggle('is-active', on);
+      if (on) btn.setAttribute('aria-current', 'true');
+      else btn.removeAttribute('aria-current');
+    });
+    if (prevBtn) prevBtn.disabled = index === 0;
+    if (nextBtn) nextBtn.disabled = index === slides.length - 1;
+    if (currentEl) currentEl.textContent = String(index + 1).padStart(2, '0');
+    if (readBar) readBar.style.width = (((index + 1) / slides.length) * 100).toFixed(1) + '%';
+    var slide = slides[index];
+    if (slide) {
+      slide.setAttribute('tabindex', '-1');
+      if (!initial) slide.scrollTop = 0;
+      try { window.history.replaceState(null, '', '#' + slide.id); } catch (err) {}
+    }
+  }
+
+  function goToSlide(index) {
+    if (index < 0 || index >= slides.length || index === active || animating) return;
+    animating = true;
+    var oldSlide = slides[active];
+    setSlidePosition(index, false);
+    window.setTimeout(function () {
+      animating = false;
+      if (oldSlide && oldSlide !== slides[active]) oldSlide.scrollTop = 0;
+    }, reduceMotion ? 40 : 700);
+  }
+
+  navLinks.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      goToSlide(parseInt(btn.dataset.slide, 10));
+    });
+  });
+
+  if (prevBtn) prevBtn.addEventListener('click', function () { goToSlide(active - 1); });
+  if (nextBtn) nextBtn.addEventListener('click', function () { goToSlide(active + 1); });
+
+  /* wheel: scroll tall slides first, then move one section at a time */
+  window.addEventListener('wheel', function (event) {
+    if (event.ctrlKey || Math.abs(event.deltaY) < 3) return;
+    if (animating) {
+      event.preventDefault();
+      return;
+    }
+    var slide = slides[active];
+    if (!slide) return;
+    if (event.deltaY > 0) {
+      if (canScrollDown(slide)) return;
+      event.preventDefault();
+      if (active < slides.length - 1) goToSlide(active + 1);
+    } else {
+      if (canScrollUp(slide)) return;
+      event.preventDefault();
+      if (active > 0) goToSlide(active - 1);
+    }
+  }, { passive: false });
+
+  /* keyboard */
+  document.addEventListener('keydown', function (event) {
+    if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;
+    var target = event.target;
+    if (target && target.closest && target.closest('input, textarea, select, [contenteditable="true"], .feature-tabs')) return;
+    if (event.key === 'ArrowDown' || event.key === 'PageDown') {
+      event.preventDefault();
+      goToSlide(active + 1);
+    } else if (event.key === 'ArrowUp' || event.key === 'PageUp') {
+      event.preventDefault();
+      goToSlide(active - 1);
+    } else if (event.key === 'Home') {
+      event.preventDefault();
+      goToSlide(0);
+    } else if (event.key === 'End') {
+      event.preventDefault();
+      goToSlide(slides.length - 1);
+    }
+  });
+
+  /* touch: swipe between sections at the edge of a slide */
+  var touchStartY = 0;
+  var touchStartX = 0;
+  var startedAtTop = false;
+  var startedAtBottom = false;
+
+  document.addEventListener('touchstart', function (event) {
+    if (event.touches.length !== 1) return;
+    touchStartY = event.touches[0].clientY;
+    touchStartX = event.touches[0].clientX;
+    var slide = slides[active];
+    if (!slide) return;
+    startedAtTop = !canScrollUp(slide);
+    startedAtBottom = !canScrollDown(slide);
+  }, { passive: true });
+
+  document.addEventListener('touchend', function (event) {
+    if (!event.changedTouches.length) return;
+    var dy = event.changedTouches[0].clientY - touchStartY;
+    var dx = event.changedTouches[0].clientX - touchStartX;
+    if (Math.abs(dy) < 60 || Math.abs(dy) < Math.abs(dx) * 1.2) return;
+    var slide = slides[active];
+    if (!slide) return;
+    if (dy < 0 && startedAtBottom && !canScrollDown(slide)) goToSlide(active + 1);
+    else if (dy > 0 && startedAtTop && !canScrollUp(slide)) goToSlide(active - 1);
+  }, { passive: true });
+
+  /* in-page links jump to their slide instead of scrolling the window */
+  document.addEventListener('click', function (event) {
+    var link = event.target.closest ? event.target.closest('a[href^="#"]') : null;
+    if (!link) return;
+    var id = link.getAttribute('href').slice(1);
+    var target = document.getElementById(id);
+    if (!target) return;
+    var idx = slides.indexOf(target);
+    if (idx === -1 && target.closest) idx = slides.indexOf(target.closest('.slide'));
+    if (idx !== -1) {
+      event.preventDefault();
+      goToSlide(idx);
+    }
+  });
+
+  /* feature explorer tabs */
   var tabs = Array.prototype.slice.call(document.querySelectorAll('.feature-tab'));
   var panels = Array.prototype.slice.call(document.querySelectorAll('.feature-panel'));
 
@@ -58,79 +191,14 @@
 
   if (tabs.length) selectFeature(tabs[0].dataset.feature, false);
 
-  /* ---------- setup checklist ---------- */
-  var STORAGE_KEY = 'unifi-family-router-setup-v2';
-  var setupList = document.getElementById('setupSteps');
-  var checkboxes = setupList ? Array.prototype.slice.call(setupList.querySelectorAll('input[type="checkbox"]')) : [];
-  var progressText = document.getElementById('progressText');
-  var progressPct = document.getElementById('progressPct');
-  var progressFill = document.getElementById('progressFill');
-  var progressBar = document.getElementById('progressBar');
-  var progressMsg = document.getElementById('progressMsg');
-  var resetBtn = document.getElementById('resetSetup');
-  var DEFAULT_MSG = 'Tick a step when it works. Progress stays in this browser only.';
-
-  function readSaved() {
-    try {
-      var raw = window.localStorage.getItem(STORAGE_KEY);
-      var parsed = raw ? JSON.parse(raw) : [];
-      return Array.isArray(parsed) ? parsed.map(String) : [];
-    } catch (err) {
-      return [];
-    }
+  /* start on the slide named in the URL hash, else the first */
+  var startIndex = 0;
+  if (window.location.hash) {
+    var startEl = document.getElementById(window.location.hash.slice(1));
+    var found = startEl ? slides.indexOf(startEl) : -1;
+    if (found === -1 && startEl && startEl.closest) found = slides.indexOf(startEl.closest('.slide'));
+    if (found !== -1) startIndex = found;
   }
-
-  function writeSaved() {
-    var done = checkboxes.filter(function (box) { return box.checked; }).map(function (box) { return box.dataset.step; });
-    try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(done));
-    } catch (err) {
-      /* Storage can be unavailable (private mode, file://). Ticking still works for this visit. */
-    }
-  }
-
-  function updateProgress() {
-    var total = checkboxes.length;
-    var done = 0;
-    checkboxes.forEach(function (box) {
-      var step = box.closest('.setup-step');
-      if (step) step.classList.toggle('done', box.checked);
-      if (box.checked) done++;
-    });
-    var pct = total ? Math.round((done / total) * 100) : 0;
-    if (progressText) progressText.textContent = done + ' of ' + total + ' done';
-    if (progressPct) progressPct.textContent = pct + '%';
-    if (progressFill) progressFill.style.width = pct + '%';
-    if (progressBar) {
-      progressBar.setAttribute('aria-valuenow', String(done));
-      progressBar.setAttribute('aria-valuemax', String(total));
-      progressBar.setAttribute('aria-valuetext', done + ' of ' + total + ' steps done');
-    }
-    if (progressMsg) {
-      if (done === 0) progressMsg.textContent = DEFAULT_MSG;
-      else if (done === total) progressMsg.textContent = 'All six done. Home-Kids is filtered, isolated and off at bedtime, and your phone will tell you if something changes.';
-      else if (done < 3) progressMsg.textContent = 'Keep going. Steps 1–3 do most of the protecting.';
-      else progressMsg.textContent = 'Good progress. ' + (total - done) + ' step' + (total - done === 1 ? '' : 's') + ' to go.';
-    }
-    if (resetBtn) resetBtn.hidden = done === 0;
-  }
-
-  if (checkboxes.length) {
-    var saved = readSaved();
-    checkboxes.forEach(function (box) {
-      box.checked = saved.indexOf(String(box.dataset.step)) !== -1;
-      box.addEventListener('change', function () {
-        writeSaved();
-        updateProgress();
-      });
-    });
-    if (resetBtn) {
-      resetBtn.addEventListener('click', function () {
-        checkboxes.forEach(function (box) { box.checked = false; });
-        try { window.localStorage.removeItem(STORAGE_KEY); } catch (err) {}
-        updateProgress();
-      });
-    }
-    updateProgress();
-  }
+  window.scrollTo(0, 0);
+  setSlidePosition(startIndex, true);
 })();

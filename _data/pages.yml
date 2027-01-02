@@ -140,7 +140,7 @@
   url: https://tmck-code.github.io/pages/kids-internet-safety/index.html
   blurb: >-
     A visual guide to the UniFi Express 7 features that help protect a family
-    at home: Cloudflare DNS filtering, a separate Kids network, app and
-    category rules, a bedtime Wi-Fi switch and useful alerts. Includes a short
-    intro to UniFi and how it compares with Cisco, illustrated feature
-    walkthroughs, and a six-step setup checklist saved in the browser.
+    at home: Cloudflare DNS filtering, a separate Kids network, per-device app
+    and content rules with Safe Search, a scheduled bedtime Wi-Fi switch and
+    useful alerts. Includes a short intro to UniFi and Ubiquiti, plus
+    illustrated feature walkthroughs.

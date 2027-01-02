@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Family rules in the router — UniFi Express 7 guide</title>
-<meta name="description" content="A plain-English guide to the UniFi Express 7 features that protect a family at home: Cloudflare DNS filtering, a separate Kids network, app rules, a bedtime Wi-Fi switch and useful alerts.">
+<meta name="description" content="A plain-English guide to the UniFi Express 7 features that protect a family at home: Cloudflare DNS filtering, a separate Kids network, per-device app and content rules with Safe Search, a bedtime Wi-Fi switch and useful alerts.">
 <meta name="theme-color" content="#FBF6EA">
 <meta property="og:title" content="Family rules in the router — UniFi Express 7">
-<meta property="og:description" content="Five features in one small router that help keep kids safer on home Wi-Fi, with a six-step setup checklist.">
+<meta property="og:description" content="Five features in one small router that help keep kids safer on home Wi-Fi, plus a short intro to UniFi and Ubiquiti.">
 <meta property="og:type" content="article">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2314513F'/%3E%3Crect x='14' y='32' width='36' height='18' rx='6' fill='%23FFFDF7' stroke='%23132922' stroke-width='3'/%3E%3Cpath d='M23 25a13 13 0 0 1 18 0M18 19a20 20 0 0 1 28 0' fill='none' stroke='%23C5F06B' stroke-width='4' stroke-linecap='round'/%3E%3Ccircle cx='23' cy='41' r='2.5' fill='%23132922'/%3E%3Ccircle cx='41' cy='41' r='2.5' fill='%23C5F06B'/%3E%3C/svg%3E">
 <link rel="preload" href="assets/fonts/bricolage-400_800.woff2" as="font" type="font/woff2" crossorigin>
@@ -48,42 +48,31 @@
       <span class="brand-mark" aria-hidden="true"><svg class="icon"><use href="#i-router"/></svg></span>
       <span class="brand-text">Family router guide</span>
     </a>
-    <nav class="topnav" aria-label="On this page">
-      <a href="#why">Why the router</a>
-      <a href="#unifi">About UniFi</a>
-      <a href="#features">Features</a>
-      <a href="#day">A school day</a>
-      <a href="#setup">Setup</a>
-      <a href="#limits">Limits</a>
-    </nav>
-    <a class="top-cta" href="#setup">Setup list</a>
+    <span class="deck-hint">Scroll or use <kbd>↑</kbd> <kbd>↓</kbd> to move between sections</span>
+    <span class="deck-status" aria-live="polite"><b id="deckCurrent">01</b><span>/ 06</span></span>
   </div>
   <div class="read-track" aria-hidden="true"><i id="readBar"></i></div>
 </header>
 
-<main id="main">
+<main class="deck" id="main">
 
 <!-- ============ HERO ============ -->
-<section class="hero wrap" id="top" aria-labelledby="hero-title">
+<section class="slide hero-slide is-active" id="top" aria-labelledby="hero-title">
+  <div class="hero wrap">
   <div class="hero-copy">
     <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span> UniFi Express 7 · family protection features</p>
     <h1 id="hero-title">Put the family rules <span class="mark-lime">in the router.</span></h1>
     <p class="lede">One small box sits between the internet and every iPad, laptop and phone in the house. These are the features worth switching on to protect your kids online — what each one actually does, and where to find it.</p>
     <div class="hero-actions">
       <a class="btn btn-primary" href="#features"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg> See the five features</a>
-      <a class="btn btn-ghost" href="#setup">Jump to setup <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+      <a class="btn btn-ghost" href="#day">See a weekend day <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
     </div>
-    <ul class="hero-facts" role="list">
-      <li><b>5</b><span>router protections to switch on</span></li>
-      <li><b>0</b><span>apps to install on the kids' iPads</span></li>
-      <li><b>~A$400</b><span>one-off cost for the box</span></li>
-    </ul>
   </div>
 
   <div class="hero-art">
     <svg viewBox="0 0 640 560" role="img" aria-labelledby="hero-art-title hero-art-desc">
       <title id="hero-art-title">A router guarding two separate home networks</title>
-      <desc id="hero-art-desc">A cloud labelled Internet sends traffic down to a UniFi Express 7 router with a shield in front of it and a badge reading UX7 · 1.1.1.3. Beyond the router, the network splits into a Grown-ups island with a laptop and phone on Home Wi-Fi, and a Kids island with two tablets on Home-Kids. A dotted wall separates the two islands, and a clock on the Kids side reads 7:30 pm. Bad pop-ups are stopped at the router.</desc>
+      <desc id="hero-art-desc">A cloud labelled Internet sends traffic down to a UniFi Express 7 router standing in front of the home network. Beyond the router, the network splits into a Grown-ups island with a laptop and phone on Home Wi-Fi, and a Kids island with two tablets on Home-Kids. A dotted wall separates the two islands, and a clock on the Kids side reads 7:30 pm. Bad pop-ups are stopped at the router.</desc>
       <defs>
         <clipPath id="heroClip"><rect width="640" height="560" rx="36"/></clipPath>
         <pattern id="heroDots" width="26" height="26" patternUnits="userSpaceOnUse">
@@ -122,23 +111,8 @@
           <path d="M354 142v30m-9-9 9 9 9-9"/>
         </g>
 
-        <!-- router and shield -->
-        <g transform="translate(320,252)">
-          <ellipse cx="0" cy="72" rx="112" ry="16" fill="#0A2A20"/>
-          <rect x="-94" y="-44" width="188" height="102" rx="28" fill="#FFFDF7" stroke="#132922" stroke-width="5"/>
-          <path d="M-56-64c8-10 20-14 32-14m-32 14c4-16 16-25 32-26" fill="none" stroke="#C5F06B" stroke-width="5" stroke-linecap="round"/>
-          <path d="M56-64c-8-10-20-14-32-14m32 14c-4-16-16-25-32-26" fill="none" stroke="#C5F06B" stroke-width="5" stroke-linecap="round"/>
-          <rect x="-70" y="-18" width="56" height="14" rx="7" fill="#E7F9BE" stroke="#132922" stroke-width="3"/>
-          <circle cx="-30" cy="30" r="5" fill="#14513F"/>
-          <circle cx="-6" cy="30" r="5" fill="#FFC85A"/>
-          <circle cx="18" cy="30" r="5" fill="#EF604C"/>
-        </g>
-        <g transform="translate(320,278)">
-          <path d="M0-74 62-50v38C62 26 36 48 0 58-36 48-62 26-62-12v-38Z" fill="#C5F06B" stroke="#132922" stroke-width="5" stroke-linejoin="round"/>
-          <path d="m-24 0 16 16 34-38" fill="none" stroke="#132922" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
-          <rect x="-86" y="66" width="172" height="36" rx="18" fill="#FFFDF7" stroke="#132922" stroke-width="4"/>
-          <text x="0" y="90" text-anchor="middle" font-size="17" font-weight="800" fill="#132922">UX7 · 1.1.1.3</text>
-        </g>
+        <!-- product pedestal: the real UX7 image is layered over this spot -->
+        <ellipse cx="320" cy="304" rx="128" ry="20" fill="#0A2A20"/>
 
         <!-- connection paths to islands -->
         <g fill="none" stroke="#FBF6EA" stroke-width="4" stroke-dasharray="4 10" stroke-linecap="round">
@@ -197,11 +171,15 @@
         </g>
       </g>
     </svg>
+    <img class="hero-product" src="assets/unifi-express-7.png" alt="UniFi Express 7 (UX7) router" width="838" height="520">
+    <span class="hero-badge">UX7 · 1.1.1.3</span>
+  </div>
   </div>
 </section>
 
 <!-- ============ WHY ============ -->
-<section class="why wrap" id="why" aria-labelledby="why-title">
+<section class="slide why-slide" id="why" aria-labelledby="why-title">
+  <div class="why wrap">
   <header class="sec-head compact">
     <span class="sec-num" aria-hidden="true">00</span>
     <div>
@@ -226,15 +204,17 @@
       <p>Once set up, the rules switch on and off on schedule. You only open the free UniFi Network app when an alert arrives or the routine changes.</p>
     </article>
   </div>
+  </div>
 </section>
 
 <!-- ============ ABOUT UNIFI ============ -->
-<section class="unifi wrap" id="unifi" aria-labelledby="unifi-title">
+<section class="slide unifi-slide" id="unifi" aria-labelledby="unifi-title">
+  <div class="unifi wrap">
   <header class="sec-head compact">
     <span class="sec-num" aria-hidden="true">01</span>
     <div>
-      <h2 id="unifi-title">Meet UniFi — and why not Cisco?</h2>
-      <p>UniFi is Ubiquiti's family of networking gear, built around one app and business-style controls without a monthly bill for the basics.</p>
+      <h2 id="unifi-title">Meet UniFi — and the company behind it.</h2>
+      <p>Ubiquiti has been building networking hardware since 2005. UniFi is its home and small-business range, built around one app and business-style controls without a monthly bill for the basics.</p>
     </div>
   </header>
 
@@ -243,6 +223,7 @@
       <span class="sticker" aria-hidden="true"><svg class="icon"><use href="#i-router"/></svg></span>
       <h3>Enterprise-style network gear, sized for a family.</h3>
       <p>UniFi is Ubiquiti's line of networking products: routers and gateways like the Express 7, plus switches, Wi-Fi access points, cameras, doorbells and access control. Everything is designed to be run from one app rather than a pile of separate admin pages.</p>
+      <p>Ubiquiti was founded in 2005 and started out making long-range wireless links for internet providers — equipment that had to keep working out in the field. That engineering background still shows: Ubiquiti designs its own hardware and software, its UISP range still serves wireless operators, and UniFi brings the same approach to homes and small businesses.</p>
       <p>The ethos is straightforward: bring the controls a business takes for granted — separate networks, VLANs, firewall rules, schedules and alerts — to homes and small offices at sensible prices. Core network features come with the hardware; optional extras such as CyberSecure are paid add-ons.</p>
       <ul class="ethos-list" role="list">
         <li>One app for the whole network</li>
@@ -252,60 +233,30 @@
       </ul>
     </div>
 
-    <div class="compare-card">
-      <div class="compare-head">
-        <span class="sticker sticker--small" aria-hidden="true"><svg class="icon"><use href="#i-globe"/></svg></span>
+    <aside class="ubnt-card" aria-labelledby="ubnt-title">
+      <div class="ubnt-head">
+        <span class="sticker sticker--small" aria-hidden="true"><svg class="icon"><use href="#i-user"/></svg></span>
         <div>
-          <h3 id="compare-title">UniFi vs Cisco at a glance</h3>
-          <p>Short version: UniFi fits a family better; Cisco earns its keep in large organisations.</p>
+          <h3 id="ubnt-title">Ubiquiti at a glance</h3>
+          <p>Twenty years of networking, from wireless backhauls to the family home.</p>
         </div>
       </div>
-      <p class="compare-intro">Cisco — including its cloud-managed Meraki range — is the corporate benchmark. If you have a managed IT provider, strict compliance needs or a support contract, it is excellent. For a home, it usually means more cost and recurring licences for controls the Express 7 already covers.</p>
-      <div class="compare-scroll">
-        <table class="compare-table" aria-labelledby="compare-title">
-          <thead>
-            <tr>
-              <th scope="col"><span class="sr-only">Comparison point</span></th>
-              <th scope="col">UniFi</th>
-              <th scope="col">Cisco / Meraki</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <th scope="row">Built for</th>
-              <td data-col="UniFi">Homes, prosumers and small business</td>
-              <td data-col="Cisco / Meraki">Large enterprises and managed IT</td>
-            </tr>
-            <tr>
-              <th scope="row">Management</th>
-              <td data-col="UniFi">Free UniFi Network app, run locally or in the cloud</td>
-              <td data-col="Cisco / Meraki">Meraki cloud dashboard on subscription; Cisco business kit uses separate tools</td>
-            </tr>
-            <tr>
-              <th scope="row">Costs</th>
-              <td data-col="UniFi">Hardware upfront; core controls included; optional add-ons</td>
-              <td data-col="Cisco / Meraki">Hardware plus licences, subscriptions and support contracts</td>
-            </tr>
-            <tr>
-              <th scope="row">At home</th>
-              <td data-col="UniFi">Advanced rules without enterprise overhead</td>
-              <td data-col="Cisco / Meraki">Very capable, but usually overkill and pricier for a family</td>
-            </tr>
-            <tr>
-              <th scope="row">Support</th>
-              <td data-col="UniFi">Community forums and optional paid help</td>
-              <td data-col="Cisco / Meraki">Formal vendor support and solution partners</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-      <p class="compare-note"><b>The practical difference:</b> UniFi gives you the family controls above without a monthly networking subscription. Both make reliable gear; they are aimed at different customers.</p>
-    </div>
+      <dl class="ubnt-list">
+        <div><dt>Founded</dt><dd>2005 · more than 20 years in networking</dd></div>
+        <div><dt>Started with</dt><dd>Long-range wireless links for internet providers</dd></div>
+        <div><dt>Known for</dt><dd>UniFi for homes and small business; UISP for wireless operators</dd></div>
+        <div><dt>Product range</dt><dd>Gateways and routers, switches, Wi-Fi, cameras, doorbells, access control</dd></div>
+        <div><dt>Business model</dt><dd>Hardware upfront; core network controls included; optional paid extras</dd></div>
+        <div><dt>Why it matters here</dt><dd>A mature networking pedigree without an enterprise licence bill</dd></div>
+      </dl>
+      <p class="ubnt-note"><b>The pedigree in one line:</b> Ubiquiti cut its teeth in carrier-grade wireless equipment, then carried that reliability and price discipline into home networking.</p>
+    </aside>
+  </div>
   </div>
 </section>
 
 <!-- ============ FEATURES ============ -->
-<section class="features" id="features" aria-labelledby="features-title">
+<section class="slide features" id="features" aria-labelledby="features-title">
   <div class="wrap">
     <header class="sec-head">
       <span class="sec-num" aria-hidden="true">02</span>
@@ -490,18 +441,19 @@
         <article class="feature-panel" id="panel-apps" role="tabpanel" aria-labelledby="tab-apps" data-feature="apps" hidden>
           <div class="feature-copy">
             <p class="panel-kicker">Protection 03 · Block</p>
-            <h3>Block the apps and categories you do not want — only on the Kids network.</h3>
-            <p>Simple App Blocking lets you pick the Kids network and switch off categories such as social, chat, gambling or adult content. Learning apps and the games you are happy with keep working, and the grown-ups' devices are untouched.</p>
+            <h3>Block apps and content per device, on the schedule you choose.</h3>
+            <p>Simple App Blocking lets you pick the Kids network or individual devices and switch off categories such as social, chat, gambling or adult content. Learning apps and the games you are happy with keep working, and the grown-ups' devices are untouched. Rules can be applied per device, so one iPad can be stricter than another, and scheduled for whichever hours you want.</p>
             <div class="pathbox">
               <span>Find it in the UniFi app</span>
               <code>Settings › CyberSecure › Protection › Simple App Blocking</code>
             </div>
             <dl class="setting-list">
-              <div><dt>Scope</dt><dd>Kids network only</dd></div>
+              <div><dt>Scope</dt><dd>Kids network or individual devices</dd></div>
               <div><dt>Block</dt><dd>Social, chat, gambling, adult</dd></div>
-              <div><dt>Leave on</dt><dd>Learning apps and approved games</dd></div>
+              <div><dt>Safe Search</dt><dd>Google, Bing and YouTube</dd></div>
+              <div><dt>Schedule</dt><dd>Your own hours, per rule</dd></div>
             </dl>
-            <p class="fine"><b>Worth knowing:</b> if you subscribe to CyberSecure, you can also build a Content Filter for Kids with 100+ Cloudflare categories, turn on Safe Search, and add ad blocking. Without the add-on, the free Simple App Blocking still covers the basics.</p>
+            <p class="fine"><b>Worth knowing:</b> if you subscribe to CyberSecure, you can also build a Content Filter with 100+ Cloudflare categories, enforce Safe Search across Google, Bing and YouTube, add ad blocking, apply filters per device and schedule them however you like — tighter on school nights, looser on weekends. Without the add-on, the free Simple App Blocking still covers the basics.</p>
           </div>
           <div class="feature-art feature-art--sun">
             <svg viewBox="0 0 540 360" role="img" aria-labelledby="art-apps-title art-apps-desc">
@@ -554,16 +506,17 @@
         <article class="feature-panel" id="panel-bed" role="tabpanel" aria-labelledby="tab-bed" data-feature="bed" hidden>
           <div class="feature-copy">
             <p class="panel-kicker">Protection 04 · Schedule</p>
-            <h3>Home-Kids switches itself off at bedtime and back on in the morning.</h3>
-            <p>The WiFi Blackout Scheduler turns the Kids Wi-Fi off at 7:30 pm and back on at 7:00 am, every day. The iPads lose their connection overnight, while your own network stays online. Nobody has to remember a password or switch anything off by hand.</p>
+            <h3>Home-Kids switches itself off at bedtime — on your schedule.</h3>
+            <p>The WiFi Blackout Scheduler turns the Kids Wi-Fi off and back on whenever you choose. For example: off at 7:30 pm and back on at 8:00 am on weekends, with different hours on school nights. The iPads lose their connection overnight, while your own network stays online. Nobody has to remember a password or switch anything off by hand.</p>
             <div class="pathbox">
               <span>Find it in the UniFi app</span>
               <code>Settings › WiFi › Home-Kids › WiFi Blackout Scheduler</code>
             </div>
             <dl class="setting-list">
               <div><dt>Wi-Fi</dt><dd>Home-Kids only</dd></div>
-              <div><dt>Off</dt><dd>7:30 pm daily</dd></div>
-              <div><dt>On</dt><dd>7:00 am daily</dd></div>
+              <div><dt>Off</dt><dd>7:30 pm (example)</dd></div>
+              <div><dt>On</dt><dd>8:00 am (example)</dd></div>
+              <div><dt>Schedule</dt><dd>Your own hours, weekdays or weekends</dd></div>
             </dl>
             <p class="fine"><b>Worth knowing:</b> when the routine changes, edit the same schedule rather than switching the scheduler off. This controls Wi-Fi only — an iPad with a SIM can still use mobile data, so keep Screen Time limits on the device as well.</p>
           </div>
@@ -599,7 +552,7 @@
                 <rect x="-58" y="62" width="116" height="34" rx="17" fill="#FFC85A" stroke="#132922" stroke-width="3.5"/>
                 <text x="0" y="85" text-anchor="middle" font-size="16" font-weight="800" fill="#132922">7:30 pm</text>
                 <rect x="-44" y="106" width="88" height="28" rx="14" fill="#E7F9BE" stroke="#132922" stroke-width="3"/>
-                <text x="0" y="125" text-anchor="middle" font-size="12" font-weight="800" fill="#132922">on at 7 am</text>
+                <text x="0" y="125" text-anchor="middle" font-size="12" font-weight="800" fill="#132922">on at 8 am</text>
               </g>
               <!-- grownups panel -->
               <rect x="344" y="86" width="172" height="190" rx="24" fill="#D9EEF8" stroke="#132922" stroke-width="4"/>
@@ -697,28 +650,35 @@
 </section>
 
 <!-- ============ DAY ============ -->
-<section class="day" id="day" aria-labelledby="day-title">
+<section class="slide day" id="day" aria-labelledby="day-title">
   <div class="wrap">
     <header class="sec-head sec-head--light">
       <span class="sec-num" aria-hidden="true">03</span>
       <div>
-        <h2 id="day-title">One school day, handled quietly.</h2>
-        <p>What the rules look like once they are running. No passwords to remember, and nothing to switch off by hand.</p>
+        <h2 id="day-title">One weekend day, handled quietly.</h2>
+        <p>What a Saturday looks like once the rules are running. No passwords to remember, and nothing to switch off by hand.</p>
       </div>
     </header>
     <ol class="timeline" role="list">
       <li class="day-event">
-        <span class="day-time">7:00 am</span>
+        <span class="day-time">8:00 am</span>
         <div class="day-card">
-          <h3>Home-Kids comes back</h3>
-          <p>The iPads reconnect on their own. Your laptop and phone never left the network.</p>
+          <h3>Home-Kids switches back on</h3>
+          <p>The weekend schedule ends the overnight blackout and the iPads reconnect. Your laptop and phone never left the network.</p>
         </div>
       </li>
       <li class="day-event">
-        <span class="day-time">8:15 am</span>
+        <span class="day-time">9:30 am</span>
         <div class="day-card">
-          <h3>A reading app opens</h3>
-          <p>Apps you allowed keep working. Safe Search is on if a search page is opened.</p>
+          <h3>A Saturday morning video</h3>
+          <p>Allowed apps keep working, and Safe Search is enforced on Google, Bing and YouTube.</p>
+        </div>
+      </li>
+      <li class="day-event">
+        <span class="day-time">11:00 am</span>
+        <div class="day-card">
+          <h3>Game time</h3>
+          <p>Social and chat stay blocked on Home-Kids. The games you approved are still online.</p>
         </div>
       </li>
       <li class="day-event">
@@ -729,200 +689,19 @@
         </div>
       </li>
       <li class="day-event">
-        <span class="day-time">5:30 pm</span>
-        <div class="day-card">
-          <h3>Homework hour</h3>
-          <p>Social and chat stay blocked on Home-Kids. The learning apps are untouched.</p>
-        </div>
-      </li>
-      <li class="day-event">
         <span class="day-time">7:30 pm</span>
         <div class="day-card">
           <h3>Bedtime for Wi-Fi</h3>
-          <p>Home-Kids switches off until 7:00 am. The grown-ups' network stays on.</p>
+          <p>Home-Kids switches off until 8:00 am tomorrow. The grown-ups' network stays on.</p>
         </div>
       </li>
     </ol>
   </div>
 </section>
 
-<!-- ============ SETUP ============ -->
-<section class="setup wrap" id="setup" aria-labelledby="setup-title">
-  <header class="sec-head">
-    <span class="sec-num" aria-hidden="true">04</span>
-    <div>
-      <h2 id="setup-title">Six steps, one app.</h2>
-      <p>Work through them in order. Steps 1–3 deliver most of the protection; you can stop there and still be well ahead.</p>
-    </div>
-  </header>
-
-  <div class="before-box">
-    <div class="before-head">
-      <span class="sticker sticker--small" aria-hidden="true"><svg class="icon"><use href="#i-check"/></svg></span>
-      <h3>Before you start</h3>
-    </div>
-    <ul class="before-list" role="list">
-      <li>The UniFi Express 7 and its USB-C power adapter</li>
-      <li>Your NBN box or modem and an Ethernet cable</li>
-      <li>A phone or computer for the free UniFi Network app</li>
-      <li>The kids' iPads, and their Screen Time passcode</li>
-    </ul>
-    <p class="before-tip"><b>Slow down at step 2.</b> If the iPads can also join your old Wi-Fi, they will. Forget the old network on each iPad once Home-Kids is working.</p>
-  </div>
-
-  <div class="progress-card" aria-labelledby="progress-label">
-    <div class="progress-top">
-      <div>
-        <p class="progress-label" id="progress-label">Setup progress</p>
-        <p class="progress-count"><b id="progressText">0 of 6 done</b> <span id="progressPct">0%</span></p>
-      </div>
-      <button class="reset-btn" id="resetSetup" type="button" hidden><svg class="icon" aria-hidden="true"><use href="#i-reset"/></svg> Start over</button>
-    </div>
-    <div class="progress-track" id="progressBar" role="progressbar" aria-valuemin="0" aria-valuemax="6" aria-valuenow="0" aria-label="Setup steps completed">
-      <i id="progressFill"></i>
-    </div>
-    <p class="progress-msg" id="progressMsg">Tick a step when it works. Progress stays in this browser only.</p>
-  </div>
-
-  <ol class="setup-steps" id="setupSteps" role="list">
-    <li class="setup-step">
-      <label class="step-check">
-        <input type="checkbox" data-step="1">
-        <span class="checkbox" aria-hidden="true"><svg class="icon"><use href="#i-check"/></svg></span>
-        <span class="sr-only">Mark step 1 done: Plug in the UX7 and open the app</span>
-      </label>
-      <div class="step-card">
-        <span class="step-kicker">Step 01</span>
-        <h3>Plug in the UX7 and open the app</h3>
-        <p>Move the network cable from your old router to the 10G WAN port on the back of the UX7. Power it with the included USB-C adapter. Install the free UniFi Network app, create a Ubiquiti account with a strong unique password and two-step verification, then let the app find the UX7 and update it.</p>
-        <p class="step-note"><b>On FTTN or HFC?</b> Keep your NBN modem where it is and plug the UX7 into that. The UX7 is the router and Wi-Fi, not the phone-line or cable modem.</p>
-      </div>
-    </li>
-
-    <li class="setup-step">
-      <label class="step-check">
-        <input type="checkbox" data-step="2">
-        <span class="checkbox" aria-hidden="true"><svg class="icon"><use href="#i-check"/></svg></span>
-        <span class="sr-only">Mark step 2 done: Build a Kids network and Wi-Fi</span>
-      </label>
-      <div class="step-card">
-        <span class="step-kicker">Step 02</span>
-        <h3>Build a Kids network and Wi-Fi</h3>
-        <p>In <b>Settings › Networks</b>, add a network called Kids (for example VLAN 30, 192.168.30.1/24) and switch on <b>Network Isolation</b>. In <b>Settings › WiFi</b>, add a Wi-Fi name called Home-Kids linked to that network, with its own password. Join the two iPads to Home-Kids, then forget your old Wi-Fi on each iPad.</p>
-        <p class="step-path"><svg class="icon" aria-hidden="true"><use href="#i-zone"/></svg> <code>Settings › Networks · Settings › WiFi</code></p>
-      </div>
-    </li>
-
-    <li class="setup-step">
-      <label class="step-check">
-        <input type="checkbox" data-step="3">
-        <span class="checkbox" aria-hidden="true"><svg class="icon"><use href="#i-check"/></svg></span>
-        <span class="sr-only">Mark step 3 done: Point DNS at Cloudflare for Families</span>
-      </label>
-      <div class="step-card">
-        <span class="step-kicker">Step 03</span>
-        <h3>Point DNS at Cloudflare for Families</h3>
-        <p>In <b>Settings › Internet › DNS Server</b>, set Primary to <code>1.1.1.3</code> and Secondary to <code>1.0.0.3</code>. If the app shows IPv6 fields, use <code>2606:4700:4700::1113</code> and <code>2606:4700:4700::1003</code>. Save, then open both test links on a kids' iPad — both should be blocked.</p>
-        <ul class="test-links" role="list">
-          <li><code>malware.testcategory.com</code><span>should be blocked</span></li>
-          <li><code>nudity.testcategory.com</code><span>should be blocked</span></li>
-        </ul>
-        <p class="step-path"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg> <code>Settings › Internet › DNS Server</code></p>
-      </div>
-    </li>
-
-    <li class="setup-step">
-      <label class="step-check">
-        <input type="checkbox" data-step="4">
-        <span class="checkbox" aria-hidden="true"><svg class="icon"><use href="#i-check"/></svg></span>
-        <span class="sr-only">Mark step 4 done: Add app and content rules</span>
-      </label>
-      <div class="step-card">
-        <span class="step-kicker">Step 04</span>
-        <h3>Add app and content rules</h3>
-        <p>In <b>Settings › CyberSecure › Protection › Simple App Blocking</b>, pick the Kids network and block the apps or categories you do not want (think social, chat, gambling, adult). Leave learning apps and the games you are happy with. If you have the paid CyberSecure add-on, also create a Content Filter for Kids: choose Enhanced (Cloudflare categories), turn on <b>Safe Search</b>, and add ad blocking if you want it.</p>
-        <p class="step-path"><svg class="icon" aria-hidden="true"><use href="#i-apps"/></svg> <code>Settings › CyberSecure</code></p>
-      </div>
-    </li>
-
-    <li class="setup-step">
-      <label class="step-check">
-        <input type="checkbox" data-step="5">
-        <span class="checkbox" aria-hidden="true"><svg class="icon"><use href="#i-check"/></svg></span>
-        <span class="sr-only">Mark step 5 done: Schedule the bedtime blackout</span>
-      </label>
-      <div class="step-card">
-        <span class="step-kicker">Step 05</span>
-        <h3>Schedule the bedtime blackout</h3>
-        <p>In <b>Settings › WiFi › Home-Kids</b>, open <b>WiFi Blackout Scheduler</b>. Set Home-Kids to switch off at bedtime (say 7:30 pm) and back on at 7:00 am, every day. Your main Wi-Fi is not affected. When the routine changes, edit the same schedule rather than switching the scheduler off.</p>
-        <p class="step-path"><svg class="icon" aria-hidden="true"><use href="#i-moon"/></svg> <code>Settings › WiFi › Home-Kids › WiFi Blackout Scheduler</code></p>
-      </div>
-    </li>
-
-    <li class="setup-step">
-      <label class="step-check">
-        <input type="checkbox" data-step="6">
-        <span class="checkbox" aria-hidden="true"><svg class="icon"><use href="#i-check"/></svg></span>
-        <span class="sr-only">Mark step 6 done: Turn on two useful alerts</span>
-      </label>
-      <div class="step-card">
-        <span class="step-kicker">Step 06</span>
-        <h3>Turn on two useful alerts</h3>
-        <p>Open <b>Alarm Manager</b> and choose <b>Create Alarm</b>. Add a <b>Threat detected</b> alert, and if you want to know when a new gadget joins, add a <b>Client connected</b> alert scoped to the Kids network. Choose Notify for your user, turn on push or email, and switch on <b>Ignore Repeated Actions</b>. Two useful alerts beat twenty noisy ones.</p>
-        <p class="step-path"><svg class="icon" aria-hidden="true"><use href="#i-bell"/></svg> <code>Alarm Manager › Create Alarm</code></p>
-      </div>
-    </li>
-  </ol>
-</section>
-
-<!-- ============ LIMITS ============ -->
-<section class="limits" id="limits" aria-labelledby="limits-title">
-  <div class="wrap">
-    <header class="sec-head">
-      <span class="sec-num" aria-hidden="true">05</span>
-      <div>
-        <h2 id="limits-title">What the router cannot do.</h2>
-        <p>It is a strong fence around your home Wi-Fi, not a force field. These four gaps are why device settings and family conversations still matter.</p>
-      </div>
-    </header>
-    <div class="limits-grid">
-      <article class="limit-card">
-        <span class="limit-ic limit-ic--sky" aria-hidden="true"><svg class="icon"><use href="#i-eye"/></svg></span>
-        <h3>It cannot see inside an allowed app</h3>
-        <p>Filters block web addresses and chosen app categories. They cannot read every video, message or search result inside an app you let through. Keep YouTube Kids and the in-app controls switched on.</p>
-      </article>
-      <article class="limit-card">
-        <span class="limit-ic limit-ic--sun" aria-hidden="true"><svg class="icon"><use href="#i-phone"/></svg></span>
-        <h3>It cannot stop a mobile signal</h3>
-        <p>If an iPad has a SIM, mobile data goes around your home Wi-Fi and around every rule on this page. Use Screen Time on the device as the second layer — it still works away from home.</p>
-      </article>
-      <article class="limit-card">
-        <span class="limit-ic limit-ic--tomato" aria-hidden="true"><svg class="icon"><use href="#i-user"/></svg></span>
-        <h3>It cannot spot a convincing fake</h3>
-        <p>A good fake login, a friendly stranger or an AI voice can fool an adult too. Teach one rule: stop, show a grown-up, and never type a password after tapping a link.</p>
-      </article>
-      <article class="limit-card">
-        <span class="limit-ic limit-ic--lime" aria-hidden="true"><svg class="icon"><use href="#i-chat"/></svg></span>
-        <h3>It cannot replace the conversation</h3>
-        <p>Kids who feel safe telling you about the weird thing are your best early-warning system. Ask “what did you play today?” more often than “what did you break?”.</p>
-      </article>
-    </div>
-    <div class="if-wrong">
-      <svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg>
-      <p><b>If something does go wrong:</b> take the iPad off Wi-Fi, stop entering any more details, and call your bank straight away if card details were typed in. Change the password from a different device. In Australia, report scams to Scamwatch (scamwatch.gov.au).</p>
-    </div>
-    <aside class="device-layer" aria-labelledby="device-layer-title">
-      <span class="sticker sticker--small" aria-hidden="true"><svg class="icon"><use href="#i-tablet"/></svg></span>
-      <div>
-        <h3 id="device-layer-title">One extra layer on the iPads themselves</h3>
-        <p>On each iPad, open <b>Settings › Screen Time › Content &amp; Privacy Restrictions</b> and set a passcode only grown-ups know. Require approval for app installs and in-app purchases, limit adult websites, and set a Downtime that matches the Wi-Fi blackout. This is the layer that still works on mobile data and when the iPad leaves the house.</p>
-      </div>
-    </aside>
-  </div>
-</section>
-
 <!-- ============ THE BOX ============ -->
-<section class="box wrap" id="box" aria-labelledby="box-title">
+<section class="slide box-slide" id="box" aria-labelledby="box-title">
+  <div class="box wrap">
   <div class="box-card">
     <div class="box-copy">
       <p class="panel-kicker">The recommendation</p>
@@ -931,15 +710,20 @@
       <ul class="box-points" role="list">
         <li><span class="tick" aria-hidden="true"><svg class="icon"><use href="#i-check"/></svg></span> Separate Kids Wi-Fi, walled off from your devices</li>
         <li><span class="tick" aria-hidden="true"><svg class="icon"><use href="#i-check"/></svg></span> Free Cloudflare filtering for the whole house</li>
-        <li><span class="tick" aria-hidden="true"><svg class="icon"><use href="#i-check"/></svg></span> App rules and a bedtime switch on one schedule</li>
+        <li><span class="tick" aria-hidden="true"><svg class="icon"><use href="#i-check"/></svg></span> Per-device app and content rules with Safe Search</li>
+        <li><span class="tick" aria-hidden="true"><svg class="icon"><use href="#i-check"/></svg></span> A bedtime Wi-Fi switch on your own schedule</li>
         <li><span class="tick" aria-hidden="true"><svg class="icon"><use href="#i-check"/></svg></span> Quiet alerts on your phone when something needs a look</li>
       </ul>
       <div class="honest">
         <svg class="icon" aria-hidden="true"><use href="#i-info"/></svg>
-        <p><b>The honest bit:</b> UniFi has more buttons than an ISP router, but you only need the six steps above. A patient friend or a local UniFi installer can do steps 1–4 for you in under an hour — show them this page.</p>
+        <p><b>The honest bit:</b> UniFi has more buttons than an ISP router, but the five features above are the ones to switch on first. A patient friend or a local UniFi installer can set them up for you — show them this page.</p>
       </div>
     </div>
     <div class="box-side">
+      <div class="box-product">
+        <p class="box-product-label">UniFi Express 7 · UX7</p>
+        <img src="assets/unifi-express-7.png" alt="UniFi Express 7 router, front three-quarter view" width="838" height="520" loading="lazy">
+      </div>
       <div class="price-tag">
         <span class="price-label">One-off cost</span>
         <strong>~A$400</strong>
@@ -955,28 +739,34 @@
       <p class="box-need"><b>What you need:</b> the UX7, your existing NBN box or modem, a power point, and the free UniFi Network app. Optional: Ubiquiti's paid CyberSecure add-on for richer Cloudflare categories and more threat signatures.</p>
     </div>
   </div>
+    <footer class="foot foot--inline">
+      <div class="foot-in">
+        <div>
+          <a class="brand brand--foot" href="#top" aria-label="Back to top">
+            <span class="brand-mark" aria-hidden="true"><svg class="icon"><use href="#i-router"/></svg></span>
+            <span class="brand-text">Family router guide</span>
+          </a>
+          <p class="foot-note">Menu names follow UniFi Network 9.x and were checked on 1 January 2027. App updates can move labels; the search box in Settings finds most of them. No tracking, nothing sent anywhere.</p>
+        </div>
+      </div>
+    </footer>
+  </div>
 </section>
 
 </main>
 
-<footer class="foot">
-  <div class="wrap foot-in">
-    <div>
-      <a class="brand brand--foot" href="#top" aria-label="Back to top">
-        <span class="brand-mark" aria-hidden="true"><svg class="icon"><use href="#i-router"/></svg></span>
-        <span class="brand-text">Family router guide</span>
-      </a>
-      <p class="foot-note">Menu names follow UniFi Network 9.x and were checked on 1 January 2027. App updates can move labels; the search box in Settings finds most of them. Checklist progress is stored in this browser only — no tracking, nothing sent anywhere.</p>
-    </div>
-    <nav class="foot-nav" aria-label="Footer">
-      <a href="#unifi">About UniFi</a>
-      <a href="#features">Features</a>
-      <a href="#setup">Setup</a>
-      <a href="#limits">Limits</a>
-      <a href="#box">The box</a>
-    </nav>
-  </div>
-</footer>
+<nav class="deck-nav" id="deckNav" aria-label="Slide sections">
+  <button class="deck-arrow deck-arrow--prev" id="deckPrev" type="button" aria-label="Previous section"><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+  <ol class="deck-list" role="list">
+    <li><button class="deck-link is-active" type="button" data-slide="0" aria-current="true"><span class="deck-num">01</span><span class="deck-label">Start</span></button></li>
+    <li><button class="deck-link" type="button" data-slide="1"><span class="deck-num">02</span><span class="deck-label">Why</span></button></li>
+    <li><button class="deck-link" type="button" data-slide="2"><span class="deck-num">03</span><span class="deck-label">UniFi</span></button></li>
+    <li><button class="deck-link" type="button" data-slide="3"><span class="deck-num">04</span><span class="deck-label">Features</span></button></li>
+    <li><button class="deck-link" type="button" data-slide="4"><span class="deck-num">05</span><span class="deck-label">Weekend</span></button></li>
+    <li><button class="deck-link" type="button" data-slide="5"><span class="deck-num">06</span><span class="deck-label">The box</span></button></li>
+  </ol>
+  <button class="deck-arrow deck-arrow--next" id="deckNext" type="button" aria-label="Next section"><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+</nav>
 
 <script src="app.js"></script>
 </body>
